@@ -26,6 +26,28 @@ namespace ManagerOfDungeon
         public int HeroAiLevel { get; private set; }
         public string HeroJobId { get; private set; } = string.Empty;
 
+        bool _moving;
+
+        /// <summary>전투 정보 창에 쓰는 지금 행동 (실제 전투 상태 기준).</summary>
+        public string ActionText
+        {
+            get
+            {
+                if (!IsAlive)
+                    return "쓰러짐";
+                if (CurrentTarget == null || !CurrentTarget.IsAlive)
+                    return "대기 중";
+
+                string target = CurrentTarget.UnitName;
+                if (_moving)
+                    return $"{target}에게 이동 중";
+
+                bool focus = Team == CombatTeam.Defender && !IsRanged && FocusFireEnabled;
+                string attack = focus ? "점사 공격" : IsRanged ? "원거리 공격" : "기본 공격";
+                return $"{attack} 중 · {target}";
+            }
+        }
+
         Character _character;
         Monster _monster;
         SpriteRenderer _body;
@@ -677,6 +699,7 @@ namespace ManagerOfDungeon
 
         void SetMoving(bool moving, Vector3 direction)
         {
+            _moving = moving;
             _goblinView?.SetMoving(moving, direction);
         }
 

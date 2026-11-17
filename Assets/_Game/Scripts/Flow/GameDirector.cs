@@ -190,6 +190,8 @@ namespace ManagerOfDungeon
                     break;
                 case GamePhase.Battle:
                     TickBattle(dt);
+                    if (_phase == GamePhase.Battle)
+                        HandleBattleClick();
                     break;
             }
         }
@@ -307,6 +309,7 @@ namespace ManagerOfDungeon
             _phase = GamePhase.Battle;
             // 상단에는 "용사 침입 중"만 (파티 구성 · AI 단계는 운영 기록에만 남긴다)
             SetStatus("용사 침입 중");
+            ShowDefaultBattleInfo();
             StartCoroutine(PlayEntranceThenFight());
         }
 
@@ -414,6 +417,7 @@ namespace ManagerOfDungeon
 
         void FinishBattle()
         {
+            ClearBattleInfo();
             _combat.StopBattle();
             var result = _combat.CollectResult();
             _lastReport = BattleSettlement.Apply(_state, result);
@@ -516,6 +520,102 @@ namespace ManagerOfDungeon
         }
 
         // ───────────── 입력 ─────────────
+
+        // ───────────── 전투 중 유닛 선택 → 정보 창 ─────────────
+
+        CombatUnit _battleSelected;
+
+        void HandleBattleClick()
+        {
+            var mouse = Mouse.current;
+            if (mouse == null || !mouse.leftButton.wasPressedThisFrame)
+                return;
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return;
+            var cam = Camera.main;
+            if (cam == null)
+                return;
+
+            Vector2 screen = mouse.position.ReadValue();
+            Vector3 world = cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 10f));
+            world.z = 0f;
+            // 유닛 기준점은 발밑이라 몸통을 눌러도 잡히게 조금 내려서 찾는다
+            var unit = _combat.PickUnit(world - new Vector3(0f, 0.4f, 0f), 0.9f);
+            SelectBattleUnit(unit);
+        }
+
+        /// <summary>클릭한 유닛을 그 편의 정보 창에 띄운다(용사 = 왼쪽 아래, 몬스터 = 오른쪽 아래). 빈 곳 클릭은 무시.</summary>
+        void SelectBattleUnit(CombatUnit unit)
+        {
+            if (unit == null)
+                return;
+            if (_battleSelected != null)
+                _battleSelected.SetSelected(false);
+            _battleSelected = unit;
+            unit.SetSelected(true);
+            if (_hud != null)
+                _hud.ShowBattleInfo(unit, BattleTitle(unit));
+        }
+
+        /// <summary>전투가 시작되면 양쪽 창에 첫 번째 용사 · 첫 번째 몬스터를 기본으로 띄운다.</summary>
+        void ShowDefaultBattleInfo()
+        {
+            if (_hud == null || _combat == null)
+                return;
+            bool hero = false;
+            bool monster = false;
+            for (int i = 0; i < _combat.Units.Count; i++)
+            {
+                var u = _combat.Units[i];
+                if (u == null)
+                    continue;
+                if (!hero && u.Team == CombatTeam.Attacker)
+                {
+                    hero = true;
+                    _hud.ShowBattleInfo(u, BattleTitle(u));
+                }
+                else if (!monster && u.Team == CombatTeam.Defender)
+                {
+                    monster = true;
+                    _hud.ShowBattleInfo(u, BattleTitle(u));
+                }
+            }
+        }
+
+        void ClearBattleInfo()
+        {
+            if (_battleSelected != null)
+                _battleSelected.SetSelected(false);
+            _battleSelected = null;
+            if (_hud != null)
+                _hud.HideBattleInfo();
+        }
+
+        string BattleTitle(CombatUnit unit)
+        {
+            if (unit.Team == CombatTeam.Defender)
+            {
+                var m = _state != null ? _state.FindMonster(unit.ActorId) : null;
+                var def = m != null ? GameDefs.GetMonster(m.speciesId) : null;
+                string name = m != null ? m.name : unit.UnitName;
+                return def != null ? $"{name} · {def.DisplayName}" : name;
+            }
+
+            // 용사 A, B, C… (파티 순서) · 직업
+            int index = 0;
+            for (int i = 0; i < _combat.Units.Count; i++)
+            {
+                var u = _combat.Units[i];
+                if (u == unit)
+                    break;
+                if (u != null && u.Team == CombatTeam.Attacker)
+                    index++;
+            }
+
+            var hero = GameDefs.GetHero(unit.HeroJobId);
+            string job = hero != null ? hero.DisplayName : unit.UnitName;
+            return $"용사 {(char)('A' + index)} · {job}";
+        }
 
         void HandleClick()
         {

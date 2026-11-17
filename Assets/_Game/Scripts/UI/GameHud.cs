@@ -78,6 +78,122 @@ namespace ManagerOfDungeon
         {
             if (_bannerRoot != null && _bannerRoot.activeSelf && Time.unscaledTime > _bannerUntil)
                 _bannerRoot.SetActive(false);
+            RefreshBattleInfo();
+        }
+
+        // ───────────── 전투 정보 창 (Battle 아트 484×222) ─────────────
+        // 왼쪽 아래 = 용사 파티 쪽, 오른쪽 아래 = 몬스터 쪽. 각 창은 그 편에서 선택한 유닛을 보여 준다.
+
+        sealed class BattleInfoView
+        {
+            public GameObject Root;
+            public Text Title;
+            public Text Hp;
+            public Text Action;
+            public RectTransform Fill;
+            public CombatUnit Unit;
+        }
+
+        BattleInfoView _heroInfo;
+        BattleInfoView _monsterInfo;
+
+        void BuildBattleInfo(Transform root)
+        {
+            _heroInfo = BuildBattleInfoView(root, "BattleHeroInfo", new Vector2(0f, 0f), new Vector2(20f, 20f));
+            _monsterInfo = BuildBattleInfoView(root, "BattleMonsterInfo", new Vector2(1f, 0f), new Vector2(-20f, 20f));
+        }
+
+        BattleInfoView BuildBattleInfoView(Transform root, string name, Vector2 corner, Vector2 offset)
+        {
+            var view = new BattleInfoView();
+            var sprite = PackAssets.TitleSprite(PackAssets.UiBattleInfoPanel);
+            var panel = MakeRect(name, root, corner, corner, corner, offset, new Vector2(484f, 222f));
+            panel.localScale = new Vector3(DefenseScale, DefenseScale, 1f);
+            var image = panel.gameObject.AddComponent<Image>();
+            image.raycastTarget = false;
+            if (sprite != null)
+                image.sprite = sprite;
+            else
+                image.color = new Color(0.17f, 0.13f, 0.11f, 0.95f);
+
+            // 제목 "용사 A · 전사" / "고블린 A · 고블린" (Galmuri Bold)
+            view.Title = InfoText(panel, "Title", 36f, 56f, 460f, 88f, 20, TextAnchor.MiddleLeft);
+            view.Title.font = PackAssets.BoldFont();
+
+            // HP 바 + "NNN / NNN"
+            var track = MakeRect("HpTrack", panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -111f), new Vector2(262f, 19f));
+            track.gameObject.AddComponent<Image>().color = new Color(79f / 255f, 65f / 255f, 50f / 255f, 1f);
+            view.Fill = MakeRect("Fill", track, Vector2.zero, new Vector2(1f, 1f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
+            view.Fill.gameObject.AddComponent<Image>().color = DefenseCream;
+            view.Hp = InfoText(panel, "Hp", 310f, 104f, 450f, 136f, 19, TextAnchor.MiddleRight);
+
+            // "행동 : 점사 공격 중"
+            view.Action = InfoText(panel, "Action", 36f, 157f, 460f, 189f, 19, TextAnchor.MiddleLeft);
+
+            view.Root = panel.gameObject;
+            view.Root.SetActive(false);
+            return view;
+        }
+
+        Text InfoText(RectTransform panel, string name, float x0, float y0, float x1, float y1, int size, TextAnchor anchor)
+        {
+            var rt = MakeRect(name, panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x0, -y0), new Vector2(x1 - x0, y1 - y0));
+            var text = rt.gameObject.AddComponent<Text>();
+            ConfigureText(text, size, anchor, DefenseCream);
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return text;
+        }
+
+        /// <summary>전투 정보 창에 유닛을 띄운다. 용사는 왼쪽, 몬스터는 오른쪽 창. 값은 매 프레임 실제 전투 상태로 갱신.</summary>
+        public void ShowBattleInfo(CombatUnit unit, string title)
+        {
+            if (unit == null)
+                return;
+            var view = unit.Team == CombatTeam.Attacker ? _heroInfo : _monsterInfo;
+            if (view == null)
+                return;
+            view.Unit = unit;
+            view.Title.text = title;
+            view.Root.SetActive(true);
+            RefreshBattleInfo(view);
+        }
+
+        public void HideBattleInfo()
+        {
+            HideBattleInfo(_heroInfo);
+            HideBattleInfo(_monsterInfo);
+        }
+
+        static void HideBattleInfo(BattleInfoView view)
+        {
+            if (view == null)
+                return;
+            view.Unit = null;
+            if (view.Root != null)
+                view.Root.SetActive(false);
+        }
+
+        void RefreshBattleInfo()
+        {
+            RefreshBattleInfo(_heroInfo);
+            RefreshBattleInfo(_monsterInfo);
+        }
+
+        static void RefreshBattleInfo(BattleInfoView view)
+        {
+            if (view == null || view.Root == null || !view.Root.activeSelf)
+                return;
+            if (view.Unit == null)
+            {
+                HideBattleInfo(view);
+                return;
+            }
+
+            var unit = view.Unit;
+            float max = Mathf.Max(1f, unit.MaxHealth);
+            view.Hp.text = $"{unit.DisplayHealth} / {unit.DisplayMaxHealth}";
+            view.Fill.anchorMax = new Vector2(Mathf.Clamp01(unit.Health / max), 1f);
+            view.Action.text = "행동 : " + unit.ActionText;
         }
 
         // ───────────── 배너 ─────────────
@@ -298,6 +414,7 @@ namespace ManagerOfDungeon
 
             BuildDefenseSuccess(root);
             BuildDefenseFail(root);
+            BuildBattleInfo(root);
             BuildEnding(root);
             BuildGameOver(root);
 

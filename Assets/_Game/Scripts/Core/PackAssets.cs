@@ -156,6 +156,9 @@ namespace ManagerOfDungeon
         /// <summary>방어 실패 패널 (InternalAssets/DefenseFail): 해골 · 방어 실패 · 구분선 · 문구 · 확인 버튼.</summary>
         public const string UiDefenseFailPanel =
             "Assets/_Game/InternalAssets/DefenseFail/Frame 99.png";
+        /// <summary>전투 정보 창 빈 틀 (Battle/Frame 149 = 용사 · Frame 150 = 몬스터 배치 참고, 글자는 코드가 씀).</summary>
+        public const string UiBattleInfoPanel =
+            "Assets/_Game/InternalAssets/Battle/battle_panel_clean.png";
         // 게임 오버 화면 (InternalAssets/GameOver)
         public const string UiGameOverDim =
             "Assets/_Game/InternalAssets/GameOver/Frame 92.png";

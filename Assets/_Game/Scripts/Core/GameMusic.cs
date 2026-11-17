@@ -58,7 +58,16 @@ namespace ManagerOfDungeon
             _source.playOnAwake = false;
             _source.loop = true;
             _source.spatialBlend = 0f;
-            _source.volume = 0.55f;
+            _source.volume = AudioPrefs.Music;
+            AudioListener.volume = AudioPrefs.Master;
+        }
+
+        /// <summary>AudioPrefs의 배경 음량을 재생 중인 음악에 반영.</summary>
+        public static void ApplyVolume()
+        {
+            if (_instance == null || _instance._source == null)
+                return;
+            _instance._source.volume = AudioPrefs.Music;
         }
 
         void Awake()

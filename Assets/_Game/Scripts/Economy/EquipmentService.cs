@@ -52,6 +52,16 @@ namespace ManagerOfDungeon
             monster.weaponId = string.Empty;
         }
 
+        public static void UnequipArmor(GameState state, string monsterId)
+        {
+            var monster = state.FindMonster(monsterId);
+            if (monster == null || string.IsNullOrEmpty(monster.armorId))
+                return;
+            state.inventory.Add(monster.armorId);
+            state.AddLog($"{monster.name}: 방어구 해제");
+            monster.armorId = string.Empty;
+        }
+
         /// <summary>
         /// 무기 순환: 맨손 → 보관함의 무기들 → 맨손. UI 버튼 하나로 교체할 때 쓴다.
         /// </summary>

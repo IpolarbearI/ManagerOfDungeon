@@ -10,11 +10,11 @@ namespace ManagerOfDungeon
         public const int StartCoins = 1;
         public const int StartSol = 20;
 
-        // 시간 (04-1): 06:00~22:00 = 실제 약 5분
+        // 시간 (04-1): 06:00~22:00 = 실제 약 5분 → 11-17 테스트용으로 실제 1분
         public const float DayStartMinute = 6 * 60f;
         public const float DayEndMinute = 22 * 60f;
         public const float NoonMinute = 12 * 60f;
-        public const float RealSecondsPerDay = 300f;
+        public const float RealSecondsPerDay = 60f;
         public static float GameMinutesPerRealSecond => (DayEndMinute - DayStartMinute) / RealSecondsPerDay;
 
         // 침입 (04-1)
@@ -24,6 +24,9 @@ namespace ManagerOfDungeon
         public const float AfternoonWindowEnd = 21 * 60f;
         // [결정 필요] 게임 시작을 '마지막 침입 = Day 0'으로 본다 → Day 1 침입 확률 33%
         public const int InitialLastInvasionDay = 0;
+        // Day 1 고정 침입 (11-17): 12:00에 근접 용사(전사) 1명, 강화 없음 · AI 0. 확률 판정 없이 반드시 온다.
+        public const bool Day1FixedInvasion = true;
+        public const float Day1InvasionMinute = 12 * 60f;
 
         // 자산 (11-10 개정)
         // 총자산가치 = 코어 + 방 + 방어 전투력 + 보유 솔 (+ 미장착 장비)

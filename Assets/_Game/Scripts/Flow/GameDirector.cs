@@ -27,8 +27,13 @@ namespace ManagerOfDungeon
     /// 화면은 기존 DungeonRoomScreen(상단 바·설계 메뉴·유닛 카드·하단 바)을 그대로 쓰고,
     /// 교감은 기존 Monster 씬을 쓴다. 이 클래스는 IDungeonScreenHost로 그 화면에 값을 공급한다.
     /// 하는 일: 시계 진행 → 정시 처리(고민) → 침입 → 전투 → 정산 → 22:00 → 다음 날/엔딩.
+    ///
+    /// 11-17 구조 변경: 두 씬에서 역할이 다르다.
+    ///  - Living 씬(평소): 하루 진행 + 관리(상단 바 · 설계 메뉴 · 유닛 카드 · 교감). 고블린은 방을 돌아다닌다.
+    ///    침입 시각이 되면 GameSession.PendingInvasion을 켜고 Dungeon 씬으로 넘어간다.
+    ///  - Dungeon 씬(전투 전용): 넘어오자마자 전투, 정산 확인 후 Living으로 돌아간다.
     /// </summary>
-    public sealed class GameDirector : MonoBehaviour, IDungeonScreenHost
+    public sealed class GameDirector : MonoBehaviour, IDungeonScreenHost, IGameFlowHost
     {
         GameState _state;
         CombatDirector _combat;
@@ -46,6 +51,10 @@ namespace ManagerOfDungeon
         readonly List<KeyValuePair<StrategyInfo, string>> _unlockQueue = new List<KeyValuePair<StrategyInfo, string>>();
         string _status = string.Empty;
         SettlementReport _lastReport;
+        bool _leavingToLiving;
+        bool _goingToBattle;
+        bool _battleScene;
+        readonly List<GoblinWander> _flock = new List<GoblinWander>();
 
         public GameState State => _state;
         public GamePhase Phase => _phase;
@@ -64,6 +73,7 @@ namespace ManagerOfDungeon
         {
             _screen = screen;
             _combat = combat;
+            _battleScene = SceneManager.GetActiveScene().name == GameSession.BattleScene;
             if (_bound)
             {
                 Refresh();
@@ -106,6 +116,51 @@ namespace ManagerOfDungeon
             // 교감 화면에서 오른 레벨 → 머리 위 표시 + 전략 해금 팝업
             ShowLevelUps(GameSession.PendingLevelUps);
             GameSession.PendingLevelUps.Clear();
+
+            // 생활 씬: 전투가 22:00을 넘겨 끝났으면 여기서 날짜를 넘긴다
+            if (!_battleScene && _phase == GamePhase.Daily && _state.clockMinutes >= BalanceConfig.DayEndMinute)
+                EndDay();
+
+            // Dungeon은 전투 전용: 침입으로 넘어왔으면 바로 전투, 아니면 생활 씬으로 돌려보낸다
+            if (_battleScene && _phase == GamePhase.Daily)
+            {
+                if (GameSession.PendingInvasion)
+                {
+                    GameSession.PendingInvasion = false;
+                    StartInvasion();
+                }
+                else
+                {
+                    GoToLiving();
+                }
+            }
+        }
+
+        void GoToLiving()
+        {
+            _leavingToLiving = true;
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(GameSession.LivingScene);
+        }
+
+        /// <summary>생활 씬에서 침입 발생: 배너를 잠깐 보여 주고 전투 씬으로.</summary>
+        System.Collections.IEnumerator GoToBattle()
+        {
+            _goingToBattle = true;
+            _hud.Banner("용사 파티가 침입했습니다!");
+            SetStatus("용사 파티가 침입했습니다!");
+            yield return new WaitForSecondsRealtime(1.6f);
+
+            GameSession.PendingInvasion = true;
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(GameSession.BattleScene);
+        }
+
+        System.Collections.IEnumerator GoToLivingAfter(float realSeconds)
+        {
+            _leavingToLiving = true;
+            yield return new WaitForSecondsRealtime(realSeconds);
+            GoToLiving();
         }
 
         void OnDestroy()
@@ -115,7 +170,7 @@ namespace ManagerOfDungeon
 
         void Update()
         {
-            if (!_bound || _state == null)
+            if (!_bound || _state == null || _leavingToLiving || _goingToBattle)
                 return;
 
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
@@ -145,6 +200,20 @@ namespace ManagerOfDungeon
             DayStartPipeline.Run(_state);
             bool saved = SaveService.Save(_state, SaveService.AutoSlot);
             SetStatus($"Day {_state.day} 시작" + (saved ? " · 자동저장 완료" : string.Empty));
+
+            // 생활 씬: "DAY N" 화면을 잠깐 띄우고, 보이는 동안은 시간을 멈춘다
+            if (!_battleScene && _hud != null)
+            {
+                _popupOpen = true;
+                ApplyTimeScale();
+                _hud.ShowNewDay(_state.day, () =>
+                {
+                    _popupOpen = false;
+                    ApplyTimeScale();
+                    if (_unlockQueue.Count > 0)
+                        ShowNextUnlock();
+                });
+            }
         }
 
         void TickDaily(float dt)
@@ -176,27 +245,13 @@ namespace ManagerOfDungeon
 
         void OnGameHour()
         {
-            for (int i = 0; i < _state.monsters.Count; i++)
+            DailyRules.RollHourlyWorries(_state, _communion, m =>
             {
-                var m = _state.monsters[i];
-                if (m.hasWorry)
-                    continue;
-
-                _communion.TickWorryHour(m.id);
-                string topic = BalanceConfig.AlphaWorryTopic;
-                if (!_communion.CanWorry(topic, _state.monsters.Count - 1))
-                    continue;
-                if (_state.rng.Percent(m.worryChance))
-                {
-                    m.hasWorry = true;
-                    m.worryTopicId = topic;
-                    _state.AddLog($"{m.name}에게 고민이 생겼다.");
-                    _hud.Banner($"{m.name}에게 고민이 생겼습니다");
-                    var unit = _phase == GamePhase.Daily ? _combat.FindUnit(m.id) : null;
-                    if (unit != null)
-                        unit.SetWorryIcon(true);
-                }
-            }
+                _hud.Banner($"{m.name}에게 고민이 생겼습니다");
+                var unit = _phase == GamePhase.Daily ? _combat.FindUnit(m.id) : null;
+                if (unit != null)
+                    unit.SetWorryIcon(true);
+            });
 
             Refresh();
         }
@@ -231,6 +286,13 @@ namespace ManagerOfDungeon
             CancelSpikePlacement();
             ClearSelection();
             _screen?.HideDesignMenus();
+
+            if (!_battleScene)
+            {
+                StartCoroutine(GoToBattle());
+                return;
+            }
+
             _state.invasion.todayTriggered = true;
 
             var party = _state.invasion.party;
@@ -247,9 +309,112 @@ namespace ManagerOfDungeon
             _hud.Banner("용사 파티가 침입했습니다!");
 
             _combat.BuildFromState(_state, party);
-            _combat.StartBattle(false);
             _phase = GamePhase.Battle;
             SetStatus($"침입: {string.Join(", ", names)}");
+            StartCoroutine(PlayEntranceThenFight());
+        }
+
+        // ───────────── 입장 연출 ─────────────
+
+        const float EntranceSpeed = 3.4f;     // 월드 유닛/초 (달리기)
+        const float EntranceStagger = 0.45f;  // 같은 편끼리 들어오는 간격(초)
+        const float EntranceTimeout = 9f;     // 혹시 막혀도 이 시간이 지나면 제자리로
+
+        sealed class EntranceWalker
+        {
+            public CombatUnit Unit;
+            public Vector3 Door;
+            public Vector3 Home;
+            public float Delay;
+            public int Stage; // 0: 문까지, 1: 자기 자리까지, 2: 도착
+        }
+
+        /// <summary>
+        /// 용사 파티는 왼쪽 입구, 몬스터는 오른쪽 입구에서 달려 들어와 각자 자리에 선 뒤 전투를 시작한다.
+        /// (방 아트의 좌우 가운데가 입구)
+        /// </summary>
+        System.Collections.IEnumerator PlayEntranceThenFight()
+        {
+            GameMusic.PlayBattle();
+
+            var walkers = new List<EntranceWalker>();
+            int heroIndex = 0;
+            int monsterIndex = 0;
+            for (int i = 0; i < _combat.Units.Count; i++)
+            {
+                var unit = _combat.Units[i];
+                if (unit == null)
+                    continue;
+
+                bool hero = unit.Team == CombatTeam.Attacker;
+                int index = hero ? heroIndex++ : monsterIndex++;
+                float lane = 0.5f + ((index % 3) - 1) * 0.035f;   // 입구 폭 안에서 살짝 엇갈리게
+                Vector3 outside = _combat.ViewportToWorld(hero ? -0.06f : 1.06f, lane);
+                Vector3 door = _combat.ViewportToWorld(hero ? 0.08f : 0.92f, lane);
+
+                unit.transform.position = outside;
+                walkers.Add(new EntranceWalker
+                {
+                    Unit = unit,
+                    Door = door,
+                    Home = unit.HomePosition,
+                    Delay = 0.3f + index * EntranceStagger
+                });
+            }
+
+            float elapsed = 0f;
+            bool allArrived = false;
+            while (!allArrived && elapsed < EntranceTimeout)
+            {
+                float dt = Time.deltaTime;
+                elapsed += dt;
+                allArrived = true;
+
+                for (int i = 0; i < walkers.Count; i++)
+                {
+                    var w = walkers[i];
+                    if (w.Unit == null || w.Stage >= 2)
+                        continue;
+
+                    allArrived = false;
+                    if (elapsed < w.Delay)
+                        continue;
+
+                    Vector3 target = w.Stage == 0 ? w.Door : w.Home;
+                    Vector3 pos = w.Unit.transform.position;
+                    Vector3 to = target - pos;
+                    to.z = 0f;
+                    float step = EntranceSpeed * dt;
+
+                    if (to.magnitude <= step)
+                    {
+                        w.Unit.transform.position = new Vector3(target.x, target.y, pos.z);
+                        w.Stage++;
+                        if (w.Stage >= 2)
+                            w.Unit.EntranceArrive();
+                        continue;
+                    }
+
+                    w.Unit.transform.position = pos + to.normalized * step;
+                    w.Unit.EntranceMove(to);
+                }
+
+                yield return null;
+            }
+
+            // 시간 초과로 끝났으면 남은 유닛은 제자리로
+            for (int i = 0; i < walkers.Count; i++)
+            {
+                var w = walkers[i];
+                if (w.Unit == null || w.Stage >= 2)
+                    continue;
+                w.Unit.transform.position = w.Home;
+                w.Unit.EntranceArrive();
+            }
+
+            yield return new WaitForSeconds(0.4f);
+            _hud.Banner("전투 시작!");
+            _combat.StartBattle(false);
         }
 
         void FinishBattle()
@@ -278,19 +443,22 @@ namespace ManagerOfDungeon
                 return;
             }
 
+            // 전투가 끝나면 평소 생활 씬(Living)으로 돌아간다.
+            // 22:00이 지났다면 날짜 넘김/엔딩은 Living이 처리한다.
             _phase = GamePhase.Daily;
             ApplyTimeScale();
             RebuildRoom();
-            if (_state.clockMinutes >= BalanceConfig.DayEndMinute)
-                EndDay();
 
+            if (_lastReport != null && _lastReport.TrapsReinstallFailed > 0)
+                GameSession.PendingStatus = $"자동 재설치 실패 {_lastReport.TrapsReinstallFailed}개 · 솔이 부족합니다";
+
+            // 레벨업 표시 · 전략 해금 팝업을 다 본 뒤 이동.
+            // 플래그는 ShowLevelUps 뒤에 켠다: 팝업이 없을 때 ShowNextUnlock이 바로 이동하지 않도록.
             if (_lastReport != null)
-            {
-                if (_lastReport.TrapsReinstallFailed > 0)
-                    _hud.Banner($"자동 재설치 실패 {_lastReport.TrapsReinstallFailed}개 · 솔이 부족합니다");
-                if (_phase == GamePhase.Daily)
-                    ShowLevelUps(_lastReport.LevelUps);
-            }
+                ShowLevelUps(_lastReport.LevelUps);
+            _leavingToLiving = true;
+            if (!_popupOpen)
+                StartCoroutine(GoToLivingAfter(_lastReport != null && _lastReport.LevelUps.Count > 0 ? 1.5f : 0f));
         }
 
         // ───────────── 유대감 레벨업 표시 (11-10 개정) ─────────────
@@ -323,6 +491,8 @@ namespace ManagerOfDungeon
             {
                 _popupOpen = false;
                 ApplyTimeScale();
+                if (_leavingToLiving)
+                    GoToLiving();
                 return;
             }
 
@@ -434,7 +604,10 @@ namespace ManagerOfDungeon
             m.posX = v.x;
             m.posY = v.y;
             var unit = _combat.FindUnit(m.id);
-            if (unit != null)
+            var wander = unit != null ? unit.GetComponent<GoblinWander>() : null;
+            if (wander != null)
+                wander.WalkTo(world);       // 생활 씬: 그 자리로 걸어가서 쉰다(실제 위치는 침입 때 적용)
+            else if (unit != null)
                 unit.SetHomePosition(world);
             SetStatus($"{m.name}의 전투 시작 위치를 저장했습니다.");
         }
@@ -447,9 +620,19 @@ namespace ManagerOfDungeon
             _selectedMonsterId = monsterId ?? string.Empty;
             var unit = _combat.FindUnit(_selectedMonsterId);
             if (unit != null)
+            {
                 unit.SetSelected(true);
+                SetWanderHold(unit, true); // 살펴보는 동안은 제자리에 멈춘다
+            }
             _screen?.HideDesignMenus();
             Refresh();
+        }
+
+        static void SetWanderHold(CombatUnit unit, bool hold)
+        {
+            var wander = unit != null ? unit.GetComponent<GoblinWander>() : null;
+            if (wander != null)
+                wander.Hold = hold;
         }
 
         void SelectTrap(string trapId)
@@ -464,7 +647,10 @@ namespace ManagerOfDungeon
         {
             var unit = _combat != null ? _combat.FindUnit(_selectedMonsterId) : null;
             if (unit != null)
+            {
                 unit.SetSelected(false);
+                SetWanderHold(unit, false);
+            }
             _selectedMonsterId = string.Empty;
             _selectedTrapId = string.Empty;
             Refresh();
@@ -477,7 +663,7 @@ namespace ManagerOfDungeon
         public string Hint()
         {
             if (_phase == GamePhase.Battle)
-                return "자동전투 중입니다. 용사를 직접 조작하지 않습니다.";
+                return string.Empty; // 전투 중에는 하단 안내 문구를 띄우지 않는다
             if (_placement == PlacementMode.Trap)
                 return "빨간 구역을 클릭해 가시 바닥을 설치하세요. (20솔)";
             if (SelectedMonster != null)
@@ -569,7 +755,7 @@ namespace ManagerOfDungeon
             int reinstall = def != null ? def.ReinstallPrice : 0;
             card.PrimaryLabel = t.used ? $"재설치 ({reinstall}솔)" : $"철거 (+{price}솔)";
             card.PrimaryInteractable = CanEdit;
-            card.SlotSprite = PackAssets.LoadSprite(PackAssets.SpikeIdle);
+            card.SlotSprite = PackAssets.Or(ItemDatabase.Icon(t.trapId), PackAssets.LoadSprite(PackAssets.SpikeIdle));
             card.SlotFilled = t.autoReinstall;
             card.SlotInteractable = CanEdit;
             card.ShowBond = false;
@@ -579,6 +765,9 @@ namespace ManagerOfDungeon
 
         static Sprite WeaponIcon(string weaponId)
         {
+            var icon = ItemDatabase.Icon(weaponId);
+            if (icon != null)
+                return icon;
             if (weaponId == GameDefs.OldWoodBow)
                 return PackAssets.LoadSprite(PackAssets.OldWoodBow);
             if (weaponId == GameDefs.ScrapSword)
@@ -764,7 +953,7 @@ namespace ManagerOfDungeon
             }
 
             Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            SceneManager.LoadScene(GameSession.LivingScene);
         }
 
         public void ReturnToMenu()
@@ -785,15 +974,59 @@ namespace ManagerOfDungeon
         void RebuildRoom()
         {
             string keep = _selectedMonsterId;
+
+            // 생활 씬: 다시 만들어도 돌아다니던 자리를 유지한다
+            Dictionary<string, Vector3> positions = null;
+            if (!_battleScene)
+            {
+                positions = new Dictionary<string, Vector3>();
+                for (int i = 0; i < _combat.Units.Count; i++)
+                {
+                    var u = _combat.Units[i];
+                    if (u != null && u.Team == CombatTeam.Defender)
+                        positions[u.ActorId] = u.transform.position;
+                }
+            }
+
             _combat.BuildFromState(_state, null);
+            if (!_battleScene)
+                AttachWanderers(positions);
+
             if (!string.IsNullOrEmpty(keep))
             {
                 var unit = _combat.FindUnit(keep);
                 if (unit != null)
+                {
                     unit.SetSelected(true);
+                    SetWanderHold(unit, true);
+                }
             }
 
             Refresh();
+        }
+
+        /// <summary>생활 씬에서 몬스터 유닛이 방 안을 돌아다니게 한다(전투 시작 위치는 그대로 저장).</summary>
+        void AttachWanderers(Dictionary<string, Vector3> positions)
+        {
+            _flock.Clear();
+            var area = LivingScene.FloorArea(Camera.main);
+            for (int i = 0; i < _combat.Units.Count; i++)
+            {
+                var unit = _combat.Units[i];
+                if (unit == null || unit.Team != CombatTeam.Defender)
+                    continue;
+
+                var view = unit.GetComponentInChildren<GoblinView>();
+                if (view == null)
+                    continue;
+
+                if (positions != null && positions.TryGetValue(unit.ActorId, out var pos))
+                    unit.transform.position = pos;
+
+                var wander = unit.gameObject.AddComponent<GoblinWander>();
+                _flock.Add(wander);
+                wander.Init(view, area, _flock);
+            }
         }
 
         void Refresh()

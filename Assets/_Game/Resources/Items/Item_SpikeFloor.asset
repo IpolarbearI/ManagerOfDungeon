@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a03832cb083f44d794d47dd25f2f9ebb, type: 3}
+  m_Name: Item_SpikeFloor
+  m_EditorClassIdentifier: 
+  id: spike_floor
+  specId: 
+  displayName: "\uAC00\uC2DC \uBC14\uB2E5"
+  category: 2
+  icon: {fileID: 21300000, guid: 74e2aa9b4b3243e4a65e32cdf8a441e3, type: 3}
+  assetValue: 10
+  buyPrice: 20
+  sellPrice: 0
+  reinstallPrice: 2
+  attackBonus: 0
+  ranged: 0
+  effect: "\uBC1F\uC740 \uC6A9\uC0AC\uC5D0\uAC8C \uCD5C\uB300 HP\uC758 2% \uD53C\uD574. \uAC19\uC740 \uB300\uC0C1\uC740 1.5\uCD08 \uC7AC\uBC1C\uB3D9 \uB300\uAE30. \uD55C \uC804\uD22C\uC5D0\uC11C \uC5EC\uB7EC \uBC88 \uBC1C\uB3D9, \uC804\uD22C \uC885\uB8CC \uC2DC \uC18C\uBAA8. \uC124\uCE58 \uC218 \uC81C\uD55C \uC5C6\uC74C."
+  version: A2

@@ -105,6 +105,17 @@ namespace ManagerOfDungeon
             _animator.SetBool("IsRunning", moving);
         }
 
+        /// <summary>걷기(Walk) 애니메이션. SetMoving은 달리기(Run)를 쓴다.</summary>
+        public void SetWalking(bool walking, Vector3 direction)
+        {
+            if (_animator == null)
+                return;
+
+            Face(direction);
+            _animator.SetBool("IsRunning", false);
+            _animator.SetFloat("Speed", walking ? 1f : 0f);
+        }
+
         public void Face(Vector3 direction)
         {
             if (_animator == null)

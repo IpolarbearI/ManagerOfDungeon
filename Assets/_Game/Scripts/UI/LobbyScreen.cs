@@ -11,12 +11,31 @@ namespace ManagerOfDungeon
     public sealed class LobbyScreen : MonoBehaviour
     {
         const string CanvasName = "LobbyCanvas";
-        const int UiVersion = 6;
+        const int UiVersion = 7;
 
         static readonly Color TextColor = new Color(0.90f, 0.84f, 0.68f, 1f);
-        static readonly Color TextHover = new Color(1f, 0.96f, 0.82f, 1f);
         static readonly Color Background = Color.black;
         static readonly string[] MenuLabels = { "튜토리얼", "새 게임", "이어하기", "환경설정", "종료" };
+        static readonly string[] MenuButtonArt =
+        {
+            PackAssets.TitleBtnTutorial,
+            PackAssets.TitleBtnNewGame,
+            PackAssets.TitleBtnContinue,
+            PackAssets.TitleBtnSetting,
+            PackAssets.TitleBtnQuit,
+        };
+
+        static readonly Color ButtonNormal = new Color(0.88f, 0.88f, 0.88f, 1f);
+        static readonly Color ButtonPressed = new Color(0.68f, 0.68f, 0.68f, 1f);
+
+        // 원본 픽셀 크기 기준 배율(1920x1080 기준)
+        static readonly Vector2 SplashLogoSize = new Vector2(183f, 57f) * 3f;
+        static readonly Vector2 TitleLogoSize = new Vector2(473f, 382f) * 1.1f;
+        static readonly Vector2 MenuButtonSize = new Vector2(272f, 91f) * 1.15f;
+        const float MenuSpacing = -14f; // 버튼 이미지 위아래 투명 여백 보정
+        static readonly Vector2 BannerSize = new Vector2(403f, 605f) * 1.25f;
+        const float BannerInsetX = 230f;
+        const float BannerTopOffset = 28f * 1.25f;
 
         [SerializeField] int builtVersion;
 
@@ -57,7 +76,7 @@ namespace ManagerOfDungeon
                 RebuildUi();
 
             ApplyFonts();
-            ApplyLogo();
+            ApplyArt();
             BindButtons();
             if (Application.isPlaying)
             {
@@ -134,17 +153,11 @@ namespace ManagerOfDungeon
 
             CreateFill(canvasGo.transform, Background);
 
+            // 스플래시: 스튜디오 로고(SHIN INTERACTIVE)
             var splash = CreateFillObject(canvasGo.transform, "Splash", Color.black);
             splash.AddComponent<Button>().onClick.AddListener(SkipIntro);
-            var logo = CreateFillObject(splash.transform, "Logo", Color.white);
-            var logoRect = logo.GetComponent<RectTransform>();
-            logoRect.anchorMin = new Vector2(0.5f, 0.5f);
-            logoRect.anchorMax = new Vector2(0.5f, 0.5f);
-            logoRect.pivot = new Vector2(0.5f, 0.5f);
-            logoRect.sizeDelta = new Vector2(1400f, 900f);
-            var logoImage = logo.GetComponent<Image>();
-            logoImage.preserveAspect = true;
-            logoImage.raycastTarget = false;
+            var logo = CreateArt(splash.transform, "Logo", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, SplashLogoSize);
+            logo.raycastTarget = false;
             splash.AddComponent<CanvasGroup>();
 
             var menuRoot = new GameObject("MenuRoot");
@@ -152,7 +165,16 @@ namespace ManagerOfDungeon
             Stretch(menuRoot.AddComponent<RectTransform>());
             menuRoot.AddComponent<CanvasGroup>();
 
-            CreateLabel(menuRoot.transform, "던전 입구", 36, TextAnchor.UpperLeft, new Vector2(80f, -72f), new Vector2(0f, 1f), new Vector2(0f, 1f));
+            // 배경(가장자리가 찢어진 형태라 비율 유지 + 검은 바탕 위에 표시)
+            var backdrop = CreateFillObject(menuRoot.transform, "Backdrop", Color.white).GetComponent<Image>();
+            backdrop.preserveAspect = true;
+            backdrop.raycastTarget = false;
+
+            // 좌우 깃발: 봉 윗부분이 화면 상단에 걸리도록 배치
+            CreateArt(menuRoot.transform, "BannerLeft", new Vector2(0f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(BannerInsetX, BannerTopOffset), BannerSize).raycastTarget = false;
+            CreateArt(menuRoot.transform, "BannerRight", new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(-BannerInsetX, BannerTopOffset), BannerSize).raycastTarget = false;
 
             var center = new GameObject("Center");
             center.transform.SetParent(menuRoot.transform, false);
@@ -161,86 +183,71 @@ namespace ManagerOfDungeon
             centerRect.anchorMax = new Vector2(0.5f, 0.5f);
             centerRect.pivot = new Vector2(0.5f, 0.5f);
             centerRect.anchoredPosition = Vector2.zero;
-            centerRect.sizeDelta = new Vector2(640f, 560f);
+            centerRect.sizeDelta = new Vector2(TitleLogoSize.x, 1000f);
 
             var layout = center.AddComponent<VerticalLayoutGroup>();
             layout.childAlignment = TextAnchor.UpperCenter;
-            layout.spacing = 20f;
+            layout.spacing = 16f;
             layout.padding = new RectOffset(0, 0, 0, 0);
-            layout.childControlWidth = true;
+            layout.childControlWidth = false;
             layout.childControlHeight = false;
-            layout.childForceExpandWidth = true;
+            layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            CreateTitle(center.transform, "Manager of Dungeon");
+            CreateArt(center.transform, "TitleLogo", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, TitleLogoSize)
+                .raycastTarget = false;
 
             var menu = new GameObject("Menu");
             menu.transform.SetParent(center.transform, false);
             var menuRect = menu.AddComponent<RectTransform>();
-            menuRect.sizeDelta = new Vector2(640f, 400f);
+            float menuHeight = MenuLabels.Length * MenuButtonSize.y + (MenuLabels.Length - 1) * MenuSpacing;
+            menuRect.sizeDelta = new Vector2(MenuButtonSize.x, menuHeight);
 
             var menuLayout = menu.AddComponent<VerticalLayoutGroup>();
             menuLayout.childAlignment = TextAnchor.UpperCenter;
-            menuLayout.spacing = 12f;
-            menuLayout.childControlWidth = true;
+            menuLayout.spacing = MenuSpacing;
+            menuLayout.childControlWidth = false;
             menuLayout.childControlHeight = false;
-            menuLayout.childForceExpandWidth = true;
+            menuLayout.childForceExpandWidth = false;
             menuLayout.childForceExpandHeight = false;
-
-            var menuSize = menu.AddComponent<LayoutElement>();
-            menuSize.minHeight = 400f;
-            menuSize.preferredHeight = 400f;
 
             for (int i = 0; i < MenuLabels.Length; i++)
                 AddMenuButton(menu.transform, MenuLabels[i]);
         }
 
-        void CreateTitle(Transform parent, string content)
+        static Image CreateArt(Transform parent, string objectName, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
         {
-            var go = new GameObject(content);
+            var go = new GameObject(objectName);
             go.transform.SetParent(parent, false);
-
-            var layout = go.AddComponent<LayoutElement>();
-            layout.minHeight = 80f;
-            layout.preferredHeight = 80f;
-
-            var text = go.AddComponent<Text>();
-            ConfigureText(text, content, 48, TextAnchor.MiddleCenter);
+            var rect = go.AddComponent<RectTransform>();
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.pivot = pivot;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            var image = go.AddComponent<Image>();
+            image.preserveAspect = true;
+            return image;
         }
 
         void AddMenuButton(Transform parent, string label)
         {
-            var go = new GameObject(label);
-            go.transform.SetParent(parent, false);
+            // 버튼 글자는 이미지(Frame 74~78)에 포함되어 있으므로 Text를 따로 만들지 않는다.
+            var image = CreateArt(parent, label, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, MenuButtonSize);
 
-            var layout = go.AddComponent<LayoutElement>();
-            layout.minHeight = 56f;
-            layout.preferredHeight = 56f;
-            layout.minWidth = 320f;
-
-            var image = go.AddComponent<Image>();
-            image.color = new Color(1f, 1f, 1f, 0f);
-
-            var button = go.AddComponent<Button>();
-            button.transition = Selectable.Transition.None;
+            var button = image.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.ColorTint;
             button.targetGraphic = image;
+            var colors = button.colors;
+            colors.normalColor = ButtonNormal;
+            colors.highlightedColor = Color.white;
+            colors.selectedColor = ButtonNormal;
+            colors.pressedColor = ButtonPressed;
+            colors.colorMultiplier = 1f;
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
 
-            var textGo = new GameObject("Text");
-            textGo.transform.SetParent(go.transform, false);
-            var textRect = textGo.AddComponent<RectTransform>();
-            textRect.anchorMin = Vector2.zero;
-            textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = Vector2.zero;
-            textRect.offsetMax = Vector2.zero;
-
-            var text = textGo.AddComponent<Text>();
-            ConfigureText(text, label, 40, TextAnchor.MiddleCenter);
-            var outline = textGo.AddComponent<Outline>();
-            outline.effectColor = new Color(0f, 0f, 0f, 0.8f);
-            outline.effectDistance = new Vector2(1.5f, -1.5f);
-
-            var hover = go.AddComponent<LobbyButtonHover>();
-            hover.Bind(text, TextColor, TextHover);
+            image.gameObject.AddComponent<LobbyButtonHover>();
         }
 
         void BindButtons()
@@ -249,7 +256,7 @@ namespace ManagerOfDungeon
             Bind("튜토리얼", StartShowcase);
             Bind("새 게임", StartNewGame);
             Bind("이어하기", ContinueGame);
-            Bind("환경설정", LoadSetting);
+            Bind("환경설정", OpenSettings);
             Bind("종료", Quit);
         }
 
@@ -291,21 +298,33 @@ namespace ManagerOfDungeon
             text.supportRichText = true;
         }
 
-        void ApplyLogo()
+        void ApplyArt()
         {
-            var logo = transform.Find($"{CanvasName}/Splash/Logo");
-            if (logo == null)
+            SetSprite("Splash/Logo", PackAssets.TitleStudioLogo);
+            SetSprite("MenuRoot/Backdrop", PackAssets.TitleBackground);
+            SetSprite("MenuRoot/BannerLeft", PackAssets.TitleBanner);
+            SetSprite("MenuRoot/BannerRight", PackAssets.TitleBanner);
+            SetSprite("MenuRoot/Center/TitleLogo", PackAssets.TitleLogo);
+            for (int i = 0; i < MenuLabels.Length; i++)
+                SetSprite($"MenuRoot/Center/Menu/{MenuLabels[i]}", MenuButtonArt[i]);
+        }
+
+        void SetSprite(string relativePath, string assetPath)
+        {
+            var node = transform.Find($"{CanvasName}/{relativePath}");
+            if (node == null)
                 return;
 
-            var image = logo.GetComponent<Image>();
-            var sprite = PackAssets.LobbyLogo();
+            var image = node.GetComponent<Image>();
+            var sprite = PackAssets.TitleSprite(assetPath);
             if (image == null || sprite == null)
                 return;
 
             image.sprite = sprite;
-            image.color = Color.white;
-            image.preserveAspect = true;
             image.type = Image.Type.Simple;
+            image.preserveAspect = true;
+            if (image.GetComponent<Button>() == null)
+                image.color = Color.white;
         }
 
         void StartIntro()
@@ -391,28 +410,6 @@ namespace ManagerOfDungeon
             rect.offsetMax = Vector2.zero;
         }
 
-        void CreateLabel(
-            Transform parent,
-            string content,
-            int fontSize,
-            TextAnchor alignment,
-            Vector2 anchoredPosition,
-            Vector2 anchorMin,
-            Vector2 anchorMax)
-        {
-            var go = new GameObject(content);
-            go.transform.SetParent(parent, false);
-            var rect = go.AddComponent<RectTransform>();
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.pivot = alignment == TextAnchor.UpperLeft ? new Vector2(0f, 1f) : new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = anchoredPosition;
-            rect.sizeDelta = new Vector2(720f, 80f);
-
-            var text = go.AddComponent<Text>();
-            ConfigureText(text, content, fontSize, alignment);
-        }
-
         static void StartShowcase()
         {
             GameSession.StartShowcase();
@@ -422,7 +419,7 @@ namespace ManagerOfDungeon
         static void StartNewGame()
         {
             GameSession.StartNewGame(System.Environment.TickCount);
-            LoadDungeon();
+            LoadScene(GameSession.LivingScene);
         }
 
         static void ContinueGame()
@@ -433,18 +430,24 @@ namespace ManagerOfDungeon
                 return;
             }
 
-            LoadDungeon();
+            LoadScene(GameSession.LivingScene);
         }
 
         static void LoadDungeon()
         {
+            LoadScene(GameSession.BattleScene);
+        }
+
+        static void LoadScene(string sceneName)
+        {
             if (!Application.isPlaying)
                 return;
 
-            SceneManager.LoadScene("Dungeon");
+            SceneManager.LoadScene(sceneName);
         }
 
-        static void LoadSetting()
+        /// <summary>환경설정: Setting 씬(검은 화면 + 인게임 환경설정 창)으로 이동.</summary>
+        static void OpenSettings()
         {
             if (!Application.isPlaying)
                 return;
@@ -488,27 +491,21 @@ namespace ManagerOfDungeon
 
     sealed class LobbyButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
-        [SerializeField] Text _text;
-        [SerializeField] Color _normal;
-        [SerializeField] Color _hover;
-
-        public void Bind(Text text, Color normal, Color hover)
-        {
-            _text = text;
-            _normal = normal;
-            _hover = hover;
-        }
+        const float HoverScale = 1.04f;
 
         public void OnPointerEnter(PointerEventData eventData)
         {
-            if (_text != null)
-                _text.color = _hover;
+            transform.localScale = Vector3.one * HoverScale;
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
-            if (_text != null)
-                _text.color = _normal;
+            transform.localScale = Vector3.one;
+        }
+
+        void OnDisable()
+        {
+            transform.localScale = Vector3.one;
         }
     }
 }

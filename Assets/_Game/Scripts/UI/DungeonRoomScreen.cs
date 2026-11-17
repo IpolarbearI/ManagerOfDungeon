@@ -25,6 +25,7 @@ namespace ManagerOfDungeon
         [SerializeField] int builtVersion;
 
         Font _font;
+        StorageView _storageView;
         Sprite _squareSprite;
         Sprite _circleSprite;
         bool _demoBound;
@@ -423,7 +424,8 @@ namespace ManagerOfDungeon
 
         void ApplyPackIcons()
         {
-            ApplyButtonSprite("UnitCard/EquipSlot", PackAssets.LoadSprite(PackAssets.OldWoodBow));
+            ApplyButtonSprite("UnitCard/EquipSlot",
+                PackAssets.Or(ItemDatabase.Icon(GameDefs.OldWoodBow), PackAssets.LoadSprite(PackAssets.OldWoodBow)));
             ApplySpikeIcon();
         }
 
@@ -573,12 +575,13 @@ namespace ManagerOfDungeon
         {
             ApplyUiArt("StoragePanel/Window/Title", PackAssets.StorageTitle());
             ApplyUiArt("StoragePanel/Window/Chest", PackAssets.StorageChest());
-            ApplyUiArt("StoragePanel/Window/Tabs", PackAssets.StorageTabs());
+            // Tabs(무기 고정 아트)는 StorageView가 탭별 글자 · 화살표로 대신 그린다
             ApplyUiArt("StoragePanel/Window/Close", PackAssets.StorageClose());
-            ApplyUiArt("StoragePanel/Window/Grid", PackAssets.StorageGrid());
+            // Grid(예시 아이템이 그려진 아트)는 StorageView가 실제 칸으로 대신 그린다
             ApplyUiArt("StoragePanel/Window/Scroll", PackAssets.StorageScroll());
             ApplyUiArt("StoragePanel/Window/Thumb", PackAssets.StorageThumb());
-            ApplyUiArt("StoragePanel/Window/Detail", PackAssets.StorageDetail());
+            ApplyUiArt("StoragePanel/Window/Detail",
+                PackAssets.Or(PackAssets.TitleSprite(PackAssets.UiStorageDetailClean), PackAssets.StorageDetail()));
         }
 
         void ApplyLogArt()
@@ -612,7 +615,7 @@ namespace ManagerOfDungeon
 
         void ApplySpikeIcon()
         {
-            var sprite = PackAssets.LoadSprite(PackAssets.SpikeIdle);
+            var sprite = PackAssets.Or(ItemDatabase.Icon(GameDefs.SpikeFloor), PackAssets.LoadSprite(PackAssets.SpikeIdle));
             var icon = FindUi("DesignDock/TrapPalette/Spike/Icon");
             if (icon == null || sprite == null)
                 return;
@@ -777,6 +780,14 @@ namespace ManagerOfDungeon
             _host?.CancelSpikePlacement();
             _host?.ClearSelection();
             RefreshDesignDock();
+
+            // 실제 보유 아이템(GameState.inventory)으로 목록을 다시 그린다
+            if (Application.isPlaying)
+            {
+                if (_storageView == null)
+                    _storageView = new StorageView();
+                _storageView.Show(FindUi("StoragePanel/Window"), _font, GameSession.Current);
+            }
         }
 
         void CloseStorage()

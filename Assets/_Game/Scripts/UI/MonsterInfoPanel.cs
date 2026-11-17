@@ -1,0 +1,445 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+
+namespace ManagerOfDungeon
+{
+    /// <summary>
+    /// 교감(Monster) 씬의 몬스터 정보 창 — interact.png 아트(1170×1344) 위에 실제 몬스터 정보를 쓴다.
+    /// 이름 · Day · 종족 · HP · 공격력 · 공격속도 · 이동속도 · 무기/방어구 칸 · 유대감 · 전략.
+    /// 무기 · 방어구 칸을 누르면 보관함(GameState.inventory)의 장비 목록이 떠서 바로 바꿔 낄 수 있다.
+    /// 좌표는 모두 아트 좌상단 기준 픽셀이고, 창 전체를 Scale배로 줄여 표시한다.
+    /// </summary>
+    public sealed class MonsterInfoPanel
+    {
+        const float Scale = 0.5f;
+        static readonly Vector2 ArtSize = new Vector2(1170f, 1344f);
+        static readonly Vector2 ScreenPosition = new Vector2(60f, -60f);   // 화면 좌상단 기준
+
+        static readonly Color Cream = new Color(1f, 0.878f, 0.588f, 1f);
+        static readonly Color Soft = new Color(0.92f, 0.85f, 0.7f, 1f);
+        static readonly Color Faint = new Color(0.92f, 0.85f, 0.7f, 0.45f);
+        static readonly Color BarFill = new Color(0.86f, 0.55f, 0.24f, 1f);
+        static readonly Color PopupBack = new Color(0.16f, 0.11f, 0.09f, 0.97f);
+        static readonly Color RowHover = new Color(1f, 0.878f, 0.588f, 0.18f);
+
+        // 아트 영역
+        static readonly UnityEngine.Rect WeaponSlot = UnityEngine.Rect.MinMaxRect(909f, 303f, 1031f, 448f);
+        static readonly UnityEngine.Rect ArmorSlot = UnityEngine.Rect.MinMaxRect(909f, 489f, 1031f, 635f);
+        static readonly UnityEngine.Rect BarInner = UnityEngine.Rect.MinMaxRect(110f, 849f, 1059f, 885f);
+        static readonly UnityEngine.Rect Dropdown = UnityEngine.Rect.MinMaxRect(102f, 973f, 1068f, 1059f);
+        static readonly float[] StatRowTop = { 268f, 371f, 465f, 560f };
+        static readonly float[] StatRowBottom = { 371f, 465f, 560f, 668f };
+        static readonly string[] StatNames = { "HP", "공격력", "공격속도", "이동속도" };
+
+        Font _font;
+        System.Func<MonsterState> _monster;
+        System.Action _onChanged;
+
+        RectTransform _root;
+        Transform _canvas;
+        Text _name;
+        Text _day;
+        Text _species;
+        readonly Text[] _stats = new Text[4];
+        Image _weaponIcon;
+        Text _weaponEmpty;
+        Image _armorIcon;
+        Text _armorEmpty;
+        Text _bondValue;
+        RectTransform _bondFill;
+        Text _strategy;
+        Text _strategyInfo;
+        GameObject _popup;
+
+        public bool Built => _root != null;
+        public RectTransform Root => _root;
+
+        public void Build(Transform canvas, Font font, System.Func<MonsterState> monster, System.Action onChanged)
+        {
+            _canvas = canvas;
+            _font = font;
+            _monster = monster;
+            _onChanged = onChanged;
+
+            var old = canvas.Find("MonsterInfo");
+            if (old != null)
+                Object.Destroy(old.gameObject);
+
+            _root = Rect("MonsterInfo", canvas, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), ScreenPosition, ArtSize);
+            _root.localScale = new Vector3(Scale, Scale, 1f);
+            var art = _root.gameObject.AddComponent<Image>();
+            var sprite = PackAssets.TitleSprite(PackAssets.UiInteractPanel);
+            if (sprite != null)
+                art.sprite = sprite;
+            else
+                art.color = new Color(0.17f, 0.12f, 0.1f, 0.95f);
+
+            // 머리: 이름 · Day
+            _name = Label(Place("Name", 51f, 48f, 1118f, 170f), 50, TextAnchor.MiddleCenter, Cream, true);
+            _day = Label(Place("Day", 860f, 60f, 1100f, 104f), 28, TextAnchor.UpperRight, Soft);
+
+            // 종족
+            Label(Place("SpeciesLabel", 90f, 173f, 330f, 266f), 34, TextAnchor.MiddleLeft, Soft).text = "종족";
+            _species = Label(Place("Species", 330f, 173f, 1100f, 266f), 36, TextAnchor.MiddleLeft, Cream, true);
+
+            // 능력치 4줄
+            for (int i = 0; i < StatNames.Length; i++)
+            {
+                Label(Place("StatLabel" + i, 90f, StatRowTop[i], 330f, StatRowBottom[i]), 34, TextAnchor.MiddleLeft, Soft).text = StatNames[i];
+                _stats[i] = Label(Place("Stat" + i, 330f, StatRowTop[i], 800f, StatRowBottom[i]), 36, TextAnchor.MiddleLeft, Cream, true);
+            }
+
+            // 장비 칸
+            BuildSlot("Weapon", WeaponSlot, "무기", out _weaponIcon, out _weaponEmpty, () => OpenPicker(EquipmentSlot.Weapon, WeaponSlot));
+            BuildSlot("Armor", ArmorSlot, "방어구", out _armorIcon, out _armorEmpty, () => OpenPicker(EquipmentSlot.Armor, ArmorSlot));
+
+            // 유대감
+            Label(Place("BondLabel", 90f, 690f, 600f, 752f), 36, TextAnchor.MiddleLeft, Soft, true).text = "유대감";
+            _bondValue = Label(Place("BondValue", 102f, 752f, 1067f, 832f), 44, TextAnchor.MiddleCenter, Cream, true);
+            var bar = Place("BondBar", BarInner.xMin, BarInner.yMin, BarInner.xMax, BarInner.yMax);
+            _bondFill = Rect("Fill", bar, Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
+            var fillImage = _bondFill.gameObject.AddComponent<Image>();
+            fillImage.color = BarFill;
+            fillImage.raycastTarget = false;
+
+            // 전략: 드롭다운(아트의 칸) + 아래 설명
+            var dropdown = Place("Strategy", Dropdown.xMin, Dropdown.yMin, Dropdown.xMax, Dropdown.yMax);
+            AddHit(dropdown.gameObject, OpenStrategyList);
+            _strategy = Label(Rect("Label", dropdown, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero), 34, TextAnchor.MiddleLeft, Cream);
+            _strategy.rectTransform.offsetMin = new Vector2(30f, 0f);
+            _strategy.rectTransform.offsetMax = new Vector2(-80f, 0f);
+            _strategyInfo = Label(Place("StrategyInfo", 102f, 1078f, 1068f, 1270f), 28, TextAnchor.UpperLeft, Soft);
+            _strategyInfo.lineSpacing = 1.2f;
+
+            Refresh();
+        }
+
+        public void SetVisible(bool visible)
+        {
+            if (_root != null)
+                _root.gameObject.SetActive(visible);
+            if (!visible)
+                ClosePopup();
+        }
+
+        // ───────────── 값 반영 ─────────────
+
+        public void Refresh()
+        {
+            var m = _monster != null ? _monster() : null;
+            if (_root == null || m == null)
+                return;
+
+            var state = GameSession.Current;
+            var def = GameDefs.GetMonster(m.speciesId);
+            var monster = def != null ? def.CreateMonster(m.name) : new Goblin(m.name);
+            monster.SetBondLevel(m.bondLevel);
+            var weaponDef = GameDefs.GetEquipment(m.weaponId);
+            var weapon = weaponDef != null ? weaponDef.CreateWeapon() : null;
+            if (weapon != null)
+                monster.EquipWeapon(weapon);
+
+            _name.text = m.name;
+            _day.text = state != null ? $"Day {state.day}" : string.Empty;
+            _species.text = def != null ? def.DisplayName : m.speciesId;
+            _stats[0].text = monster.MaxHealth.ToString("0");
+            _stats[1].text = monster.AttackPower.ToString("0");
+            _stats[2].text = monster.AttackSpeed.ToString("0.##");
+            _stats[3].text = monster.MoveSpeed.ToString("0.##");
+
+            SetSlot(_weaponIcon, _weaponEmpty, m.weaponId);
+            SetSlot(_armorIcon, _armorEmpty, m.armorId);
+
+            int need = BondRules.ExpToNextLevel(m.bondLevel);
+            _bondValue.text = need > 0 ? $"Lv.{m.bondLevel} · EXP {m.bondExp} / {need}" : $"Lv.{m.bondLevel} (최대)";
+            float t = need > 0 ? Mathf.Clamp01(m.bondExp / (float)need) : 1f;
+            _bondFill.anchorMax = new Vector2(t, 1f);
+
+            bool focus = !StrategyRules.DefaultStrategyOn(m);
+            _strategy.text = focus ? "점사" : "기본 공격";
+            _strategyInfo.text = focus
+                ? FocusDescription()
+                : "가장 가까운 용사를 공격합니다.";
+        }
+
+        static string FocusDescription()
+        {
+            for (int i = 0; i < StrategyCatalog.All.Length; i++)
+            {
+                if (StrategyCatalog.All[i].Id == "focus_fire")
+                    return StrategyCatalog.All[i].Description;
+            }
+
+            return "같은 편 원거리 몬스터가 노리는 용사를 함께 공격합니다.";
+        }
+
+        static void SetSlot(Image icon, Text empty, string itemId)
+        {
+            var sprite = string.IsNullOrEmpty(itemId) ? null : StorageView.IconOf(itemId);
+            icon.sprite = sprite;
+            icon.enabled = sprite != null;
+            empty.gameObject.SetActive(string.IsNullOrEmpty(itemId));
+        }
+
+        void Changed(string message)
+        {
+            if (!string.IsNullOrEmpty(message))
+                GameSession.PendingStatus = message;
+            Refresh();
+            _onChanged?.Invoke();
+        }
+
+        // ───────────── 장비 선택 ─────────────
+
+        void OpenPicker(EquipmentSlot slot, UnityEngine.Rect slotRect)
+        {
+            var m = _monster != null ? _monster() : null;
+            var state = GameSession.Current;
+            if (m == null || state == null)
+                return;
+
+            var entries = new List<KeyValuePair<string, UnityAction>>();
+            string current = slot == EquipmentSlot.Weapon ? m.weaponId : m.armorId;
+
+            if (!string.IsNullOrEmpty(current))
+            {
+                entries.Add(new KeyValuePair<string, UnityAction>(string.Empty, () =>
+                {
+                    if (slot == EquipmentSlot.Weapon)
+                        EquipmentService.UnequipWeapon(state, m.id);
+                    else
+                        EquipmentService.UnequipArmor(state, m.id);
+                    ClosePopup();
+                    Changed($"{m.name}: {(slot == EquipmentSlot.Weapon ? "무기" : "방어구")} 해제");
+                }));
+            }
+
+            var seen = new HashSet<string>();
+            for (int i = 0; i < state.inventory.Count; i++)
+            {
+                string id = state.inventory[i];
+                var def = GameDefs.GetEquipment(id);
+                if (def == null || def.Slot != slot || !seen.Add(id))
+                    continue;
+
+                entries.Add(new KeyValuePair<string, UnityAction>(id, () =>
+                {
+                    EquipmentService.TryEquip(state, m.id, id, out string message);
+                    ClosePopup();
+                    Changed(message);
+                }));
+            }
+
+            string title = slot == EquipmentSlot.Weapon ? "무기 바꾸기" : "방어구 바꾸기";
+            string emptyText = slot == EquipmentSlot.Weapon ? "보관함에 무기가 없습니다." : "보관함에 방어구가 없습니다.";
+            OpenPopup(title, entries, emptyText, new Vector2(slotRect.xMax + 24f, slotRect.yMin));
+        }
+
+        void OpenStrategyList()
+        {
+            var m = _monster != null ? _monster() : null;
+            if (m == null)
+                return;
+
+            ClosePopup();
+            var entries = new List<KeyValuePair<string, UnityAction>>
+            {
+                new KeyValuePair<string, UnityAction>("@기본 공격", () =>
+                {
+                    StrategyRules.TrySetDefault(m, true, out string message);
+                    ClosePopup();
+                    Changed(message);
+                }),
+                new KeyValuePair<string, UnityAction>(StrategyRules.FocusFireUnlocked(m) ? "@점사" : $"@점사 (유대감 Lv.{BondRules.MeleeFocusFireLevel} 필요)", () =>
+                {
+                    StrategyRules.TrySetFocusFire(m, true, out string message);
+                    ClosePopup();
+                    Changed(message);
+                }),
+            };
+            OpenPopup("전략", entries, string.Empty, new Vector2(Dropdown.xMin, Dropdown.yMax + 8f), Dropdown.width);
+        }
+
+        /// <summary>
+        /// 목록 팝업. 항목 키: 장비 id(아이콘 · 이름 · 효과) / "" = 해제 / "@글자" = 글자만.
+        /// pos는 아트 좌표(창 좌상단 기준).
+        /// </summary>
+        void OpenPopup(string title, List<KeyValuePair<string, UnityAction>> entries, string emptyText, Vector2 pos, float width = 640f)
+        {
+            ClosePopup();
+
+            // 창 바깥 아무 데나 누르면 닫히는 막
+            var blocker = Rect("Popup", _root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            blocker.offsetMin = new Vector2(-6000f, -6000f);
+            blocker.offsetMax = new Vector2(6000f, 6000f);
+            AddHit(blocker.gameObject, ClosePopup);
+
+            const float rowHeight = 96f;
+            const float titleHeight = 70f;
+            int rows = Mathf.Max(1, entries.Count);
+            float height = titleHeight + rows * rowHeight + 16f;
+
+            var box = Rect("Box", blocker, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(width, height));
+            // blocker가 창보다 6000 크므로 창 기준 좌표로 보정
+            box.anchoredPosition = new Vector2(pos.x + 6000f, -(pos.y + 6000f));
+            var back = box.gameObject.AddComponent<Image>();
+            back.color = PopupBack;
+            var outline = box.gameObject.AddComponent<Outline>();
+            outline.effectColor = Cream;
+            outline.effectDistance = new Vector2(3f, -3f);
+
+            var titleText = Label(Rect("Title", box, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(-40f, titleHeight - 8f)), 32, TextAnchor.MiddleLeft, Soft, true);
+            titleText.text = title;
+
+            if (entries.Count == 0)
+            {
+                var empty = Label(Rect("Empty", box, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -titleHeight), new Vector2(-40f, rowHeight)), 30, TextAnchor.MiddleLeft, Faint);
+                empty.text = emptyText;
+            }
+
+            for (int i = 0; i < entries.Count; i++)
+            {
+                var row = Rect("Row" + i, box, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                    new Vector2(0f, -(titleHeight + i * rowHeight)), new Vector2(-16f, rowHeight - 6f));
+                var rowImage = row.gameObject.AddComponent<Image>();
+                rowImage.color = Color.white;
+                var button = row.gameObject.AddComponent<Button>();
+                button.targetGraphic = rowImage;
+                var colors = button.colors;
+                colors.normalColor = new Color(1f, 1f, 1f, 0f);
+                colors.highlightedColor = RowHover;
+                colors.pressedColor = RowHover;
+                colors.selectedColor = new Color(1f, 1f, 1f, 0f);
+                colors.colorMultiplier = 1f;
+                button.colors = colors;
+                var nav = button.navigation;
+                nav.mode = Navigation.Mode.None;
+                button.navigation = nav;
+                button.onClick.AddListener(entries[i].Value);
+
+                string key = entries[i].Key;
+                if (key.StartsWith("@"))
+                {
+                    var t = Label(Rect("Text", row, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero), 32, TextAnchor.MiddleLeft, Cream);
+                    t.rectTransform.offsetMin = new Vector2(24f, 0f);
+                    t.text = key.Substring(1);
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(key))
+                {
+                    var t = Label(Rect("Text", row, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero), 32, TextAnchor.MiddleLeft, Soft);
+                    t.rectTransform.offsetMin = new Vector2(24f, 0f);
+                    t.text = "장착 해제 (보관함으로)";
+                    continue;
+                }
+
+                var icon = Rect("Icon", row, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(72f, 72f));
+                var iconImage = icon.gameObject.AddComponent<Image>();
+                iconImage.preserveAspect = true;
+                iconImage.raycastTarget = false;
+                iconImage.sprite = StorageView.IconOf(key);
+                iconImage.enabled = iconImage.sprite != null;
+
+                var item = ItemDatabase.Get(key);
+                var def = GameDefs.GetEquipment(key);
+                var name = Label(Rect("Name", row, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(108f, -6f), new Vector2(-120f, 44f)), 32, TextAnchor.MiddleLeft, Cream, true);
+                name.text = def != null ? def.DisplayName : key;
+                var effect = Label(Rect("Effect", row, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(108f, 6f), new Vector2(-120f, 38f)), 24, TextAnchor.MiddleLeft, Soft);
+                effect.text = item != null ? item.effect : string.Empty;
+            }
+
+            _popup = blocker.gameObject;
+        }
+
+        void ClosePopup()
+        {
+            if (_popup == null)
+                return;
+            Object.Destroy(_popup);
+            _popup = null;
+        }
+
+        // ───────────── 구성 도우미 ─────────────
+
+        void BuildSlot(string name, UnityEngine.Rect area, string emptyLabel, out Image icon, out Text empty, UnityAction onClick)
+        {
+            var slot = Place(name + "Slot", area.xMin, area.yMin, area.xMax, area.yMax);
+            var hit = slot.gameObject.AddComponent<Image>();
+            hit.color = Color.white;
+            var button = slot.gameObject.AddComponent<Button>();
+            button.targetGraphic = hit;
+            var colors = button.colors;
+            colors.normalColor = new Color(1f, 1f, 1f, 0f);
+            colors.highlightedColor = RowHover;
+            colors.pressedColor = new Color(0f, 0f, 0f, 0.25f);
+            colors.selectedColor = new Color(1f, 1f, 1f, 0f);
+            colors.colorMultiplier = 1f;
+            button.colors = colors;
+            var nav = button.navigation;
+            nav.mode = Navigation.Mode.None;
+            button.navigation = nav;
+            button.onClick.AddListener(onClick);
+
+            var iconRect = Rect("Icon", slot, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-28f, -28f));
+            icon = iconRect.gameObject.AddComponent<Image>();
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+
+            empty = Label(Rect("Empty", slot, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero), 26, TextAnchor.MiddleCenter, Faint);
+            empty.text = emptyLabel;
+        }
+
+        static void AddHit(GameObject go, UnityAction action)
+        {
+            var image = go.GetComponent<Image>();
+            if (image == null)
+                image = go.AddComponent<Image>();
+            image.color = new Color(0f, 0f, 0f, 0f);
+            var button = go.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.targetGraphic = image;
+            var nav = button.navigation;
+            nav.mode = Navigation.Mode.None;
+            button.navigation = nav;
+            button.onClick.AddListener(action);
+        }
+
+        Text Label(RectTransform rt, int size, TextAnchor anchor, Color color, bool bold = false)
+        {
+            var text = rt.gameObject.AddComponent<Text>();
+            text.font = _font;
+            text.fontSize = size;
+            text.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            text.alignment = anchor;
+            text.color = color;
+            text.supportRichText = true;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        /// <summary>창 아트 좌상단 기준 픽셀 좌표(x0,y0)-(x1,y1).</summary>
+        RectTransform Place(string name, float x0, float y0, float x1, float y1)
+        {
+            return Rect(name, _root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(x0, -y0), new Vector2(x1 - x0, y1 - y0));
+        }
+
+        static RectTransform Rect(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 position, Vector2 size)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.pivot = pivot;
+            rt.anchoredPosition = position;
+            rt.sizeDelta = size;
+            return rt;
+        }
+    }
+}

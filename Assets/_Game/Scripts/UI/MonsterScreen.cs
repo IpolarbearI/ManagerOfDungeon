@@ -39,6 +39,9 @@ namespace ManagerOfDungeon
         bool _gameLoading;
         System.Threading.CancellationTokenSource _llmCts;
 
+        // 본 게임: interact 아트 기반 몬스터 정보 창(장비 교체 포함). 기존 StatPanel 대신 표시.
+        MonsterInfoPanel _infoPanel;
+
         bool IsGameMode => GameSession.IsGame && _gameMonster != null;
 
         void OnEnable()
@@ -651,6 +654,8 @@ namespace ManagerOfDungeon
             if (m == null)
                 return;
 
+            EnsureInfoPanel();
+
             var state = GameSession.Current;
             var def = GameDefs.GetMonster(m.speciesId);
             var monster = def != null ? def.CreateMonster(m.name) : new Goblin(m.name);
@@ -708,6 +713,34 @@ namespace ManagerOfDungeon
                     SetText("Dialogue/NextLine/Label", _gameLoading ? "생각 중…" : last ? (_gameExp > 0 ? $"유대감 +{_gameExp}" : "닫기") : "다음");
                 }
             }
+        }
+
+        void EnsureInfoPanel()
+        {
+            if (!Application.isPlaying)
+                return;
+
+            if (_infoPanel == null || !_infoPanel.Built)
+            {
+                var canvas = FindUi(null);
+                if (canvas == null)
+                    return;
+
+                _infoPanel = new MonsterInfoPanel();
+                _infoPanel.Build(canvas, _font, () => _gameMonster, RefreshGameUi);
+
+                // 기존 회색 정보 창 자리에 끼워 넣고 옛 창은 숨긴다
+                var old = FindUi("StatPanel");
+                if (old != null)
+                {
+                    _infoPanel.Root.SetSiblingIndex(old.GetSiblingIndex());
+                    old.gameObject.SetActive(false);
+                }
+
+                return; // Build가 처음 값을 채운다
+            }
+
+            _infoPanel.Refresh();
         }
 
         /// <summary>행(키 | 값)의 오른쪽 값 글자만 바꾼다.</summary>
@@ -793,7 +826,8 @@ namespace ManagerOfDungeon
             if (!Application.isPlaying)
                 return;
 
-            SceneManager.LoadScene("Dungeon");
+            // 본 게임은 평소 생활 씬으로, 시연(쇼케이스)은 기존 Dungeon으로 돌아간다
+            SceneManager.LoadScene(GameSession.IsGame ? GameSession.LivingScene : GameSession.BattleScene);
         }
 
         GameObject CreateImage(Transform parent, string objectName, Color color, Sprite sprite)

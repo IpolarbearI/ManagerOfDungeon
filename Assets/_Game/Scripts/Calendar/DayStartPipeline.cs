@@ -16,14 +16,42 @@ namespace ManagerOfDungeon
             state.assetSnapshot = AssetCalculator.Total(state);
             state.defenseSnapshot = AssetCalculator.DefensePower(state);
 
-            InvasionScheduler.RollToday(state);
-            if (state.invasion.todayHasInvasion)
-                state.invasion.party = PartyGenerator.Generate(state.defenseSnapshot, state.rng);
+            if (state.day == 1 && BalanceConfig.Day1FixedInvasion)
+            {
+                SetupDay1Invasion(state);
+            }
             else
-                state.invasion.party = new HeroPartyState();
+            {
+                InvasionScheduler.RollToday(state);
+                if (state.invasion.todayHasInvasion)
+                    state.invasion.party = PartyGenerator.Generate(state.defenseSnapshot, state.rng);
+                else
+                    state.invasion.party = new HeroPartyState();
+            }
 
             state.dayStarted = true;
             state.AddLog($"Day {state.day} 시작 · 총자산 {state.assetSnapshot} · 방어 전투력 {state.defenseSnapshot}");
+        }
+
+        /// <summary>Day 1: 12:00에 전사 1명(강화 없음, AI 0)이 한 번만 침입한다.</summary>
+        static void SetupDay1Invasion(GameState state)
+        {
+            var inv = state.invasion;
+            inv.todayTriggered = false;
+            inv.todayHasInvasion = true;
+            inv.todayMinute = BalanceConfig.Day1InvasionMinute;
+
+            var party = new HeroPartyState();
+            party.targetValue = state.defenseSnapshot;
+            var warrior = new HeroState();
+            warrior.jobId = GameDefs.Warrior;
+            warrior.hpLevel = 0;
+            warrior.atkLevel = 0;
+            warrior.asLevel = 0;
+            warrior.aiLevel = 0;
+            party.heroes.Add(warrior);
+            party.totalValue = warrior.Value();
+            inv.party = party;
         }
     }
 }

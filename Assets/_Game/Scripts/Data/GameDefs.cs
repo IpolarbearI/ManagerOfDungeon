@@ -157,12 +157,54 @@ namespace ManagerOfDungeon
 
         public static EquipmentDef GetEquipment(string id)
         {
+            SyncFromItems();
             return id != null && Equipment.TryGetValue(id, out var def) ? def : null;
         }
 
         public static TrapDef GetTrap(string id)
         {
+            SyncFromItems();
             return id != null && Traps.TryGetValue(id, out var def) ? def : null;
+        }
+
+        static bool _itemsSynced;
+
+        /// <summary>
+        /// 아이템 에셋(Resources/Items)의 이름 · 가격 · 자산가치를 위 표에 덮어쓴다.
+        /// 에셋이 없으면 코드 값 그대로 쓴다. 기획 수치는 아이템 에셋에서 고치면 된다.
+        /// </summary>
+        static void SyncFromItems()
+        {
+            if (_itemsSynced)
+                return;
+            _itemsSynced = true;
+
+            var db = ItemDatabase.Instance;
+            if (db == null)
+                return;
+
+            for (int i = 0; i < db.Items.Count; i++)
+            {
+                var item = db.Items[i];
+                if (item == null || string.IsNullOrEmpty(item.id))
+                    continue;
+
+                if (Equipment.TryGetValue(item.id, out var eq))
+                {
+                    if (!string.IsNullOrEmpty(item.displayName))
+                        eq.DisplayName = item.displayName;
+                    eq.FixedValue = item.assetValue;
+                    eq.BuyPrice = item.buyPrice;
+                    eq.SellPrice = item.sellPrice;
+                }
+                else if (Traps.TryGetValue(item.id, out var trap))
+                {
+                    if (!string.IsNullOrEmpty(item.displayName))
+                        trap.DisplayName = item.displayName;
+                    trap.AssetValue = item.assetValue;
+                    trap.BuyPrice = item.buyPrice;
+                }
+            }
         }
     }
 }

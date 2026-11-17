@@ -19,6 +19,14 @@ namespace ManagerOfDungeon
 
         public static bool IsGame => Mode == SessionMode.Game && Current != null;
 
+        /// <summary>평소 생활 씬(본 게임 기본 씬).</summary>
+        public const string LivingScene = "Living";
+        /// <summary>용사 침입 전투 씬.</summary>
+        public const string BattleScene = "Dungeon";
+
+        /// <summary>Living에서 용사 침입이 발생해 Dungeon으로 넘어갈 때 true. Dungeon이 읽고 바로 전투를 시작한다.</summary>
+        public static bool PendingInvasion { get; set; }
+
         /// <summary>던전 → 교감(Monster) 씬으로 넘어갈 때 대상 몬스터 id.</summary>
         public static string InteractionMonsterId { get; set; } = string.Empty;
 
@@ -65,6 +73,7 @@ namespace ManagerOfDungeon
         public static void Clear()
         {
             PendingLevelUps.Clear();
+            PendingInvasion = false;
             Mode = SessionMode.None;
             Current = null;
         }
@@ -100,6 +109,9 @@ namespace ManagerOfDungeon
             b.posX = 0.80f;
             b.posY = 0.38f;
             state.monsters.Add(b);
+
+            // 보관함 시작 아이템 (11-17): 장착하지 않은 고목 활 1개
+            state.inventory.Add(GameDefs.OldWoodBow);
 
             state.AddLog("새 게임 시작 · 7일을 버티세요.");
             return state;

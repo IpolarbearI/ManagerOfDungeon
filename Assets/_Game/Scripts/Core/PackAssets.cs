@@ -51,6 +51,27 @@ namespace ManagerOfDungeon
             "Assets/_Game/InternalAssets/보관함/image 101.png";
         public const string UiStorageClose =
             "Assets/_Game/InternalAssets/보관함/_레이어_1.png";
+        // 보관함 실제 목록용 (예시 아이템을 지운 칸 · 상세 패널)
+        public const string UiStorageSlotEmpty =
+            "Assets/_Game/InternalAssets/보관함/storage_slot_empty.png";
+        public const string UiStorageSlotFilled =
+            "Assets/_Game/InternalAssets/보관함/storage_slot_filled.png";
+        public const string UiStorageSlotSelected =
+            "Assets/_Game/InternalAssets/보관함/storage_slot_selected.png";
+        public const string UiStorageDetailClean =
+            "Assets/_Game/InternalAssets/보관함/storage_detail.png";
+        public const string UiStorageTabArrow =
+            "Assets/_Game/InternalAssets/보관함/storage_tab_arrow.png";
+        // 빌드용 ArtCatalog는 const 경로만 모으므로 탭 글자도 const로 둔다
+        public const string UiStorageTabWeapon = "Assets/_Game/InternalAssets/보관함/storage_tab_weapon.png";
+        public const string UiStorageTabArmor = "Assets/_Game/InternalAssets/보관함/storage_tab_armor.png";
+        public const string UiStorageTabFood = "Assets/_Game/InternalAssets/보관함/storage_tab_food.png";
+        public const string UiStorageTabGift = "Assets/_Game/InternalAssets/보관함/storage_tab_gift.png";
+        public const string UiStorageTabOther = "Assets/_Game/InternalAssets/보관함/storage_tab_other.png";
+        public static readonly string[] UiStorageTabLabels =
+        {
+            UiStorageTabWeapon, UiStorageTabArmor, UiStorageTabFood, UiStorageTabGift, UiStorageTabOther,
+        };
         public const string UiLogTitle =
             "Assets/_Game/InternalAssets/운영기록/운영 기록.png";
         public const string UiLogTable =
@@ -65,6 +86,75 @@ namespace ManagerOfDungeon
             "Assets/_Game/InternalAssets/운영기록/_레이어_1.png";
         public const string UiLobbyLogo =
             "Assets/_Game/InternalAssets/_레이어_1.png";
+        public const string TitleStudioLogo =
+            "Assets/_Game/InternalAssets/Title/_레이어_1.png";
+        public const string TitleLogo =
+            "Assets/_Game/InternalAssets/Title/image 148.png";
+        public const string TitleBanner =
+            "Assets/_Game/InternalAssets/Title/image 158.png";
+        public const string TitleBackground =
+            "Assets/_Game/InternalAssets/Title/image 203.png";
+        public const string TitleBtnTutorial =
+            "Assets/_Game/InternalAssets/Title/Frame 74.png";
+        public const string TitleBtnNewGame =
+            "Assets/_Game/InternalAssets/Title/Frame 75.png";
+        public const string TitleBtnContinue =
+            "Assets/_Game/InternalAssets/Title/Frame 76.png";
+        public const string TitleBtnSetting =
+            "Assets/_Game/InternalAssets/Title/Frame 77.png";
+        public const string TitleBtnQuit =
+            "Assets/_Game/InternalAssets/Title/Frame 78.png";
+        public const string UiPausePanel =
+            "Assets/_Game/InternalAssets/Frame 107_pause.png";
+        public const string UiPauseButton =
+            "Assets/_Game/InternalAssets/Frame 107_button.png";
+        public const string UiPauseReset =
+            "Assets/_Game/InternalAssets/Frame 107_reset.png";
+        /// <summary>화면 · 그래픽 탭 패널(graphic.png에서 값 표시를 지운 버전).</summary>
+        public const string UiPauseGraphic =
+            "Assets/_Game/InternalAssets/graphic_pause.png";
+        public const string UiPauseCheckOn =
+            "Assets/_Game/InternalAssets/graphic_check_on.png";
+        public const string UiPauseCheckOff =
+            "Assets/_Game/InternalAssets/graphic_check_off.png";
+        // 방어 성공 결과 화면 (InternalAssets/DefenseSuccess)
+        public const string UiDefenseDim =
+            "Assets/_Game/InternalAssets/DefenseSuccess/Frame 92.png";
+        public const string UiDefenseTop =
+            "Assets/_Game/InternalAssets/DefenseSuccess/Frame 62.png";
+        public const string UiDefenseBottom =
+            "Assets/_Game/InternalAssets/DefenseSuccess/Frame 63.png";
+        /// <summary>Frame 99에서 예시 결과 문구를 지운 버전(실제 결과는 코드가 씀).</summary>
+        public const string UiDefensePanel =
+            "Assets/_Game/InternalAssets/DefenseSuccess/Frame 99_panel.png";
+        // 하루 시작 화면 (InternalAssets/NewDay)
+        public const string UiNewDayBackground =
+            "Assets/_Game/InternalAssets/NewDay/image 204.png";
+        /// <summary>Frame 62에서 "DAY 4"를 지운 카드(모래시계 · 안내 문구).</summary>
+        public const string UiNewDayCard =
+            "Assets/_Game/InternalAssets/NewDay/NewDay_card.png";
+        /// <summary>Frame 62에서 잘라 낸 "DAY" 글자.</summary>
+        public const string UiNewDayLabel =
+            "Assets/_Game/InternalAssets/NewDay/NewDay_label.png";
+        // 엔딩 화면 (InternalAssets/Ending)
+        // 게임 오버 화면 (InternalAssets/GameOver)
+        public const string UiGameOverDim =
+            "Assets/_Game/InternalAssets/GameOver/Frame 92.png";
+        public const string UiGameOverTop =
+            "Assets/_Game/InternalAssets/GameOver/Frame 62.png";
+        public const string UiGameOverBottom =
+            "Assets/_Game/InternalAssets/GameOver/Frame 63.png";
+        /// <summary>GameOver Frame 99에서 예시 문구(사유 · DAY N 생존)를 지운 버전(실제 값은 코드가 씀).</summary>
+        public const string UiGameOverPanel =
+            "Assets/_Game/InternalAssets/GameOver/Frame 99_panel.png";
+        public const string UiEndingPortal =
+            "Assets/_Game/InternalAssets/Ending/image 161.png";
+        /// <summary>Frame 99에서 예시 문구(30일 · DAY 1 · N마리 · NNN)를 지운 버전. 실제 값은 코드가 씀.</summary>
+        public const string UiEndingPanel =
+            "Assets/_Game/InternalAssets/Ending/Ending_panel.png";
+        /// <summary>교감 씬 몬스터 정보 창(빈 아트 1170×1344).</summary>
+        public const string UiInteractPanel =
+            "Assets/_Game/InternalAssets/interact.png";
         public const string UiDungeonMap =
             "Assets/_Game/InternalAssets/dungeon_1920x1080.png";
         public const string UiGoblinFront =
@@ -79,10 +169,21 @@ namespace ManagerOfDungeon
             "Assets/_Game/Audio/Music/battle.mp3";
         public const string WarriorPrefab =
             "Assets/_Game/ExternalAssets/Hero Knight - Pixel Art/Demo/HeroKnight.prefab";
-        public const string KoreanFontPath =
+        // ── 폰트 (Fonts) ── 게임 UI 전체 기본 = Galmuri11(픽셀 폰트). 아트의 N 자리 숫자도 이 폰트로 쓴다.
+        public const string FontGalmuri =
+            "Assets/_Game/Fonts/Galmuri11.ttf";
+        public const string FontGalmuriBold =
+            "Assets/_Game/Fonts/Galmuri11-Bold.ttf";
+        public const string FontGalmuriCondensed =
+            "Assets/_Game/Fonts/Galmuri11-Condensed.ttf";
+        /// <summary>Galmuri에 없는 글자(특수 기호 등)용 대체 폰트.</summary>
+        public const string FontMalgun =
             "Assets/_Game/Fonts/MalgunGothic.ttf";
+        public const string KoreanFontPath = FontGalmuri;
 
         static Font _koreanFont;
+        static Font _boldFont;
+        static Font _condensedFont;
 
         static Material _spriteMaterial;
         static Sprite _frame61;
@@ -208,6 +309,24 @@ namespace ManagerOfDungeon
         public static Sprite Desk() => CacheFull(ref _desk, UiDesk);
         public static Sprite InteractionBackground() => CacheFull(ref _interactionBackground, UiInteractionBackground);
 
+        static readonly System.Collections.Generic.Dictionary<string, Sprite> _titleSprites =
+            new System.Collections.Generic.Dictionary<string, Sprite>();
+
+        /// <summary>경로별로 캐시하는 전체 스프라이트(타이틀 화면 · 일시정지 창 등).</summary>
+        public static Sprite TitleSprite(string path)
+        {
+            if (_titleSprites.TryGetValue(path, out var cached) && cached != null)
+                return cached;
+
+            var sprite = LoadFullSprite(path);
+            if (sprite != null)
+                _titleSprites[path] = sprite;
+            return sprite;
+        }
+
+        /// <summary>a가 없으면(Unity 기준 null) b. UnityEngine.Object에는 ?? 연산자가 안전하지 않아서 쓴다.</summary>
+        public static Sprite Or(Sprite a, Sprite b) => a != null ? a : b;
+
         static Sprite CacheFull(ref Sprite cache, string path)
         {
             if (cache == null)
@@ -299,15 +418,14 @@ namespace ManagerOfDungeon
             return sprite;
         }
 
+        /// <summary>게임 기본 폰트(Galmuri11). 없으면 맑은 고딕 → OS 폰트.</summary>
         public static Font KoreanFont()
         {
             if (_koreanFont != null)
                 return _koreanFont;
-#if UNITY_EDITOR
-            _koreanFont = AssetDatabase.LoadAssetAtPath<Font>(KoreanFontPath);
-#endif
+            _koreanFont = LoadFont(KoreanFontPath);
             if (_koreanFont == null)
-                _koreanFont = ArtCatalog.Main<Font>(KoreanFontPath);
+                _koreanFont = LoadFont(FontMalgun);
             if (_koreanFont == null)
             {
                 _koreanFont = Font.CreateDynamicFontFromOSFont(
@@ -316,6 +434,33 @@ namespace ManagerOfDungeon
             }
 
             return _koreanFont;
+        }
+
+        /// <summary>굵은 글씨용 Galmuri11-Bold (제목 · 강조 숫자). 없으면 기본 폰트.</summary>
+        public static Font BoldFont()
+        {
+            if (_boldFont == null)
+                _boldFont = LoadFont(FontGalmuriBold);
+            return _boldFont != null ? _boldFont : KoreanFont();
+        }
+
+        /// <summary>좁은 칸용 Galmuri11-Condensed. 없으면 기본 폰트.</summary>
+        public static Font CondensedFont()
+        {
+            if (_condensedFont == null)
+                _condensedFont = LoadFont(FontGalmuriCondensed);
+            return _condensedFont != null ? _condensedFont : KoreanFont();
+        }
+
+        static Font LoadFont(string path)
+        {
+            Font font = null;
+#if UNITY_EDITOR
+            font = AssetDatabase.LoadAssetAtPath<Font>(path);
+#endif
+            if (font == null)
+                font = ArtCatalog.Main<Font>(path);
+            return font;
         }
 
         public static AudioClip DungeonBgm() => LoadAudio(AudioDungeon);

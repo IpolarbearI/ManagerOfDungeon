@@ -485,10 +485,10 @@ namespace ManagerOfDungeon
             mesh.alignment = TextAlignment.Center;
             mesh.fontSize = 48;
             mesh.characterSize = 0.45f;
-            mesh.fontStyle = FontStyle.Bold;
             mesh.text = content;
             mesh.color = color;
             var renderer = go.GetComponent<MeshRenderer>();
+            ApplyWorldFont(mesh, renderer, PackAssets.BoldFont());
             if (renderer != null)
                 renderer.sortingOrder = 40;
             return mesh;
@@ -521,10 +521,61 @@ namespace ManagerOfDungeon
 
             float top = 1.7f;
             var sprite = VisualSprite();
-            if (sprite != null && sprite.enabled && sprite.sprite != null)
+            bool hasSprite = sprite != null && sprite.enabled && sprite.sprite != null;
+            if (hasSprite)
                 top = sprite.bounds.max.y - transform.position.y + 0.22f;
 
-            _hpRoot.localPosition = new Vector3(0f, Mathf.Max(top, 1.2f), 0f);
+            float y = Mathf.Max(top, 1.2f);
+
+            // 캐릭터 머리(실제로 그려진 부분 맨 위)와 체력바 사이 간격을 HpGapScale만큼 줄인다 (11-17: 거의 붙임)
+            if (hasSprite)
+            {
+                float head = VisualTop(sprite) - transform.position.y;
+                if (head < y)
+                    y = head + (y - head) * HpGapScale;
+            }
+
+            _hpRoot.localPosition = new Vector3(0f, y, 0f);
+        }
+
+        /// <summary>월드 TextMesh에 게임 폰트(Galmuri) 적용. TextMesh는 폰트 머티리얼도 같이 바꿔야 글자가 보인다.</summary>
+        static void ApplyWorldFont(TextMesh mesh, MeshRenderer renderer, Font font)
+        {
+            if (mesh == null || font == null)
+                return;
+            int order = renderer != null ? renderer.sortingOrder : 0;
+            mesh.font = font;
+            if (renderer != null)
+            {
+                renderer.sharedMaterial = font.material;
+                renderer.sortingOrder = order;
+            }
+        }
+
+        const float HpGapScale = 0.08f;
+        static readonly System.Collections.Generic.Dictionary<Sprite, float> SpriteTopCache =
+            new System.Collections.Generic.Dictionary<Sprite, float>();
+
+        /// <summary>스프라이트에서 투명하지 않은 부분의 맨 위(월드 y). Tight 메시 꼭짓점 기준, 프레임별로 캐시.</summary>
+        static float VisualTop(SpriteRenderer renderer)
+        {
+            var sprite = renderer.sprite;
+            if (!SpriteTopCache.TryGetValue(sprite, out float localTop))
+            {
+                localTop = float.MinValue;
+                var vertices = sprite.vertices;
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    if (vertices[i].y > localTop)
+                        localTop = vertices[i].y;
+                }
+
+                if (vertices.Length == 0)
+                    localTop = sprite.bounds.max.y;
+                SpriteTopCache[sprite] = localTop;
+            }
+
+            return renderer.transform.TransformPoint(new Vector3(0f, localTop, 0f)).y;
         }
 
         SpriteRenderer VisualSprite()
@@ -569,6 +620,10 @@ namespace ManagerOfDungeon
             _label.fontSize = 42;
             _label.characterSize = 0.45f;
             _label.color = Color.white;
+            ApplyWorldFont(_label, labelGo.GetComponent<MeshRenderer>(), PackAssets.KoreanFont());
+            var labelRenderer = labelGo.GetComponent<MeshRenderer>();
+            if (labelRenderer != null)
+                labelRenderer.sortingOrder = 32;   // 체력바(30~31) 위
         }
 
         SpriteRenderer CreateBarPiece(
@@ -603,6 +658,21 @@ namespace ManagerOfDungeon
 
             float ratio = MaxHealth <= 0f ? 0f : Mathf.Clamp01(Health / MaxHealth);
             _hpFill.transform.localScale = new Vector3(Mathf.Max(0.001f, ratio), 0.08f, 1f);
+        }
+
+        /// <summary>입장 연출: 해당 방향으로 달리는 모습.</summary>
+        public void EntranceMove(Vector3 direction)
+        {
+            Face(direction);
+            SetMoving(true, direction);
+        }
+
+        /// <summary>입장 연출 끝: 제자리에서 상대 진영을 바라본다.</summary>
+        public void EntranceArrive()
+        {
+            Vector3 facing = Team == CombatTeam.Attacker ? Vector3.right : Vector3.left;
+            Face(facing);
+            SetMoving(false, facing);
         }
 
         void Face(Vector3 direction)

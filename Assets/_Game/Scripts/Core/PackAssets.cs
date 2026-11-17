@@ -10,6 +10,19 @@ namespace ManagerOfDungeon
     {
         public const string GoblinPrefab =
             "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Prefabs/Characters/Goblin.prefab";
+        // 용사 (Fantasy Mega Pack으로 통일, 11-18): 전사 = Hero, 궁수 = Archer, 마법사 = Archer 프리팹 + mage 애니메이터
+        public const string HeroWarriorPrefab =
+            "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Prefabs/Characters/Hero.prefab";
+        public const string HeroWarriorIdle =
+            "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Characters/hero/idle/down_0.png";
+        public const string HeroArcherPrefab =
+            "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Prefabs/Characters/Archer.prefab";
+        public const string HeroArcherIdle =
+            "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Characters/archer/idle/down_0.png";
+        public const string HeroMageController =
+            "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Animations/Character/mage.controller";
+        public const string HeroMageIdle =
+            "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Characters/mage/idle/down_0.png";
         public const string ArcherPrefab =
             "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Prefabs/Characters/Villager.prefab";
         public const string SpikeIdle =
@@ -18,6 +31,9 @@ namespace ManagerOfDungeon
             "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Tiles/Traps/spikes_1.png";
         public const string OldWoodBow =
             "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/UI/Icons/icons_ranged_1.png";
+        /// <summary>활 장착 몬스터가 쏘는 화살 (32×32, 오른쪽 위 45°를 향한 그림).</summary>
+        public const string ArrowProjectile =
+            "Assets/_Game/ExternalAssets/Pixel Art Icon Pack - RPG/Texture/Weapon & Tool/Arrow.png";
         public const string HeldBow =
             "Assets/_Game/ExternalAssets/Pixel Art Icon Pack - RPG/Texture/Weapon & Tool/Bow.png";
         public const string ScrapSwordIcon =
@@ -36,38 +52,38 @@ namespace ManagerOfDungeon
         public const string UiFrame7 =
             "Assets/_Game/InternalAssets/Frame 7.png";
         public const string UiStorageTitle =
-            "Assets/_Game/InternalAssets/보관함/보관함.png";
+            "Assets/_Game/InternalAssets/Inventory/보관함.png";
         public const string UiStorageGrid =
-            "Assets/_Game/InternalAssets/보관함/Frame 6.png";
+            "Assets/_Game/InternalAssets/Inventory/Frame 6.png";
         public const string UiStorageTabs =
-            "Assets/_Game/InternalAssets/보관함/Frame 11.png";
+            "Assets/_Game/InternalAssets/Inventory/Frame 11.png";
         public const string UiStorageDetail =
-            "Assets/_Game/InternalAssets/보관함/Frame 29.png";
+            "Assets/_Game/InternalAssets/Inventory/Frame 29.png";
         public const string UiStorageScroll =
-            "Assets/_Game/InternalAssets/보관함/image 83.png";
+            "Assets/_Game/InternalAssets/Inventory/image 83.png";
         public const string UiStorageThumb =
-            "Assets/_Game/InternalAssets/보관함/image 84.png";
+            "Assets/_Game/InternalAssets/Inventory/image 84.png";
         public const string UiStorageChest =
-            "Assets/_Game/InternalAssets/보관함/image 101.png";
+            "Assets/_Game/InternalAssets/Inventory/image 101.png";
         public const string UiStorageClose =
-            "Assets/_Game/InternalAssets/보관함/_레이어_1.png";
+            "Assets/_Game/InternalAssets/Inventory/_레이어_1.png";
         // 보관함 실제 목록용 (예시 아이템을 지운 칸 · 상세 패널)
         public const string UiStorageSlotEmpty =
-            "Assets/_Game/InternalAssets/보관함/storage_slot_empty.png";
+            "Assets/_Game/InternalAssets/Inventory/storage_slot_empty.png";
         public const string UiStorageSlotFilled =
-            "Assets/_Game/InternalAssets/보관함/storage_slot_filled.png";
+            "Assets/_Game/InternalAssets/Inventory/storage_slot_filled.png";
         public const string UiStorageSlotSelected =
-            "Assets/_Game/InternalAssets/보관함/storage_slot_selected.png";
+            "Assets/_Game/InternalAssets/Inventory/storage_slot_selected.png";
         public const string UiStorageDetailClean =
-            "Assets/_Game/InternalAssets/보관함/storage_detail.png";
+            "Assets/_Game/InternalAssets/Inventory/storage_detail.png";
         public const string UiStorageTabArrow =
-            "Assets/_Game/InternalAssets/보관함/storage_tab_arrow.png";
+            "Assets/_Game/InternalAssets/Inventory/storage_tab_arrow.png";
         // 빌드용 ArtCatalog는 const 경로만 모으므로 탭 글자도 const로 둔다
-        public const string UiStorageTabWeapon = "Assets/_Game/InternalAssets/보관함/storage_tab_weapon.png";
-        public const string UiStorageTabArmor = "Assets/_Game/InternalAssets/보관함/storage_tab_armor.png";
-        public const string UiStorageTabFood = "Assets/_Game/InternalAssets/보관함/storage_tab_food.png";
-        public const string UiStorageTabGift = "Assets/_Game/InternalAssets/보관함/storage_tab_gift.png";
-        public const string UiStorageTabOther = "Assets/_Game/InternalAssets/보관함/storage_tab_other.png";
+        public const string UiStorageTabWeapon = "Assets/_Game/InternalAssets/Inventory/storage_tab_weapon.png";
+        public const string UiStorageTabArmor = "Assets/_Game/InternalAssets/Inventory/storage_tab_armor.png";
+        public const string UiStorageTabFood = "Assets/_Game/InternalAssets/Inventory/storage_tab_food.png";
+        public const string UiStorageTabGift = "Assets/_Game/InternalAssets/Inventory/storage_tab_gift.png";
+        public const string UiStorageTabOther = "Assets/_Game/InternalAssets/Inventory/storage_tab_other.png";
         public static readonly string[] UiStorageTabLabels =
         {
             UiStorageTabWeapon, UiStorageTabArmor, UiStorageTabFood, UiStorageTabGift, UiStorageTabOther,
@@ -85,7 +101,7 @@ namespace ManagerOfDungeon
         public const string UiLogClose =
             "Assets/_Game/InternalAssets/운영기록/_레이어_1.png";
         public const string UiLobbyLogo =
-            "Assets/_Game/InternalAssets/_레이어_1.png";
+            "Assets/_Game/InternalAssets/Lobby/_레이어_1.png";
         public const string TitleStudioLogo =
             "Assets/_Game/InternalAssets/Title/_레이어_1.png";
         public const string TitleLogo =
@@ -137,6 +153,9 @@ namespace ManagerOfDungeon
         public const string UiNewDayLabel =
             "Assets/_Game/InternalAssets/NewDay/NewDay_label.png";
         // 엔딩 화면 (InternalAssets/Ending)
+        /// <summary>방어 실패 패널 (InternalAssets/DefenseFail): 해골 · 방어 실패 · 구분선 · 문구 · 확인 버튼.</summary>
+        public const string UiDefenseFailPanel =
+            "Assets/_Game/InternalAssets/DefenseFail/Frame 99.png";
         // 게임 오버 화면 (InternalAssets/GameOver)
         public const string UiGameOverDim =
             "Assets/_Game/InternalAssets/GameOver/Frame 92.png";
@@ -153,8 +172,31 @@ namespace ManagerOfDungeon
         public const string UiEndingPanel =
             "Assets/_Game/InternalAssets/Ending/Ending_panel.png";
         /// <summary>교감 씬 몬스터 정보 창(빈 아트 1170×1344).</summary>
+        // 교감(상호작용) 화면 (InternalAssets/interact) — 글자는 지운 버전, 실제 값은 코드가 Galmuri로 쓴다
+        public const string UiInteractInfo =
+            "Assets/_Game/InternalAssets/interact/Frame 107_clean.png";
+        public const string UiInteractTopBar =
+            "Assets/_Game/InternalAssets/interact/Frame 61_clean.png";
+        public const string UiInteractDialogue =
+            "Assets/_Game/InternalAssets/interact/image 32.png";
+        public const string UiInteractObserve =
+            "Assets/_Game/InternalAssets/interact/Frame 108.png";
+        public const string UiInteractGift =
+            "Assets/_Game/InternalAssets/interact/Frame 62.png";
+        public const string UiInteractNext =
+            "Assets/_Game/InternalAssets/interact/Frame 28.png";
+        /// <summary>전략 해금 팝업(Unlock.png에서 예시 글자를 지운 버전).</summary>
+        public const string UiUnlockPanel =
+            "Assets/_Game/InternalAssets/Unlock_clean.png";
+        // 몬스터 클릭 정보 카드 (InternalAssets/inspect.png에서 글자 · HP 바 · 하트 · X를 뺀 판 + 아이콘 조각)
+        public const string UiInspectPanel =
+            "Assets/_Game/InternalAssets/inspect_clean.png";
+        public const string UiInspectHeart =
+            "Assets/_Game/InternalAssets/inspect_heart.png";
+        public const string UiInspectClose =
+            "Assets/_Game/InternalAssets/inspect_close.png";
         public const string UiInteractPanel =
-            "Assets/_Game/InternalAssets/interact.png";
+            "Assets/_Game/InternalAssets/interact/interact.png";
         public const string UiDungeonMap =
             "Assets/_Game/InternalAssets/dungeon_1920x1080.png";
         public const string UiGoblinFront =
@@ -167,8 +209,6 @@ namespace ManagerOfDungeon
             "Assets/_Game/Audio/Music/dungeon.mp3";
         public const string AudioBattle =
             "Assets/_Game/Audio/Music/battle.mp3";
-        public const string WarriorPrefab =
-            "Assets/_Game/ExternalAssets/Hero Knight - Pixel Art/Demo/HeroKnight.prefab";
         // ── 폰트 (Fonts) ── 게임 UI 전체 기본 = Galmuri11(픽셀 폰트). 아트의 N 자리 숫자도 이 폰트로 쓴다.
         public const string FontGalmuri =
             "Assets/_Game/Fonts/Galmuri11.ttf";
@@ -231,6 +271,16 @@ namespace ManagerOfDungeon
             if (material != null)
                 renderer.sharedMaterial = material;
             renderer.enabled = true;
+        }
+
+        public static RuntimeAnimatorController LoadController(string path)
+        {
+#if UNITY_EDITOR
+            var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(path);
+            if (controller != null)
+                return controller;
+#endif
+            return ArtCatalog.Main<RuntimeAnimatorController>(path);
         }
 
         public static GameObject LoadPrefab(string path)

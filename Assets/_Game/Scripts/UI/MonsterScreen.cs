@@ -42,7 +42,82 @@ namespace ManagerOfDungeon
         // 본 게임: interact 아트 기반 몬스터 정보 창(장비 교체 포함). 기존 StatPanel 대신 표시.
         MonsterInfoPanel _infoPanel;
 
+        // 본 게임 교감 화면 스킨 (InternalAssets/interact 아트, 2191 기준 디자인)
+        const float SkinScale = 1920f / 2191f;
+        static readonly Color SkinCream = new Color(1f, 0.878f, 0.588f, 1f);
+        bool _skinned;
+        Text _topTitle;
+        Text _topTime;
+
         bool IsGameMode => GameSession.IsGame && _gameMonster != null;
+
+        // 교감 화면에서도 게임 시계가 흐른다. 침입 시각이 되면 전투(Dungeon)로, 22:00이 되면 Living으로.
+        bool _leavingInteraction;
+        int _shownClockMinute = -1;
+
+        void Update()
+        {
+            if (!Application.isPlaying || !IsGameMode || _leavingInteraction)
+                return;
+
+            var state = GameSession.Current;
+            if (state == null || state.gameOver)
+                return;
+
+            var tick = GameClock.Advance(state, Time.deltaTime);
+            if (tick.HoursPassed > 0)
+            {
+                var communion = _communion ?? CommunionService.ForGame(state);
+                for (int i = 0; i < tick.HoursPassed; i++)
+                {
+                    DailyRules.RollHourlyWorries(state, communion, m =>
+                    {
+                        if (m != _gameMonster)
+                            GameSession.PendingStatus = $"{m.name}에게 고민이 생겼습니다";
+                    });
+                }
+            }
+
+            int minute = Mathf.FloorToInt(state.clockMinutes);
+            if (minute != _shownClockMinute && _topTime != null)
+            {
+                _shownClockMinute = minute;
+                _topTime.text = GameClock.Format(state.clockMinutes);
+            }
+
+            if (InvasionScheduler.IsDue(state))
+            {
+                StartCoroutine(LeaveForInvasion());
+                return;
+            }
+
+            if (tick.ReachedDayEnd)
+            {
+                // 하루 마감(다음 날 · 엔딩)은 Living이 처리한다
+                _leavingInteraction = true;
+                CancelLlmRequest();
+                SceneManager.LoadScene(GameSession.LivingScene);
+            }
+        }
+
+        /// <summary>교감 중 용사 침입: 알림을 잠깐 보여 주고 전투 씬으로. 진행 중이던 대화는 반영하지 않는다.</summary>
+        System.Collections.IEnumerator LeaveForInvasion()
+        {
+            _leavingInteraction = true;
+            CancelLlmRequest();
+            _dialogueOpen = false;
+            if (_topTitle != null)
+                _topTitle.text = "용사 파티가 침입했습니다!";
+            var panel = FindUi("Dialogue");
+            if (panel != null)
+                panel.gameObject.SetActive(false);
+
+            yield return new WaitForSecondsRealtime(1.2f);
+
+            GameSession.PendingInvasion = true;
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(GameSession.BattleScene);
+        }
 
         void OnEnable()
         {
@@ -713,6 +788,206 @@ namespace ManagerOfDungeon
                     SetText("Dialogue/NextLine/Label", _gameLoading ? "생각 중…" : last ? (_gameExp > 0 ? $"유대감 +{_gameExp}" : "닫기") : "다음");
                 }
             }
+
+            ApplyGameSkin(m, state);
+        }
+
+        /// <summary>
+        /// 본 게임 교감 화면을 interact 아트로 꾸민다: 상단 바(뒤로 · 제목 · 시각), 대사 창, 다음 화살표, 관찰 · 선물 버튼.
+        /// 기존 오브젝트(Dialogue · NextLine · Box · Gift)는 그대로 쓰고 모양만 바꾼다. 글자는 Galmuri.
+        /// </summary>
+        void ApplyGameSkin(MonsterState m, GameState state)
+        {
+            if (!Application.isPlaying)
+                return;
+
+            var canvas = FindUi(null);
+            if (canvas == null)
+                return;
+
+            if (!_skinned)
+            {
+                _skinned = true;
+                var bold = PackAssets.BoldFont();
+
+                // 상단 바: 화살표(아트) + 제목 + 가운데 시각
+                var top = SkinRect("InteractTop", canvas, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(2191f, 124f));
+                top.localScale = new Vector3(SkinScale, SkinScale, 1f);
+                var topImage = top.gameObject.AddComponent<Image>();
+                topImage.raycastTarget = false;
+                var topSprite = PackAssets.TitleSprite(PackAssets.UiInteractTopBar);
+                if (topSprite != null)
+                    topImage.sprite = topSprite;
+                else
+                    topImage.color = new Color(0f, 0f, 0f, 0f);
+                _topTitle = SkinText(SkinPlace("Title", top, 119f, 36f, 900f, 88f), _font, 30, TextAnchor.MiddleLeft);
+                _topTime = SkinText(SkinPlace("Time", top, 995f, 36f, 1195f, 88f), bold, 28, TextAnchor.MiddleCenter);
+                var back = SkinPlace("Back", top, 22f, 24f, 96f, 98f);
+                var backHit = back.gameObject.AddComponent<Image>();
+                backHit.color = new Color(0f, 0f, 0f, 0f);
+                var backButton = back.gameObject.AddComponent<Button>();
+                backButton.targetGraphic = backHit;
+                backButton.onClick.AddListener(LoadDungeon);
+
+                // 대사 창 (image 32: 위 띠 = 이름, 아래 = 대사)
+                var dialogue = FindUi("Dialogue") as RectTransform;
+                if (dialogue != null)
+                {
+                    SkinImage(dialogue, PackAssets.UiInteractDialogue);
+                    dialogue.anchorMin = new Vector2(0.5f, 0f);
+                    dialogue.anchorMax = new Vector2(0.5f, 0f);
+                    dialogue.pivot = new Vector2(0.5f, 0f);
+                    dialogue.anchoredPosition = Vector2.zero;
+                    dialogue.sizeDelta = new Vector2(660f, 260f);
+                    dialogue.localScale = new Vector3(SkinScale, SkinScale, 1f);
+
+                    // 이름 칸 = 위 테두리(~85)와 구분선(114) 사이, 대사 칸 = 구분선 아래
+                    SkinChild(dialogue, "Speaker", bold, 20, TextAnchor.MiddleLeft, new Vector2(38f, -86f), new Vector2(560f, 28f), false);
+                    SkinChild(dialogue, "Body", _font, 20, TextAnchor.UpperLeft, new Vector2(38f, -134f), new Vector2(540f, 100f), true);
+
+                    var next = dialogue.Find("NextLine") as RectTransform;
+                    if (next != null)
+                    {
+                        SkinImage(next, PackAssets.UiInteractNext);
+                        next.anchorMin = new Vector2(1f, 0f);
+                        next.anchorMax = new Vector2(1f, 0f);
+                        next.pivot = new Vector2(1f, 0f);
+                        next.anchoredPosition = new Vector2(-14f, 10f);
+                        next.sizeDelta = new Vector2(55f, 55f);
+                        var label = next.Find("Label") as RectTransform;
+                        if (label != null)
+                        {
+                            label.anchorMin = new Vector2(0f, 0.5f);
+                            label.anchorMax = new Vector2(0f, 0.5f);
+                            label.pivot = new Vector2(1f, 0.5f);
+                            label.anchoredPosition = new Vector2(-4f, 0f);
+                            label.sizeDelta = new Vector2(320f, 40f);
+                            var t = label.GetComponent<Text>();
+                            if (t != null)
+                            {
+                                t.font = _font;
+                                t.fontSize = 18;
+                                t.color = SkinCream;
+                                t.alignment = TextAnchor.MiddleRight;
+                            }
+                        }
+                    }
+                }
+
+                // 오른쪽 아래 버튼: 관찰(눈) · 선물
+                SkinButton("Box", PackAssets.UiInteractObserve);
+                SkinButton("Gift", PackAssets.UiInteractGift);
+            }
+
+            // 매번: 제목 · 시각, 옛 상단 요소 숨김, "다음"일 때는 화살표만
+            if (_topTitle != null)
+            {
+                _topTitle.text = m.hasWorry ? $"{m.name}의 고민" : $"{m.name} · 교감";
+                RequestGlyphs(_topTitle.text, _topTitle.fontSize);
+            }
+
+            if (_topTime != null && state != null)
+                _topTime.text = GameClock.Format(state.clockMinutes);
+
+            HideUi("Back");
+            HideUi("Extra");
+            HideUi("TimeBar");
+            HideUi("WorryFive");
+            HideUi("UnlockFocus");   // 전략은 정보 창의 드롭다운에서 바꾼다
+
+            // 대사 넘김은 화살표만 (마지막 줄의 "유대감 +N" · "닫기" 글자도 띄우지 않는다)
+            var nextLabel = FindUi("Dialogue/NextLine/Label");
+            var nextText = nextLabel != null ? nextLabel.GetComponent<Text>() : null;
+            if (nextText != null)
+                nextText.enabled = false;
+        }
+
+        void HideUi(string path)
+        {
+            var node = FindUi(path);
+            if (node != null && node.gameObject.activeSelf)
+                node.gameObject.SetActive(false);
+        }
+
+        void SkinButton(string path, string spritePath)
+        {
+            var node = FindUi(path) as RectTransform;
+            if (node == null)
+                return;
+            SkinImage(node, spritePath);
+            node.sizeDelta = new Vector2(90f, 90f);
+            node.localScale = new Vector3(SkinScale, SkinScale, 1f);
+        }
+
+        static void SkinImage(RectTransform node, string spritePath)
+        {
+            var image = node.GetComponent<Image>();
+            if (image == null)
+                return;
+            var sprite = PackAssets.TitleSprite(spritePath);
+            if (sprite == null)
+                return;
+            image.sprite = sprite;
+            image.color = Color.white;
+            image.type = Image.Type.Simple;
+            image.preserveAspect = false;
+            var outline = node.GetComponent<Outline>();
+            if (outline != null)
+                outline.enabled = false;
+        }
+
+        void SkinChild(RectTransform parent, string name, Font font, int size, TextAnchor anchor, Vector2 position, Vector2 sizeDelta, bool wrap)
+        {
+            var child = parent.Find(name) as RectTransform;
+            if (child == null)
+                return;
+            child.anchorMin = new Vector2(0f, 1f);
+            child.anchorMax = new Vector2(0f, 1f);
+            child.pivot = new Vector2(0f, 1f);
+            child.anchoredPosition = position;
+            child.sizeDelta = sizeDelta;
+            var text = child.GetComponent<Text>();
+            if (text == null)
+                return;
+            text.font = font != null ? font : _font;
+            text.fontSize = size;
+            text.fontStyle = FontStyle.Normal;
+            text.color = SkinCream;
+            text.alignment = anchor;
+            text.horizontalOverflow = wrap ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow;
+            text.lineSpacing = 1.2f;
+        }
+
+        static RectTransform SkinRect(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 position, Vector2 size)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.pivot = pivot;
+            rt.anchoredPosition = position;
+            rt.sizeDelta = size;
+            return rt;
+        }
+
+        /// <summary>아트 좌상단 기준 픽셀 (x0,y0)-(x1,y1).</summary>
+        static RectTransform SkinPlace(string name, Transform parent, float x0, float y0, float x1, float y1)
+        {
+            return SkinRect(name, parent, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x0, -y0), new Vector2(x1 - x0, y1 - y0));
+        }
+
+        Text SkinText(RectTransform rt, Font font, int size, TextAnchor anchor)
+        {
+            var text = rt.gameObject.AddComponent<Text>();
+            text.font = font != null ? font : _font;
+            text.fontSize = size;
+            text.alignment = anchor;
+            text.color = SkinCream;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.raycastTarget = false;
+            return text;
         }
 
         void EnsureInfoPanel()
@@ -804,7 +1079,8 @@ namespace ManagerOfDungeon
                 text = node.GetComponentInChildren<Text>();
             if (text != null)
             {
-                text.font = _font;
+                if (text.font == null)
+                    text.font = _font;
                 text.text = value;
                 RequestGlyphs(value, text.fontSize);
             }

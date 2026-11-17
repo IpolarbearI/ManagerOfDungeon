@@ -31,6 +31,11 @@ namespace ManagerOfDungeon
         public InvasionState invasion = new InvasionState();
         public List<string> log = new List<string>();
 
+        // 이 저장의 사운드 설정 (0~1). -1이면 예전 저장 → 기본값(0.6)으로.
+        public float soundMaster = -1f;
+        public float soundMusic = -1f;
+        public float soundSfx = -1f;
+
         public string NewId(string prefix)
         {
             string id = prefix + "_" + nextId;

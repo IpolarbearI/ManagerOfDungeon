@@ -43,6 +43,10 @@ namespace ManagerOfDungeon
             try
             {
                 state.saveVersion = GameState.CurrentSaveVersion;
+                // 사운드 설정도 이 저장 데이터에 함께 남긴다
+                state.soundMaster = AudioPrefs.Master;
+                state.soundMusic = AudioPrefs.Music;
+                state.soundSfx = AudioPrefs.Sfx;
                 string json = JsonUtility.ToJson(state, true);
                 string path = PathFor(slot);
                 string temp = path + ".tmp";

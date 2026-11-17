@@ -15,7 +15,7 @@ namespace ManagerOfDungeon
     {
         const float Scale = 0.5f;
         static readonly Vector2 ArtSize = new Vector2(1170f, 1344f);
-        static readonly Vector2 ScreenPosition = new Vector2(60f, -60f);   // 화면 좌상단 기준
+        static readonly Vector2 ScreenPosition = new Vector2(56f, -118f);  // 화면 좌상단 기준 (상단 바 아래)
 
         static readonly Color Cream = new Color(1f, 0.878f, 0.588f, 1f);
         static readonly Color Soft = new Color(0.92f, 0.85f, 0.7f, 1f);
@@ -410,9 +410,11 @@ namespace ManagerOfDungeon
         Text Label(RectTransform rt, int size, TextAnchor anchor, Color color, bool bold = false)
         {
             var text = rt.gameObject.AddComponent<Text>();
-            text.font = _font;
+            text.font = bold ? PackAssets.BoldFont() : _font;
+            if (text.font == null)
+                text.font = _font;
             text.fontSize = size;
-            text.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            text.fontStyle = FontStyle.Normal;   // 픽셀 폰트는 가짜 굵게 대신 Galmuri Bold를 쓴다
             text.alignment = anchor;
             text.color = color;
             text.supportRichText = true;

@@ -10,6 +10,9 @@ namespace ManagerOfDungeon
         float _damage;
         float _speed;
 
+        /// <summary>발밑이 아니라 몸통을 노리도록 대상 위치에 더하는 높이(화살).</summary>
+        public float AimHeight;
+
         public void Launch(CombatDirector combat, CombatUnit owner, CombatUnit target, float damage, float speed)
         {
             _combat = combat;
@@ -28,7 +31,7 @@ namespace ManagerOfDungeon
                 return;
             }
 
-            Vector3 toTarget = _target.transform.position - transform.position;
+            Vector3 toTarget = _target.transform.position + new Vector3(0f, AimHeight, 0f) - transform.position;
             toTarget.z = 0f;
             float step = _speed * Time.deltaTime;
             if (toTarget.magnitude <= CombatRanges.ProjectileHitRadius || toTarget.magnitude <= step)

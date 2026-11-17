@@ -79,9 +79,8 @@ namespace ManagerOfDungeon
             ApplyDungeonMap();
             if (Application.isPlaying)
             {
-                var leftover = transform.Find("WarriorVisuals");
-                if (leftover != null)
-                    Destroy(leftover.gameObject);
+                DestroyPreview("WarriorVisuals");
+                DestroyPreview("HeroVisuals");
             }
             else
             {
@@ -432,6 +431,7 @@ namespace ManagerOfDungeon
         void ApplyUiFrames()
         {
             ApplyBarFrame("TopBar", PackAssets.UiTopBar(), false);
+            KeepTopBarAspect();
             SkinTopBarChips();
             PlaceTopHudHit("TopBar/Menu", 2100f, 26f, 70f, 71f);
             EnsureTopHud();
@@ -467,6 +467,23 @@ namespace ManagerOfDungeon
             var caption = node.parent.Find("Caption");
             if (caption != null)
                 caption.gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// 상단 바 아트(2191×124)를 화면 폭에 맞추되 비율은 유지한다.
+        /// 예전에는 높이를 88로 고정해 세로로 눌려서 편지 · 고민 아이콘이 납작한 직사각형으로 보였다.
+        /// </summary>
+        void KeepTopBarAspect()
+        {
+            var bar = FindUi("TopBar");
+            if (bar == null)
+                return;
+
+            var fitter = bar.GetComponent<AspectRatioFitter>();
+            if (fitter == null)
+                fitter = bar.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.WidthControlsHeight;
+            fitter.aspectRatio = Frame61Width / Frame61Height;
         }
 
         void ApplyBarFrame(string path, Sprite sprite, bool preserveAspect)
@@ -716,6 +733,12 @@ namespace ManagerOfDungeon
             if (_host == null)
                 return;
 
+            // 본 게임(Living · 전투)에는 하단 안내창을 두지 않는다. 설계 버튼 · 유닛 카드는 화면 맨 아래로.
+            bool game = _host is GameDirector;
+            SetActive("DemoBar", !game);
+            SetAnchoredY("DesignDock", game ? 24f : 136f);
+            SetAnchoredY("UnitCard", game ? 20f : 132f);
+
             SetText("DemoBar/Hint", _host.Hint());
             SetText("DemoBar/Status", _host.Status);
             RefreshTopHud();
@@ -855,6 +878,13 @@ namespace ManagerOfDungeon
             SetActive("LogPanel", _logOpen && !inBattle);
         }
 
+        void SetAnchoredY(string path, float y)
+        {
+            var node = FindUi(path) as RectTransform;
+            if (node != null && !Mathf.Approximately(node.anchoredPosition.y, y))
+                node.anchoredPosition = new Vector2(node.anchoredPosition.x, y);
+        }
+
         void SetActive(string path, bool active)
         {
             var node = FindUi(path);
@@ -906,11 +936,13 @@ namespace ManagerOfDungeon
             if (!show)
                 return;
 
+            EnsureCardSkin();
+
             SetText("UnitCard/Title", view.Title);
             SetActive("UnitCard/HpTrack", view.ShowHp);
             if (view.ShowHp)
             {
-                SetText("UnitCard/HpTrack/HpValue", $"{Mathf.FloorToInt(view.Hp)} / {Mathf.FloorToInt(view.MaxHp)}");
+                SetText("UnitCard/HpTrack/HpValue", $"{Mathf.FloorToInt(view.Hp)}/{Mathf.FloorToInt(view.MaxHp)}");
                 var fill = FindUi("UnitCard/HpTrack/Fill");
                 if (fill != null)
                 {
@@ -930,14 +962,167 @@ namespace ManagerOfDungeon
                 var image = slot.GetComponent<Image>();
                 if (image != null)
                 {
-                    if (view.SlotSprite != null)
+                    if (_cardSkinned)
+                    {
+                        // inspect 아트에 칸 테두리가 있으므로 아이콘만 (없으면 빈 칸)
                         image.sprite = view.SlotSprite;
-                    image.color = view.SlotFilled ? Color.white : new Color(1f, 1f, 1f, 0.55f);
+                        image.enabled = view.SlotSprite != null;
+                        image.preserveAspect = true;
+                        image.color = view.SlotFilled ? Color.white : new Color(1f, 1f, 1f, 0.55f);
+                    }
+                    else
+                    {
+                        if (view.SlotSprite != null)
+                            image.sprite = view.SlotSprite;
+                        image.color = view.SlotFilled ? Color.white : new Color(1f, 1f, 1f, 0.55f);
+                    }
                 }
             }
 
             SetActive("UnitCard/CardBond", view.ShowBond);
             SetText("UnitCard/Action", view.Action);
+        }
+
+        // ───────────── 정보 카드 스킨 (inspect 아트) ─────────────
+
+        const float CardArtScale = 1920f / 2191f;
+        static readonly Color CardCream = new Color(1f, 0.878f, 0.588f, 1f);
+        static readonly Color CardMuted = new Color(0.69f, 0.6f, 0.42f, 1f);
+        static readonly Color CardTrack = new Color(47f / 255f, 36f / 255f, 32f / 255f, 1f);
+        bool _cardSkinned;
+
+        /// <summary>
+        /// 몬스터(함정)를 클릭하면 뜨는 카드를 inspect.png 모양으로 바꾼다. 처음 한 번만.
+        /// 좌표는 아트(576×387) 좌상단 기준 픽셀. 글자는 Galmuri(제목은 Bold), 값은 GameDirector.Card의 실제 값.
+        /// </summary>
+        void EnsureCardSkin()
+        {
+            if (_cardSkinned || !Application.isPlaying)
+                return;
+            var card = FindUi("UnitCard") as RectTransform;
+            var panel = PackAssets.TitleSprite(PackAssets.UiInspectPanel);
+            if (card == null || panel == null)
+                return;
+            _cardSkinned = true;
+
+            var cardImage = card.GetComponent<Image>();
+            if (cardImage != null)
+            {
+                cardImage.sprite = panel;
+                cardImage.color = Color.white;
+                cardImage.type = Image.Type.Simple;
+            }
+            HideOutline(card);
+            card.sizeDelta = new Vector2(576f, 387f);
+            card.localScale = new Vector3(CardArtScale, CardArtScale, 1f);
+
+            var bold = PackAssets.BoldFont();
+
+            // 제목 "고블린 B - 고블린"
+            var title = CardPlace(card, "Title", 47f, 78f, 560f, 106f);
+            CardText(title, bold, 20, TextAnchor.MiddleLeft, CardCream);
+
+            // 무기 칸 (아트의 네모 안 아이콘)
+            var slot = CardPlace(card, "EquipSlot", 58f, 138f, 136f, 206f);
+            HideOutline(slot);
+
+            // "고목 활 착용 중" (누르면 무기 바꾸기 — 예전 버튼 그대로)
+            var toggle = CardPlace(card, "EquipToggle", 178f, 136f, 560f, 170f);
+            HideOutline(toggle);
+            var toggleImage = toggle != null ? toggle.GetComponent<Image>() : null;
+            if (toggleImage != null)
+                toggleImage.color = new Color(1f, 1f, 1f, 0f);
+            var toggleLabel = toggle != null ? toggle.Find("Label") as RectTransform : null;
+            if (toggleLabel != null)
+            {
+                Stretch(toggleLabel);
+                CardText(toggleLabel, _font, 18, TextAnchor.MiddleLeft, CardCream);
+            }
+
+            // "행동 : 기본 공격 · 유대 Lv.1 (0/70)"
+            var action = CardPlace(card, "Action", 178f, 178f, 560f, 208f);
+            CardText(action, _font, 18, TextAnchor.MiddleLeft, CardCream);
+
+            // HP 바 (패널 아래)
+            var hp = CardPlace(card, "HpTrack", 163f, 282f, 415f, 301f);
+            if (hp != null)
+            {
+                HideOutline(hp);
+                var track = hp.GetComponent<Image>();
+                if (track != null)
+                    track.color = CardTrack;
+                var fill = hp.Find("Fill");
+                var fillImage = fill != null ? fill.GetComponent<Image>() : null;
+                if (fillImage != null)
+                    fillImage.color = CardCream;
+                var value = hp.Find("HpValue") as RectTransform;
+                if (value != null)
+                {
+                    Stretch(value);
+                    CardText(value, _font, 14, TextAnchor.MiddleCenter, CardMuted);
+                }
+            }
+
+            // 하트(교감) · X(닫기)
+            CardIconButton(card, "CardBond", PackAssets.UiInspectHeart, 243f, 342f, 281f, 374f);
+            CardIconButton(card, "CardClose", PackAssets.UiInspectClose, 314f, 343f, 346f, 373f);
+        }
+
+        RectTransform CardPlace(RectTransform card, string child, float x0, float y0, float x1, float y1)
+        {
+            var rt = card.Find(child) as RectTransform;
+            if (rt == null)
+                return null;
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.anchoredPosition = new Vector2(x0, -y0);
+            rt.sizeDelta = new Vector2(x1 - x0, y1 - y0);
+            return rt;
+        }
+
+        void CardText(RectTransform rt, Font font, int size, TextAnchor anchor, Color color)
+        {
+            var text = rt != null ? rt.GetComponent<Text>() : null;
+            if (text == null)
+                return;
+            text.font = font != null ? font : _font;
+            text.fontSize = size;
+            text.fontStyle = FontStyle.Normal;
+            text.alignment = anchor;
+            text.color = color;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var outline = rt.GetComponent<Outline>();
+            if (outline != null)
+                outline.enabled = false;
+        }
+
+        void CardIconButton(RectTransform card, string child, string spritePath, float x0, float y0, float x1, float y1)
+        {
+            var rt = CardPlace(card, child, x0, y0, x1, y1);
+            if (rt == null)
+                return;
+            HideOutline(rt);
+            var image = rt.GetComponent<Image>();
+            var sprite = PackAssets.TitleSprite(spritePath);
+            if (image != null && sprite != null)
+            {
+                image.sprite = sprite;
+                image.color = Color.white;
+                image.preserveAspect = true;
+            }
+            var label = rt.Find("Label");
+            if (label != null)
+                label.gameObject.SetActive(false);
+        }
+
+        static void HideOutline(Transform node)
+        {
+            if (node == null)
+                return;
+            var outline = node.GetComponent<Outline>();
+            if (outline != null)
+                outline.enabled = false;
         }
 
         // ───────────── 상단 바 실시간 값 (Day·시간·방·솔·자산·코인) ─────────────
@@ -1057,7 +1242,8 @@ namespace ManagerOfDungeon
                 text = node.GetComponentInChildren<Text>();
             if (text != null)
             {
-                text.font = _font;
+                if (text.font == null)
+                    text.font = _font;   // 굵은 글씨(Galmuri Bold)로 바꿔 둔 글자는 그대로 둔다
                 text.text = value;
                 RequestGlyphs(value, text.fontSize);
             }
@@ -1226,7 +1412,10 @@ namespace ManagerOfDungeon
             var position = cam.ViewportToWorldPoint(new Vector3(0.14f, 0.48f, 10f));
             position.z = 0f;
 
-            var existing = transform.Find("WarriorVisuals");
+            // 예전 Hero Knight 미리보기(WarriorVisuals)는 지운다
+            DestroyPreview("WarriorVisuals");
+
+            var existing = transform.Find("HeroVisuals");
             if (existing != null && existing.childCount == 1)
             {
                 existing.GetChild(0).position = position;
@@ -1241,9 +1430,20 @@ namespace ManagerOfDungeon
                     DestroyImmediate(existing.gameObject);
             }
 
-            var root = new GameObject("WarriorVisuals");
+            var root = new GameObject("HeroVisuals");
             root.transform.SetParent(transform, false);
-            WarriorView.Spawn(root.transform, position);
+            GoblinView.SpawnHero(root.transform, position, GameDefs.Warrior);
+        }
+
+        void DestroyPreview(string name)
+        {
+            var node = transform.Find(name);
+            if (node == null)
+                return;
+            if (Application.isPlaying)
+                Destroy(node.gameObject);
+            else
+                DestroyImmediate(node.gameObject);
         }
 
         void EnsureCamera()

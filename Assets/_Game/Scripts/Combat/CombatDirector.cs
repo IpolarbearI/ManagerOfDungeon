@@ -23,7 +23,8 @@ namespace ManagerOfDungeon
         public bool InBattle => _inBattle;
         public bool BattleEnded => _battleEnded;
         public bool UseFocusFire { get; set; }
-        public bool ShowTargetDebug { get; set; } = true;
+        /// <summary>공격 대상을 색 선으로 잇는 표시. 11-18: 전투 화면에서는 끈다.</summary>
+        public bool ShowTargetDebug { get; set; } = false;
         public CombatTeam LastWinner { get; private set; }
 
         public void BuildRoom()
@@ -84,7 +85,7 @@ namespace ManagerOfDungeon
         public void StartBattle(bool focusFire)
         {
             UseFocusFire = focusFire;
-            ShowTargetDebug = true;
+            ShowTargetDebug = false;
             _inBattle = true;
             _battleEnded = false;
             _battleTime = 0f;
@@ -221,15 +222,31 @@ namespace ManagerOfDungeon
             var go = new GameObject(ResourceIds.ObjArrow);
             go.transform.SetParent(_unitRoot, false);
             go.transform.position = owner.transform.position;
-            var bow = owner.HasOldWoodBow() ? PackAssets.LoadSprite(PackAssets.OldWoodBow) : null;
-            var body = go.AddComponent<SpriteRenderer>();
-            if (bow != null)
+            // 화살: 활 장착 몬스터 + 궁수 용사
+            bool shootsArrow = owner.HasOldWoodBow() || (owner.Team == CombatTeam.Attacker && owner.HeroJobId == GameDefs.Archer);
+            var arrow = shootsArrow ? PackAssets.LoadSprite(PackAssets.ArrowProjectile) : null;
+            if (arrow != null)
             {
-                go.transform.localScale = new Vector3(0.55f, 0.55f, 1f);
-                body.sprite = bow;
-                body.color = Color.white;
+                // 활: 몸통 높이에서 화살이 날아간다. 그림이 45° 기울어 있어 자식에서 -45° 돌려 진행 방향과 맞춘다.
+                go.transform.position = owner.transform.position + new Vector3(0f, 0.45f, 0f);
+                var dir = target.transform.position + new Vector3(0f, 0.45f, 0f) - go.transform.position;
+                go.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+                var art = new GameObject("Arrow");
+                art.transform.SetParent(go.transform, false);
+                art.transform.localRotation = Quaternion.Euler(0f, 0f, -45f);
+                art.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
+                var arrowBody = art.AddComponent<SpriteRenderer>();
+                arrowBody.sprite = arrow;
+                arrowBody.color = Color.white;
+                PackAssets.ApplySpriteMaterial(arrowBody);
+                arrowBody.sortingOrder = 8;
+                var flight = go.AddComponent<Projectile>();
+                flight.AimHeight = 0.45f;
+                flight.Launch(this, owner, target, damage, CombatRanges.ProjectileSpeed);
+                return;
             }
-            else
+
+            var body = go.AddComponent<SpriteRenderer>();
             {
                 go.transform.localScale = new Vector3(0.28f, 0.12f, 1f);
                 body.sprite = SquareSprite();

@@ -35,18 +35,22 @@ namespace ManagerOfDungeon
         SpriteRenderer _hpFill;
         TextMesh _label;
         LineRenderer _aimLine;
-        WarriorView _warriorView;
         GoblinView _goblinView;
         Color _bodyColor;
         float _attackCooldown;
         float _motionLock;
         float _heroRetarget;
+        string _heroArtJob;   // 용사 그림 직업 (Fantasy Mega Pack). 비어 있으면 몬스터
 
         public void SetupFromCharacter(string actorId, Character character, CombatTeam team, Color color, Vector3 home)
         {
             _character = character;
             _monster = null;
             ActorId = actorId;
+            _heroArtJob = character is Warrior ? GameDefs.Warrior
+                : character is Archer ? GameDefs.Archer
+                : character is Mage ? GameDefs.Mage
+                : null;
             Setup(
                 character.Name,
                 character.MaxHealth,
@@ -57,7 +61,6 @@ namespace ManagerOfDungeon
                 character.IsRanged,
                 team,
                 color,
-                character is Warrior,
                 false,
                 character is Archer,
                 home);
@@ -72,6 +75,7 @@ namespace ManagerOfDungeon
             ActorId = actorId;
             HeroJobId = hero.jobId;
             HeroAiLevel = hero.aiLevel < 0 ? 0 : hero.aiLevel;
+            _heroArtJob = string.IsNullOrEmpty(hero.jobId) ? GameDefs.Warrior : hero.jobId;
             bool ranged = def != null && def.IsRanged;
             Setup(
                 (def != null ? def.DisplayName : "용사") + (HeroAiLevel >= 2 ? " ★" : string.Empty),
@@ -83,7 +87,6 @@ namespace ManagerOfDungeon
                 ranged,
                 CombatTeam.Attacker,
                 ranged ? new Color(0.35f, 0.85f, 0.45f) : new Color(0.35f, 0.55f, 1f),
-                hero.jobId == GameDefs.Warrior,
                 false,
                 hero.jobId == GameDefs.Archer,
                 home);
@@ -100,6 +103,7 @@ namespace ManagerOfDungeon
             _monster = monster;
             _character = null;
             ActorId = actorId;
+            _heroArtJob = null;
             Setup(
                 monster.Name,
                 monster.MaxHealth,
@@ -110,7 +114,6 @@ namespace ManagerOfDungeon
                 monster.IsRanged,
                 team,
                 color,
-                false,
                 true,
                 false,
                 home);
@@ -225,12 +228,10 @@ namespace ManagerOfDungeon
             _motionLock = 0f;
             _heroRetarget = 0f;
             CurrentTarget = null;
-            if (_body != null && _goblinView == null && _warriorView == null)
+            if (_body != null && _goblinView == null)
                 _body.color = _bodyColor;
             Vector3 homeFacing = Team == CombatTeam.Attacker ? Vector3.right : Vector3.left;
-            if (_warriorView != null)
-                _warriorView.ResetToIdle(true);
-            else if (_goblinView != null)
+            if (_goblinView != null)
                 _goblinView.ResetToIdle(homeFacing);
             else
                 SetMoving(false, homeFacing);
@@ -281,7 +282,6 @@ namespace ManagerOfDungeon
             bool isRanged,
             CombatTeam team,
             Color color,
-            bool useHeroKnight,
             bool useGoblin,
             bool useArcher,
             Vector3 home)
@@ -303,13 +303,15 @@ namespace ManagerOfDungeon
             if (_body == null)
                 _body = gameObject.AddComponent<SpriteRenderer>();
 
-            if (useHeroKnight)
+            if (!string.IsNullOrEmpty(_heroArtJob))
+                _goblinView = GoblinView.SpawnHero(transform, transform.position, _heroArtJob);
+
+            if (_goblinView != null)
             {
+                // 용사: Fantasy Mega Pack 그림
                 _body.enabled = false;
                 transform.localScale = Vector3.one;
-                _warriorView = WarriorView.Spawn(transform, transform.position);
-                if (_warriorView != null)
-                    _warriorView.transform.localPosition = Vector3.zero;
+                _goblinView.transform.localPosition = Vector3.zero;
             }
             else if (useGoblin || useArcher)
             {
@@ -351,7 +353,7 @@ namespace ManagerOfDungeon
                 AttackPower = _monster.AttackPower;
                 AttackRange = _monster.AttackRange;
                 IsRanged = _monster.IsRanged;
-                _goblinView?.ShowBow(IsRanged);
+                _goblinView?.ShowBow(false);   // 손에 든 활 그림은 쓰지 않는다 (공격은 화살로 보여 줌)
             }
             else if (_character != null)
             {
@@ -587,13 +589,6 @@ namespace ManagerOfDungeon
                     return pack;
             }
 
-            if (_warriorView != null)
-            {
-                var warrior = _warriorView.GetComponent<SpriteRenderer>();
-                if (warrior != null)
-                    return warrior;
-            }
-
             return _body != null && _body.enabled ? _body : null;
         }
 
@@ -677,33 +672,30 @@ namespace ManagerOfDungeon
 
         void Face(Vector3 direction)
         {
-            _warriorView?.Face(direction.x);
             _goblinView?.Face(direction);
         }
 
         void SetMoving(bool moving, Vector3 direction)
         {
-            _warriorView?.SetMoving(moving);
             _goblinView?.SetMoving(moving, direction);
         }
 
         void PlayAttack()
         {
-            _warriorView?.PlayAttack();
             _goblinView?.PlayAttack();
         }
 
         void PlayHurt()
         {
-            _warriorView?.PlayHurt();
+            // 11-18: 용사는 맞는 모션 없이 HP 바만 줄어든다 (공격 모션은 그대로)
+            if (Team == CombatTeam.Attacker)
+                return;
             _goblinView?.PlayHurt();
         }
 
         void PlayDeath()
         {
-            if (_warriorView != null)
-                _warriorView.PlayDeath();
-            else if (_goblinView != null)
+            if (_goblinView != null)
                 _goblinView.PlayDeath();
             else if (_body != null)
                 _body.color = new Color(0.25f, 0.25f, 0.25f, 1f);

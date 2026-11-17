@@ -55,7 +55,9 @@ namespace ManagerOfDungeon
                         if (_settings.logPrompts)
                             UnityEngine.Debug.Log($"[LLM] 응답 ({Ms(sw):0}ms, finish={finish})\n{message}");
 
-                        if (finish == "length")
+                        // 예열 요청(max_tokens 1)은 일부러 1토큰에서 멈추므로 잘림이 정상이다
+                        bool warmup = prompt.MaxTokens == 1;
+                        if (finish == "length" && !warmup)
                             return LlmResponse.Failure("최대 토큰에서 잘렸습니다.", Ms(sw));
 
                         return LlmResponse.Success(message, Ms(sw));

@@ -37,6 +37,17 @@ namespace ManagerOfDungeon
         public static readonly System.Collections.Generic.List<BondLevelUp> PendingLevelUps =
             new System.Collections.Generic.List<BondLevelUp>();
 
+        /// <summary>Living → 교감(Monster) 씬으로 갈 때 몬스터들이 서 있던 자리. 돌아오면 그 자리에서 다시 돌아다닌다.</summary>
+        public static readonly System.Collections.Generic.Dictionary<string, UnityEngine.Vector3> LivingPositions =
+            new System.Collections.Generic.Dictionary<string, UnityEngine.Vector3>();
+
+        /// <summary>불러온 저장 데이터의 사운드 설정을 적용한다(예전 저장이면 기본값).</summary>
+        static void ApplySavedSound(GameState state)
+        {
+            AudioPrefs.SetAll(state.soundMaster, state.soundMusic, state.soundSfx);
+            AudioPrefs.Save();
+        }
+
         public static void StartShowcase()
         {
             Mode = SessionMode.Showcase;
@@ -48,6 +59,7 @@ namespace ManagerOfDungeon
         {
             Mode = SessionMode.Game;
             Current = CreateNewState(seed);
+            AudioPrefs.ResetAll();   // 새 게임: 사운드 설정 기본값(60 / 60 / 60)
         }
 
         public static bool Continue()
@@ -57,6 +69,7 @@ namespace ManagerOfDungeon
                 return false;
             Mode = SessionMode.Game;
             Current = state;
+            ApplySavedSound(state);
             return true;
         }
 
@@ -67,12 +80,14 @@ namespace ManagerOfDungeon
                 return false;
             Mode = SessionMode.Game;
             Current = state;
+            ApplySavedSound(state);
             return true;
         }
 
         public static void Clear()
         {
             PendingLevelUps.Clear();
+            LivingPositions.Clear();
             PendingInvasion = false;
             Mode = SessionMode.None;
             Current = null;
@@ -105,12 +120,12 @@ namespace ManagerOfDungeon
             b.id = state.NewId("mon");
             b.speciesId = GameDefs.Goblin;
             b.name = "고블린 B";
-            b.weaponId = GameDefs.OldWoodBow;
+            b.weaponId = string.Empty;   // 11-18: 활은 장착하지 않고 보관함에서 시작
             b.posX = 0.80f;
             b.posY = 0.38f;
             state.monsters.Add(b);
 
-            // 보관함 시작 아이템 (11-17): 장착하지 않은 고목 활 1개
+            // 보관함 시작 아이템: 고목 활 1개 (교감 화면 무기 칸에서 장착하면 원거리로 바뀐다)
             state.inventory.Add(GameDefs.OldWoodBow);
 
             state.AddLog("새 게임 시작 · 7일을 버티세요.");

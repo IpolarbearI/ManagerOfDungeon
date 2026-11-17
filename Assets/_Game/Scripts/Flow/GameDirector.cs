@@ -101,6 +101,8 @@ namespace ManagerOfDungeon
             {
                 _status = GameSession.PendingStatus;
                 GameSession.PendingStatus = string.Empty;
+                if (_hud != null && !string.IsNullOrEmpty(_status))
+                    _hud.Banner(_status);
             }
 
             _phase = _state.gameOver ? GamePhase.GameOver : GamePhase.Daily;
@@ -147,8 +149,7 @@ namespace ManagerOfDungeon
         System.Collections.IEnumerator GoToBattle()
         {
             _goingToBattle = true;
-            _hud.Banner("용사 파티가 침입했습니다!");
-            SetStatus("용사 파티가 침입했습니다!");
+            SetStatus("용사 침입 중");   // 상단 배너도 이 문구 하나만
             yield return new WaitForSecondsRealtime(1.6f);
 
             GameSession.PendingInvasion = true;
@@ -234,11 +235,7 @@ namespace ManagerOfDungeon
 
         void TickBattle(float dt)
         {
-            // 전투 중에도 시계는 흐르지만, 22:00이 지나도 전투가 끝날 때까지 날짜를 넘기지 않는다(04-1).
-            var tick = GameClock.Advance(_state, dt);
-            for (int i = 0; i < tick.HoursPassed; i++)
-                OnGameHour();
-
+            // 11-18: 전투 중에는 게임 시계가 멈춘다 (전투가 끝나면 침입 시각부터 다시 흐른다)
             if (_combat.ConsumeBattleEnd())
                 FinishBattle();
         }
@@ -306,11 +303,10 @@ namespace ManagerOfDungeon
             }
 
             _state.AddLog($"용사 침입! {string.Join(", ", names)} · 파티 가치 {party.totalValue} (목표 {party.targetValue})");
-            _hud.Banner("용사 파티가 침입했습니다!");
-
             _combat.BuildFromState(_state, party);
             _phase = GamePhase.Battle;
-            SetStatus($"침입: {string.Join(", ", names)}");
+            // 상단에는 "용사 침입 중"만 (파티 구성 · AI 단계는 운영 기록에만 남긴다)
+            SetStatus("용사 침입 중");
             StartCoroutine(PlayEntranceThenFight());
         }
 
@@ -413,7 +409,6 @@ namespace ManagerOfDungeon
             }
 
             yield return new WaitForSeconds(0.4f);
-            _hud.Banner("전투 시작!");
             _combat.StartBattle(false);
         }
 
@@ -913,6 +908,19 @@ namespace ManagerOfDungeon
                 return;
 
             GameSession.InteractionMonsterId = monsterId;
+
+            // 돌아왔을 때 원래 자리에서 이어서 돌아다니도록 지금 위치를 기억해 둔다
+            GameSession.LivingPositions.Clear();
+            if (!_battleScene && _combat != null)
+            {
+                for (int i = 0; i < _combat.Units.Count; i++)
+                {
+                    var u = _combat.Units[i];
+                    if (u != null && u.Team == CombatTeam.Defender)
+                        GameSession.LivingPositions[u.ActorId] = u.transform.position;
+                }
+            }
+
             Time.timeScale = 1f;
             SceneManager.LoadScene("Monster");
         }
@@ -966,6 +974,9 @@ namespace ManagerOfDungeon
         public void SetStatus(string status)
         {
             _status = status ?? string.Empty;
+            // 하단 안내창이 없으므로 상태 메시지는 화면 위 배너로 잠깐 띄운다
+            if (_hud != null && !string.IsNullOrEmpty(_status))
+                _hud.Banner(_status);
             Refresh();
         }
 
@@ -986,6 +997,13 @@ namespace ManagerOfDungeon
                     if (u != null && u.Team == CombatTeam.Defender)
                         positions[u.ActorId] = u.transform.position;
                 }
+            }
+
+            // 교감 화면에서 막 돌아왔다면 떠나기 전 자리를 쓴다
+            if (!_battleScene && GameSession.LivingPositions.Count > 0)
+            {
+                positions = new Dictionary<string, Vector3>(GameSession.LivingPositions);
+                GameSession.LivingPositions.Clear();
             }
 
             _combat.BuildFromState(_state, null);

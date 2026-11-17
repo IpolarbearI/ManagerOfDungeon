@@ -41,6 +41,15 @@ namespace ManagerOfDungeon
             Apply();
         }
 
+        /// <summary>세 음량을 한 번에 바꾼다. 0보다 작은 값은 기본값(0.6).</summary>
+        public static void SetAll(float master, float music, float sfx)
+        {
+            PlayerPrefs.SetFloat(MasterKey, master < 0f ? Default : Mathf.Clamp01(master));
+            PlayerPrefs.SetFloat(MusicKey, music < 0f ? Default : Mathf.Clamp01(music));
+            PlayerPrefs.SetFloat(SfxKey, sfx < 0f ? Default : Mathf.Clamp01(sfx));
+            Apply();
+        }
+
         public static void Save()
         {
             PlayerPrefs.Save();

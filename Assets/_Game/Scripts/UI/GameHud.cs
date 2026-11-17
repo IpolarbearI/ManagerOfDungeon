@@ -32,7 +32,10 @@ namespace ManagerOfDungeon
         float _bannerUntil;
 
         GameObject _unlock;
-        Text _unlockText;
+        Text _unlockText;      // 아트가 없을 때만 쓰는 예전 카드 글자
+        Text _unlockWho;       // "고블린 A · 새 전략 해금"
+        Text _unlockName;      // "점사"
+        Text _unlockDesc;      // 설명
         System.Action _unlockClosed;
 
         GameObject _modal;
@@ -48,6 +51,7 @@ namespace ManagerOfDungeon
         static readonly Color DefenseCream = new Color(1f, 0.878f, 0.588f, 1f);
         GameObject _defense;
         Text _defenseLines;
+        GameObject _defenseFail;   // 방어 실패 (DefenseFail 아트, 배경 없이 게임 화면 위에)
 
         NewDayOverlay _newDay;
 
@@ -100,6 +104,13 @@ namespace ManagerOfDungeon
             if (report.Won && _defense != null)
             {
                 ShowDefenseSuccess(report);
+                return;
+            }
+
+            if (!report.Won && _defenseFail != null)
+            {
+                _defenseFail.SetActive(true);
+                _defenseFail.transform.SetAsLastSibling();
                 return;
             }
 
@@ -178,11 +189,20 @@ namespace ManagerOfDungeon
                 return;
             }
 
-            _unlockText.text =
-                $"<size=22>{monsterName} · 새 전략 해금</size>\n\n" +
-                $"<size=40><b>{info.Name}</b></size>\n\n" +
-                $"{info.Description}\n\n" +
-                "<size=18>(아무 곳이나 클릭)</size>";
+            if (_unlockName != null)
+            {
+                _unlockWho.text = $"{monsterName} · 새 전략 해금";
+                _unlockName.text = info.Name;
+                _unlockDesc.text = info.Description;
+            }
+            else
+            {
+                _unlockText.text =
+                    $"<size=22>{monsterName} · 새 전략 해금</size>\n\n" +
+                    $"<size=40><b>{info.Name}</b></size>\n\n" +
+                    $"{info.Description}\n\n" +
+                    "<size=18>(아무 곳이나 클릭)</size>";
+            }
             _unlockClosed = onClosed;
             _unlock.SetActive(true);
             _unlock.transform.SetAsLastSibling();
@@ -203,6 +223,8 @@ namespace ManagerOfDungeon
                 _modal.SetActive(false);
             if (_defense != null)
                 _defense.SetActive(false);
+            if (_defenseFail != null)
+                _defenseFail.SetActive(false);
             if (_ending != null)
                 _ending.SetActive(false);
             if (_gameOver != null)
@@ -275,6 +297,7 @@ namespace ManagerOfDungeon
             _modal.SetActive(false);
 
             BuildDefenseSuccess(root);
+            BuildDefenseFail(root);
             BuildEnding(root);
             BuildGameOver(root);
 
@@ -292,12 +315,34 @@ namespace ManagerOfDungeon
             unlockButton.targetGraphic = unlockDim;
             unlockButton.transition = Selectable.Transition.None;
             unlockButton.onClick.AddListener(CloseStrategyUnlock);
-            var card = MakeRect("Card", unlock, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(720f, 360f));
-            var cardImage = card.gameObject.AddComponent<Image>();
-            cardImage.color = WindowColor;
-            cardImage.raycastTarget = false;
-            AddOutline(card.gameObject, 2f);
-            _unlockText = FillText(card, 24, TextAnchor.MiddleCenter, TextDark);
+            var unlockSprite = PackAssets.TitleSprite(PackAssets.UiUnlockPanel);
+            if (unlockSprite != null)
+            {
+                // Unlock 아트(526×541, 2191 기준): 책 · 마름모는 아트, 글자는 Galmuri로 실제 값
+                var art = MakeRect("Card", unlock, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(526f, 541f));
+                art.localScale = new Vector3(DefenseScale, DefenseScale, 1f);
+                var artImage = art.gameObject.AddComponent<Image>();
+                artImage.sprite = unlockSprite;
+                artImage.raycastTarget = false;
+
+                _unlockWho = UnlockLine(art, "Who", 196f, 224f, 20, _font, DefenseCream);
+                _unlockName = UnlockLine(art, "Name", 244f, 328f, 68, PackAssets.BoldFont(), DefenseCream);
+                _unlockDesc = UnlockLine(art, "Desc", 438f, 498f, 20, _font, DefenseCream);
+                _unlockDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
+                _unlockDesc.rectTransform.sizeDelta = new Vector2(500f, 60f);
+                _unlockDesc.lineSpacing = 1.15f;
+                var hint = UnlockLine(art, "Hint", 512f, 540f, 20, _font, new Color(DefenseCream.r, DefenseCream.g, DefenseCream.b, 0.7f));
+                hint.text = "(아무 곳이나 클릭)";
+            }
+            else
+            {
+                var card = MakeRect("Card", unlock, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(720f, 360f));
+                var cardImage = card.gameObject.AddComponent<Image>();
+                cardImage.color = WindowColor;
+                cardImage.raycastTarget = false;
+                AddOutline(card.gameObject, 2f);
+                _unlockText = FillText(card, 24, TextAnchor.MiddleCenter, TextDark);
+            }
             _unlock = unlock.gameObject;
             _unlock.SetActive(false);
         }
@@ -477,6 +522,43 @@ namespace ManagerOfDungeon
             _defense.SetActive(false);
         }
 
+        /// <summary>방어 실패: 배경 없이 원래 게임 화면 위에 해골 · "방어 실패" · 문구 · 확인 버튼만.</summary>
+        void BuildDefenseFail(Transform root)
+        {
+            var sprite = PackAssets.TitleSprite(PackAssets.UiDefenseFailPanel);
+            if (sprite == null)
+                return;
+
+            var screen = MakeRect("DefenseFail", root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            // 투명한 막: 뒤 화면이 눌리지 않게만
+            var blocker = screen.gameObject.AddComponent<Image>();
+            blocker.color = new Color(0f, 0f, 0f, 0f);
+
+            var panel = MakeRect("Panel", screen, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(310f, 528f));
+            panel.localScale = new Vector3(DefenseScale, DefenseScale, 1f);
+            var panelImage = panel.gameObject.AddComponent<Image>();
+            panelImage.sprite = sprite;
+            panelImage.raycastTarget = false;
+
+            // 확인 버튼(아트) 위 클릭 영역 → 결과 확인(코인이 0이면 게임 오버로)
+            var confirm = MakeRect("Confirm", panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(12f, -474f), new Vector2(286f, 50f));
+            var hit = confirm.gameObject.AddComponent<Image>();
+            hit.color = new Color(1f, 1f, 1f, 0f);
+            var button = confirm.gameObject.AddComponent<Button>();
+            button.targetGraphic = hit;
+            var colors = button.colors;
+            colors.normalColor = new Color(1f, 1f, 1f, 0f);
+            colors.highlightedColor = new Color(1f, 0.9f, 0.7f, 0.12f);
+            colors.pressedColor = new Color(0f, 0f, 0f, 0.2f);
+            colors.selectedColor = new Color(1f, 1f, 1f, 0f);
+            colors.colorMultiplier = 1f;
+            button.colors = colors;
+            button.onClick.AddListener(() => _director.ConfirmResult());
+
+            _defenseFail = screen.gameObject;
+            _defenseFail.SetActive(false);
+        }
+
         void BuildGameOver(Transform root)
         {
             var screen = MakeRect("GameOver", root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
@@ -530,6 +612,17 @@ namespace ManagerOfDungeon
 
             _gameOver = screen.gameObject;
             _gameOver.SetActive(false);
+        }
+
+        /// <summary>Unlock 아트 안 한 줄(가운데 정렬). y0~y1은 아트 좌상단 기준 픽셀.</summary>
+        Text UnlockLine(RectTransform art, string name, float y0, float y1, int size, Font font, Color color)
+        {
+            var rt = MakeRect(name, art, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -(y0 + y1) * 0.5f), new Vector2(900f, y1 - y0));
+            var text = rt.gameObject.AddComponent<Text>();
+            ConfigureText(text, size, TextAnchor.MiddleCenter, color);
+            text.font = font != null ? font : _font;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return text;
         }
 
         static void AddDefenseStrip(RectTransform parent, string name, string spritePath, bool top)

@@ -10,6 +10,7 @@ namespace ManagerOfDungeon
         Vector3 _facing = Vector3.left;
         Vector3 _homeFacing = Vector3.left;
 
+        // 크기 (11-18): 고블린 0.725 → 0.6525, 용사 0.825 → 0.7425 (각각 0.9배)
         public static GoblinView Spawn(Transform parent, Vector3 worldPosition)
         {
             return Spawn(
@@ -18,7 +19,7 @@ namespace ManagerOfDungeon
                 PackAssets.GoblinPrefab,
                 PackAssets.GoblinIdle,
                 ResourceIds.CharGoblinIdle,
-                0.725f,
+                0.6525f,
                 Vector3.left);
         }
 
@@ -30,8 +31,25 @@ namespace ManagerOfDungeon
                 PackAssets.ArcherPrefab,
                 PackAssets.ArcherIdle,
                 ResourceIds.CharHeroArcher,
-                0.825f,
+                0.7425f,
                 Vector3.right);
+        }
+
+        /// <summary>
+        /// 용사 그림 (Fantasy Mega Pack): 전사 = Hero, 궁수 = Archer, 마법사 = Archer 프리팹에 mage 애니메이터.
+        /// 프리팹이 없으면 null (호출한 쪽이 예전 그림으로 대신한다).
+        /// </summary>
+        public static GoblinView SpawnHero(Transform parent, Vector3 worldPosition, string jobId)
+        {
+            if (jobId == GameDefs.Mage)
+                return Spawn(parent, worldPosition, PackAssets.HeroArcherPrefab, PackAssets.HeroMageIdle,
+                    ResourceIds.CharHeroArcher, 0.7425f, Vector3.right, PackAssets.HeroMageController);
+            if (jobId == GameDefs.Archer)
+                // 11-18: 팩의 궁수는 해골이라 사람(마을 사람)으로. 활 그림은 붙이지 않고 공격은 화살로 보여 준다.
+                return Spawn(parent, worldPosition, PackAssets.ArcherPrefab, PackAssets.ArcherIdle,
+                    ResourceIds.CharHeroArcher, 0.7425f, Vector3.right);
+            return Spawn(parent, worldPosition, PackAssets.HeroWarriorPrefab, PackAssets.HeroWarriorIdle,
+                "Warrior", 0.7425f, Vector3.right);
         }
 
         static GoblinView Spawn(
@@ -41,7 +59,8 @@ namespace ManagerOfDungeon
             string idleSpritePath,
             string objectName,
             float scale,
-            Vector3 facing)
+            Vector3 facing,
+            string controllerPath = null)
         {
             var prefab = PackAssets.LoadPrefab(prefabPath);
             if (prefab == null)
@@ -52,14 +71,33 @@ namespace ManagerOfDungeon
             instance.transform.localScale = new Vector3(scale, scale, 1f);
             DisablePhysics(instance);
 
+            // 팩 프리팹에 붙은 조작 스크립트(TopDownCharacterController 등)는 끈다
+            var behaviours = instance.GetComponents<MonoBehaviour>();
+            for (int i = 0; i < behaviours.Length; i++)
+            {
+                if (behaviours[i] != null && !(behaviours[i] is GoblinView))
+                    behaviours[i].enabled = false;
+            }
+
+            // 같은 팩의 다른 직업 애니메이터로 바꿔 끼우기 (마법사)
+            if (!string.IsNullOrEmpty(controllerPath))
+            {
+                var controller = PackAssets.LoadController(controllerPath);
+                var anim = instance.GetComponent<Animator>();
+                if (controller != null && anim != null)
+                    anim.runtimeAnimatorController = controller;
+                var renderer = instance.GetComponent<SpriteRenderer>();
+                var idle = PackAssets.LoadSprite(idleSpritePath);
+                if (renderer != null && idle != null)
+                    renderer.sprite = idle;
+            }
+
             var view = instance.GetComponent<GoblinView>();
             if (view == null)
                 view = instance.AddComponent<GoblinView>();
             view.Bind(idleSpritePath);
             view._homeFacing = facing.sqrMagnitude > 0.0001f ? facing.normalized : Vector3.left;
             view.ResetToIdle(view._homeFacing);
-            if (prefabPath == PackAssets.ArcherPrefab)
-                view.ShowBow(true);
             return view;
         }
 

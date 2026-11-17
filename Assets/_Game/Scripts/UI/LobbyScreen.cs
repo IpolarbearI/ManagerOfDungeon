@@ -327,10 +327,26 @@ namespace ManagerOfDungeon
                 image.color = Color.white;
         }
 
+        // SHIN INTERACTIVE 로고는 게임을 켰을 때 한 번만. 환경설정 · 게임에서 로비로 돌아오면 바로 메뉴.
+        static bool _splashShown;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetSplash()
+        {
+            _splashShown = false;
+        }
+
         void StartIntro()
         {
             if (_intro != null)
                 StopCoroutine(_intro);
+            if (_splashShown)
+            {
+                ShowMenuImmediate();
+                return;
+            }
+
+            _splashShown = true;
             _introDone = false;
             SetGroup("Splash", 1f, true);
             SetGroup("MenuRoot", 0f, false);

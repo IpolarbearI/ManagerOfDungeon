@@ -16,19 +16,8 @@ namespace ManagerOfDungeon
         const string BackgroundName = "DungeonMapArt";
         const string MonstersName = "Monsters";
 
-        // 방 바닥(벽 안쪽) 영역, 카메라 화면 비율 기준
-        static readonly Rect FloorViewport = Rect.MinMaxRect(0.08f, 0.14f, 0.92f, 0.80f);
-
-        /// <summary>몬스터가 돌아다닐 수 있는 바닥 영역(월드 좌표).</summary>
-        public static Rect FloorArea(Camera cam)
-        {
-            if (cam == null)
-                return Rect.MinMaxRect(-8f, -4f, 8f, 3.5f);
-
-            Vector3 min = cam.ViewportToWorldPoint(new Vector3(FloorViewport.xMin, FloorViewport.yMin, 10f));
-            Vector3 max = cam.ViewportToWorldPoint(new Vector3(FloorViewport.xMax, FloorViewport.yMax, 10f));
-            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-        }
+        /// <summary>몬스터가 돌아다닐 수 있는 바닥 영역(월드 좌표). 지금 방 그림 기준 (RoomLayout).</summary>
+        public static Rect FloorArea(Camera cam) => RoomLayout.FloorArea(cam);
 
         [Tooltip("진행 중인 게임이 없을 때(씬을 바로 실행 등) 띄울 고블린 수")]
         [SerializeField] int fallbackGoblinCount = 4;
@@ -94,43 +83,10 @@ namespace ManagerOfDungeon
             cam.orthographicSize = 5.625f;
         }
 
+        /// <summary>일상 배경(Daily_background_N). 방이 화면보다 크면 RoomCameraPan이 마우스를 따라 움직인다.</summary>
         void ApplyBackground()
         {
-            var sprite = PackAssets.DungeonMap();
-            var cam = Camera.main;
-            if (sprite == null || cam == null)
-                return;
-
-            var existing = transform.Find(BackgroundName);
-            GameObject go;
-            if (existing != null)
-            {
-                go = existing.gameObject;
-            }
-            else
-            {
-                go = new GameObject(BackgroundName);
-                go.transform.SetParent(transform, false);
-                go.AddComponent<SpriteRenderer>();
-            }
-
-            var renderer = go.GetComponent<SpriteRenderer>();
-            renderer.sprite = sprite;
-            renderer.color = Color.white;
-            renderer.sortingOrder = -20;
-            renderer.drawMode = SpriteDrawMode.Simple;
-            PackAssets.ApplySpriteMaterial(renderer);
-
-            float worldHeight = cam.orthographicSize * 2f;
-            float worldWidth = worldHeight * cam.aspect;
-            float spriteWidth = sprite.rect.width / sprite.pixelsPerUnit;
-            float spriteHeight = sprite.rect.height / sprite.pixelsPerUnit;
-            if (spriteWidth < 0.01f || spriteHeight < 0.01f)
-                return;
-
-            var camPos = cam.transform.position;
-            go.transform.position = new Vector3(camPos.x, camPos.y, 1f);
-            go.transform.localScale = new Vector3(worldWidth / spriteWidth, worldHeight / spriteHeight, 1f);
+            RoomLayout.ApplyBackground(transform, BackgroundName, Camera.main);
         }
 
         // ───────── 고블린 ─────────

@@ -20,7 +20,7 @@ namespace ManagerOfDungeon
 
             if (!state.inventory.Remove(equipmentId))
             {
-                message = $"{def.DisplayName}이(가) 보관함에 없습니다.";
+                message = $"{Josa.Ga(def.DisplayName)} 보관함에 없습니다.";
                 return false;
             }
 

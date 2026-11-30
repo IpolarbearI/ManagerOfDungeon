@@ -9,7 +9,9 @@ namespace ManagerOfDungeon
     public sealed class DungeonRoomScreen : MonoBehaviour
     {
         const string CanvasName = "DungeonCanvas";
-        const int UiVersion = 21;
+        // 설계 씬 '배치' 버튼: 일단 숨김 (다시 쓰려면 true)
+        const bool ShowPlaceButton = false;
+        const int UiVersion = 27;   // 27: 함정·지형 버튼도 방 구매처럼 위 가격 · 아래 이름 · 26: 지형 팔레트에 방 구매 버튼 2개   // 22: 함정·지형 팔레트 · 23: 상인 버튼 · 24: 코어 강화 버튼 숨김 · 25: 설계 씬 배치 버튼
         const float Frame61Width = 2191f;
         const float Frame61Height = 124f;
 
@@ -31,6 +33,7 @@ namespace ManagerOfDungeon
         bool _demoBound;
         bool _designMenuOpen;
         bool _trapPaletteOpen;
+        bool _terrainPaletteOpen;
         bool _storageOpen;
         bool _logOpen;
         IDungeonScreenHost _host;
@@ -171,22 +174,142 @@ namespace ManagerOfDungeon
             Stretch(menu.AddComponent<RectTransform>());
             CreateToolButton(menu.transform, "Trap", "함정", "▲", 92f);
             CreateToolButton(menu.transform, "Terrain", "지형", "≡", 184f);
+            // 배치 (설계 씬에서만 보인다): 누르면 배치 모드, 한 번 더 누르면 '배치 완료'로 위치 저장
+            CreateToolButton(menu.transform, "Place", "배치", "◆", 276f);
             CreateToolButton(menu.transform, "Storage", "보관함", "▣", 276f);
-            CreateToolButton(menu.transform, "Core", "코어 강화", "◆", 368f);
-            CreateToolButton(menu.transform, "Log", "기록", "☰", 460f);
-            CreateToolButton(menu.transform, "Back", "이전", "◀", 552f);
+            // 코어 강화(정찰 · 은폐)는 아직 없는 기능이라 버튼을 두지 않는다. 생기면 Storage 다음에 다시 넣는다.
+            CreateToolButton(menu.transform, "Log", "기록", "☰", 368f);
+            CreateToolButton(menu.transform, "Back", "이전", "◀", 460f);
             menu.SetActive(false);
 
-            var palette = new GameObject("TrapPalette");
-            palette.transform.SetParent(dock.transform, false);
+            // 상인 (Beta): 설계 버튼 바로 위. 상인이 와 있을 때만 보인다.
+            CreateToolButton(dock.transform, "Merchant", "상인", "$", 0f);
+            var merchantRect = dock.transform.Find("Merchant") as RectTransform;
+            if (merchantRect != null)
+                merchantRect.anchoredPosition = new Vector2(0f, 146f);
+
+            CreatePalette(dock.transform, "TrapPalette", 96f, GameDefs.TrapPalette);
+            CreatePalette(dock.transform, "TerrainPalette", 188f, GameDefs.TerrainPalette);
+            CreateRoomBuyButtons(dock.transform.Find("TerrainPalette"));
+        }
+
+        /// <summary>지형 팔레트 오른쪽 끝에 방 구매 버튼 2개 (Frame 34). 가격은 BalanceConfig.RoomBuyPrices.</summary>
+        void CreateRoomBuyButtons(Transform palette)
+        {
+            if (palette == null)
+                return;
+
+            int start = GameDefs.TerrainPalette.Length;
+            var prices = BalanceConfig.RoomBuyPrices;
+            for (int i = 0; i < prices.Length; i++)
+            {
+                var go = new GameObject("Room" + (i + 1));
+                go.transform.SetParent(palette, false);
+                var wrap = go.AddComponent<RectTransform>();
+                wrap.anchorMin = wrap.anchorMax = new Vector2(0f, 0f);
+                wrap.pivot = new Vector2(0f, 0f);
+                wrap.anchoredPosition = new Vector2(92f * (start + i), 0f);
+                wrap.sizeDelta = new Vector2(92f, 132f);
+
+                // 그림 (자물쇠 칸 + "방 구매" 글자) — 누르는 판정
+                var art = new GameObject("Icon");
+                art.transform.SetParent(go.transform, false);
+                var artRect = art.AddComponent<RectTransform>();
+                artRect.anchorMin = Vector2.zero;
+                artRect.anchorMax = Vector2.one;
+                artRect.offsetMin = Vector2.zero;
+                artRect.offsetMax = Vector2.zero;
+                var image = art.AddComponent<Image>();
+                image.color = new Color(1f, 1f, 1f, 0f);   // 그림은 ApplyRoomBuyArt에서
+                image.preserveAspect = true;
+                art.AddComponent<Button>();
+
+                // 가격 (그림 위쪽, 지운 "$100" 자리)
+                var price = new GameObject("Price");
+                price.transform.SetParent(go.transform, false);
+                var priceRect = price.AddComponent<RectTransform>();
+                priceRect.anchorMin = new Vector2(0f, 1f);
+                priceRect.anchorMax = new Vector2(1f, 1f);
+                priceRect.pivot = new Vector2(0.5f, 1f);
+                priceRect.anchoredPosition = new Vector2(0f, -2f);
+                priceRect.sizeDelta = new Vector2(0f, 26f);
+                var text = price.AddComponent<Text>();
+                ConfigureText(text, $"$ {prices[i]}", 20, TextAnchor.MiddleCenter, PaletteGold);
+                text.raycastTarget = false;
+            }
+
+            var paletteRect = palette as RectTransform;
+            if (paletteRect != null)
+                paletteRect.sizeDelta = new Vector2(120f + 92f * (start + prices.Length - 1), 132f);
+        }
+
+        /// <summary>설계 → 함정/지형 위에 뜨는 설치물 버튼 줄. 버튼 이름 = 함정 id.</summary>
+        void CreatePalette(Transform dock, string objectName, float x, string[] trapIds)
+        {
+            var palette = new GameObject(objectName);
+            palette.transform.SetParent(dock, false);
             var paletteRect = palette.AddComponent<RectTransform>();
             paletteRect.anchorMin = new Vector2(0f, 0f);
             paletteRect.anchorMax = new Vector2(0f, 0f);
             paletteRect.pivot = new Vector2(0f, 0f);
-            paletteRect.anchoredPosition = new Vector2(96f, 118f);
-            paletteRect.sizeDelta = new Vector2(120f, 120f);
-            CreateToolButton(palette.transform, "Spike", "가시 바닥", "※", 0f);
+            paletteRect.anchoredPosition = new Vector2(x, 118f);
+            paletteRect.sizeDelta = new Vector2(120f + 92f * (trapIds.Length - 1), 120f);
+            for (int i = 0; i < trapIds.Length; i++)
+            {
+                var def = GameDefs.GetTrap(trapIds[i]);
+                string trapName = def != null ? def.DisplayName : trapIds[i];
+                int price = def != null ? def.BuyPrice : 0;
+                CreatePaletteButton(palette.transform, trapIds[i], trapName, price, 92f * i);
+            }
+
             palette.SetActive(false);
+        }
+
+        // 팔레트 버튼 배치 = 방 구매 그림(Frame 34)과 같은 자리: 위 가격 · 가운데 칸 · 아래 이름
+        const float PaletteBoxTop = 39f;    // 칸 윗변(버튼 위에서부터)
+        const float PaletteBoxSize = 63f;   // 칸 폭 (방 구매 자물쇠 칸과 같은 크기)
+        static readonly Color PaletteGold = new Color(1f, 224f / 255f, 150f / 255f, 1f);
+
+        /// <summary>함정 · 지형 버튼: 방 구매 버튼과 같은 모양. 위에 "$ 가격", 가운데 네모 칸(아이콘), 아래 이름.</summary>
+        void CreatePaletteButton(Transform parent, string objectName, string displayName, int price, float x)
+        {
+            var go = new GameObject(objectName);
+            go.transform.SetParent(parent, false);
+            var wrap = go.AddComponent<RectTransform>();
+            wrap.anchorMin = wrap.anchorMax = new Vector2(0f, 0f);
+            wrap.pivot = new Vector2(0f, 0f);
+            wrap.anchoredPosition = new Vector2(x, 0f);
+            wrap.sizeDelta = new Vector2(92f, 132f);
+
+            var iconGo = CreatePanel(go.transform, "Icon", Color.white, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+            var iconRect = iconGo.GetComponent<RectTransform>();
+            iconRect.anchoredPosition = new Vector2(0f, -PaletteBoxTop);
+            iconRect.sizeDelta = new Vector2(PaletteBoxSize, PaletteBoxSize * SlotBoxH / SlotBoxW);
+            iconGo.AddComponent<Button>();
+
+            var priceGo = new GameObject("Price");
+            priceGo.transform.SetParent(go.transform, false);
+            var priceRect = priceGo.AddComponent<RectTransform>();
+            priceRect.anchorMin = new Vector2(0f, 1f);
+            priceRect.anchorMax = new Vector2(1f, 1f);
+            priceRect.pivot = new Vector2(0.5f, 1f);
+            priceRect.anchoredPosition = new Vector2(0f, -2f);
+            priceRect.sizeDelta = new Vector2(0f, 26f);
+            var priceText = priceGo.AddComponent<Text>();
+            ConfigureText(priceText, $"$ {price}", 20, TextAnchor.MiddleCenter, PaletteGold);
+            priceText.raycastTarget = false;
+
+            var caption = new GameObject("Caption");
+            caption.transform.SetParent(go.transform, false);
+            var captionRect = caption.AddComponent<RectTransform>();
+            captionRect.anchorMin = new Vector2(0f, 0f);
+            captionRect.anchorMax = new Vector2(1f, 0f);
+            captionRect.pivot = new Vector2(0.5f, 0f);
+            captionRect.anchoredPosition = new Vector2(0f, 2f);
+            captionRect.sizeDelta = new Vector2(8f, 22f);
+            var text = caption.AddComponent<Text>();
+            ConfigureText(text, displayName, 16, TextAnchor.MiddleCenter, PaletteGold);
+            text.raycastTarget = false;
         }
 
         void CreateStoragePanel(Transform parent)
@@ -387,15 +510,31 @@ namespace ManagerOfDungeon
 
             BindButton("DesignDock/Design/Icon", ToggleDesignMenu);
             BindButton("DesignDock/DesignMenu/Trap/Icon", OpenTrapPalette);
-            BindButton("DesignDock/DesignMenu/Terrain/Icon", LockedTool);
+            BindButton("DesignDock/Merchant/Icon", () => _host.OnMerchantButton());
+            BindButton("DesignDock/DesignMenu/Terrain/Icon", OpenTerrainPalette);
+            for (int i = 0; i < BalanceConfig.RoomBuyPrices.Length; i++)
+            {
+                int room = i;
+                BindButton($"DesignDock/TerrainPalette/Room{i + 1}/Icon", () => OnRoomBuy(room));
+            }
+            BindButton("DesignDock/DesignMenu/Place/Icon", OnPlaceButton);
             BindButton("DesignDock/DesignMenu/Storage/Icon", OpenStorage);
-            BindButton("DesignDock/DesignMenu/Core/Icon", LockedTool);
             BindButton("DesignDock/DesignMenu/Log/Icon", OpenLog);
             BindButton("DesignDock/DesignMenu/Back/Icon", CloseDesignStep);
-            BindButton("DesignDock/TrapPalette/Spike/Icon", () => _host.BeginSpikePlacement());
+            for (int i = 0; i < GameDefs.TrapPalette.Length; i++)
+            {
+                string id = GameDefs.TrapPalette[i];
+                BindButton($"DesignDock/TrapPalette/{id}/Icon", () => _host.BeginTrapPlacement(id));
+            }
+
+            for (int i = 0; i < GameDefs.TerrainPalette.Length; i++)
+            {
+                string id = GameDefs.TerrainPalette[i];
+                BindButton($"DesignDock/TerrainPalette/{id}/Icon", () => _host.BeginTrapPlacement(id));
+            }
             BindButton("StoragePanel/Dim", CloseStorage);
             BindButton("StoragePanel/Window/Close", CloseStorage);
-            BindButton("StoragePanel/Window/Manage", () => _host.SetStatus("장비 관리는 준비 중입니다."));
+            BindButton("StoragePanel/Window/Manage", () => _host.SetStatus("장비는 몬스터를 클릭한 뒤 정보 창의 무기 · 방어구 칸에서 바꿀 수 있습니다."));
             BindButton("LogPanel/Dim", CloseLog);
             BindButton("LogPanel/Window/Close", CloseLog);
             BindButton("DemoBar/StartBattle", () => _host.TryStartBattle());
@@ -442,10 +581,15 @@ namespace ManagerOfDungeon
             ApplyDesignIcon("DesignDock/DesignMenu/Trap/Icon", 1);
             ApplyDesignIcon("DesignDock/DesignMenu/Terrain/Icon", 2);
             ApplyDesignIcon("DesignDock/DesignMenu/Storage/Icon", 3);
-            ApplyDesignIcon("DesignDock/DesignMenu/Core/Icon", 4);
             ApplyDesignIcon("DesignDock/DesignMenu/Log/Icon", 5);
             ApplyDesignIcon("DesignDock/DesignMenu/Back/Icon", 6);
-            ApplyButtonFrame("DesignDock/TrapPalette/Spike/Icon", PackAssets.UiButtonBox(), true);
+            ApplyButtonFrame("DesignDock/Merchant/Icon", PackAssets.UiButtonBox(), true);
+            ApplyButtonFrame("DesignDock/DesignMenu/Place/Icon", PackAssets.UiButtonBox(), true);
+            // 함정 · 지형 팔레트: 격자 없는 빈 네모 칸 안에 함정 아이콘
+            for (int i = 0; i < GameDefs.TrapPalette.Length; i++)
+                ApplyButtonFrame($"DesignDock/TrapPalette/{GameDefs.TrapPalette[i]}/Icon", PackAssets.SlotBox(), true);
+            for (int i = 0; i < GameDefs.TerrainPalette.Length; i++)
+                ApplyButtonFrame($"DesignDock/TerrainPalette/{GameDefs.TerrainPalette[i]}/Icon", PackAssets.SlotBox(), true);
             try
             {
                 ApplyStorageArt();
@@ -504,6 +648,62 @@ namespace ManagerOfDungeon
             image.type = Image.Type.Simple;
             image.preserveAspect = preserveAspect;
             image.raycastTarget = true;
+        }
+
+        // 빈 네모 칸 그림(slot_box) 크기: 69×65, 안쪽 판은 상하좌우 8px 여백으로 대칭
+        const float SlotBoxW = 69f;
+        const float SlotBoxH = 65f;
+
+        /// <summary>
+        /// 팔레트 버튼 칸을 네모 그림 비율(69×65)에 딱 맞추고, 함정 아이콘을 그 정중앙에 둔다.
+        /// (버튼 영역이 88×100이라 그림이 위아래로 여백을 두고 그려지던 것을 없앤다)
+        /// </summary>
+        void FitPaletteBox(string path)
+        {
+            var node = FindUi(path) as RectTransform;
+            if (node == null)
+                return;
+
+            float w = node.sizeDelta.x > 1f ? node.sizeDelta.x : PaletteBoxSize;
+            node.sizeDelta = new Vector2(w, w * SlotBoxH / SlotBoxW);
+
+            var art = node.Find("Art") as RectTransform;
+            if (art != null)
+            {
+                art.anchorMin = new Vector2(0.18f, 0.18f);
+                art.anchorMax = new Vector2(0.82f, 0.82f);
+                art.offsetMin = Vector2.zero;
+                art.offsetMax = Vector2.zero;
+                art.pivot = new Vector2(0.5f, 0.5f);
+            }
+        }
+
+        /// <summary>버튼 틀을 없애고(투명) 누르는 판정만 남긴다. 그림은 ApplyIconArt의 Art가 그린다.</summary>
+        void ApplyBareButton(string path)
+        {
+            var node = FindUi(path);
+            if (node == null)
+                return;
+
+            var image = node.GetComponent<Image>();
+            if (image != null)
+            {
+                image.sprite = null;
+                image.color = new Color(1f, 1f, 1f, 0f);   // 안 보이지만 클릭은 받는다
+                image.raycastTarget = true;
+            }
+
+            var outline = node.GetComponent<Outline>();
+            if (outline != null)
+                outline.enabled = false;
+
+            // 틀이 없으니 함정 그림을 칸 가득 키운다
+            var art = node.Find("Art") as RectTransform;
+            if (art != null)
+            {
+                art.anchorMin = new Vector2(0.04f, 0.04f);
+                art.anchorMax = new Vector2(0.96f, 0.96f);
+            }
         }
 
         void ApplyButtonFrame(string path, Sprite sprite, bool preserveAspect)
@@ -632,8 +832,37 @@ namespace ManagerOfDungeon
 
         void ApplySpikeIcon()
         {
-            var sprite = PackAssets.Or(ItemDatabase.Icon(GameDefs.SpikeFloor), PackAssets.LoadSprite(PackAssets.SpikeIdle));
-            var icon = FindUi("DesignDock/TrapPalette/Spike/Icon");
+            for (int i = 0; i < GameDefs.TrapPalette.Length; i++)
+                ApplyPaletteIcon("TrapPalette", GameDefs.TrapPalette[i]);
+            for (int i = 0; i < GameDefs.TerrainPalette.Length; i++)
+                ApplyPaletteIcon("TerrainPalette", GameDefs.TerrainPalette[i]);
+            ApplyRoomBuyArt();
+            ApplyIconArt("DesignDock/Merchant/Icon", PackAssets.LoadSprite(PackAssets.MerchantIdle));
+            ApplyIconArt("DesignDock/DesignMenu/Place/Icon", PackAssets.LoadSprite(PackAssets.GoblinIdle));
+        }
+
+        void ApplyPaletteIcon(string palette, string trapId)
+        {
+            var sprite = PackAssets.Or(PackAssets.LoadSprite(PackAssets.TrapIconPath(trapId)), ItemDatabase.Icon(trapId));
+            ApplyIconArt($"DesignDock/{palette}/{trapId}/Icon", sprite);
+            FitPaletteBox($"DesignDock/{palette}/{trapId}/Icon");
+
+            // 가격 · 이름 글씨는 방 구매 버튼과 같은 굵은 글꼴
+            var bold = PackAssets.BoldFont();
+            if (bold == null)
+                return;
+            foreach (var part in new[] { "Price", "Caption" })
+            {
+                var node = FindUi($"DesignDock/{palette}/{trapId}/{part}");
+                var label = node != null ? node.GetComponent<Text>() : null;
+                if (label != null)
+                    label.font = bold;
+            }
+        }
+
+        void ApplyIconArt(string iconPath, Sprite sprite)
+        {
+            var icon = FindUi(iconPath);
             if (icon == null || sprite == null)
                 return;
 
@@ -753,6 +982,7 @@ namespace ManagerOfDungeon
         {
             _designMenuOpen = false;
             _trapPaletteOpen = false;
+            _terrainPaletteOpen = false;
             _storageOpen = false;
             _logOpen = false;
             RefreshDesignDock();
@@ -763,10 +993,19 @@ namespace ManagerOfDungeon
             if (_host != null && _host.InBattle)
                 return;
 
+            // 본 게임: 설계는 별도 씬. 생활 씬에서는 설계 씬으로 넘어가고, 설계 씬에서는 메뉴가 늘 펼쳐져 있다.
+            if (_host != null && _host.DesignInSeparateScene)
+            {
+                if (!_host.InDesignScene)
+                    _host.OnDesignButton();
+                return;
+            }
+
             _designMenuOpen = !_designMenuOpen;
             if (!_designMenuOpen)
             {
                 _trapPaletteOpen = false;
+                _terrainPaletteOpen = false;
                 _host?.CancelSpikePlacement();
             }
             else
@@ -788,6 +1027,22 @@ namespace ManagerOfDungeon
             }
 
             _trapPaletteOpen = true;
+            _terrainPaletteOpen = false;
+            _host?.CancelSpikePlacement();
+            RefreshDesignDock();
+        }
+
+        void OpenTerrainPalette()
+        {
+            if (_host != null && !_host.CanOpenTrapPalette(out var reason))
+            {
+                _host.SetStatus(reason);
+                return;
+            }
+
+            _terrainPaletteOpen = true;
+            _trapPaletteOpen = false;
+            _host?.CancelSpikePlacement();
             RefreshDesignDock();
         }
 
@@ -800,6 +1055,7 @@ namespace ManagerOfDungeon
             _logOpen = false;
             _designMenuOpen = false;
             _trapPaletteOpen = false;
+            _terrainPaletteOpen = false;
             _host?.CancelSpikePlacement();
             _host?.ClearSelection();
             RefreshDesignDock();
@@ -828,6 +1084,7 @@ namespace ManagerOfDungeon
             _storageOpen = false;
             _designMenuOpen = false;
             _trapPaletteOpen = false;
+            _terrainPaletteOpen = false;
             _host?.CancelSpikePlacement();
             _host?.ClearSelection();
             RefreshDesignDock();
@@ -841,11 +1098,19 @@ namespace ManagerOfDungeon
 
         void CloseDesignStep()
         {
-            if (_trapPaletteOpen)
+            if (_trapPaletteOpen || _terrainPaletteOpen)
             {
                 _trapPaletteOpen = false;
+                _terrainPaletteOpen = false;
                 _host?.CancelSpikePlacement();
                 RefreshDesignDock();
+                return;
+            }
+
+            // 설계 씬의 '이전' = 생활 씬으로
+            if (_host != null && _host.InDesignScene)
+            {
+                _host.OnDesignExit();
                 return;
             }
 
@@ -854,9 +1119,86 @@ namespace ManagerOfDungeon
             RefreshDesignDock();
         }
 
+        void ApplyRoomBuyArt()
+        {
+            var sprite = PackAssets.LoadFullSprite(PackAssets.UiRoomBuy);
+            var bold = PackAssets.BoldFont();
+            for (int i = 0; i < BalanceConfig.RoomBuyPrices.Length; i++)
+            {
+                var icon = FindUi($"DesignDock/TerrainPalette/Room{i + 1}/Icon");
+                var image = icon != null ? icon.GetComponent<Image>() : null;
+                if (image != null && sprite != null)
+                {
+                    image.sprite = sprite;
+                    image.color = Color.white;
+                    image.preserveAspect = true;
+                    image.raycastTarget = true;
+                }
+
+                var price = FindUi($"DesignDock/TerrainPalette/Room{i + 1}/Price");
+                var text = price != null ? price.GetComponent<Text>() : null;
+                if (text != null && bold != null)
+                    text.font = bold;
+            }
+        }
+
+        /// <summary>
+        /// 방 구매 · 이동 (2026-11-30). index 0 → _2 방, 1 → _3 방.
+        /// 안 산 방: 솔을 내고 사서 그 방으로 옮긴다. 산 방: 그 방으로 옮긴다. 지금 쓰는 방을 다시 누르면 기본 방으로.
+        /// </summary>
+        void OnRoomBuy(int index)
+        {
+            if (_host == null)
+                return;
+            if (_host is GameDirector director)
+            {
+                director.OnRoomButton(index + 1);
+                return;
+            }
+
+            int price = BalanceConfig.RoomBuyPrices[index];
+            _host.SetStatus($"{index + 1}번째 방 구매({price}솔)는 본 게임에서만 할 수 있습니다.");
+        }
+
+        /// <summary>방 버튼 위 글자: 가격 / 이동 / 사용 중.</summary>
+        void RefreshRoomBuyLabels()
+        {
+            var state = GameSession.IsGame ? GameSession.Current : null;
+            for (int i = 0; i < BalanceConfig.RoomBuyPrices.Length; i++)
+            {
+                var price = FindUi($"DesignDock/TerrainPalette/Room{i + 1}/Price");
+                var text = price != null ? price.GetComponent<Text>() : null;
+                if (text == null)
+                    continue;
+                int room = i + 1;
+                string label;
+                if (state != null && state.activeRoom == room)
+                    label = "사용 중";
+                else if (state != null && state.OwnsRoom(room))
+                    label = "이동";
+                else
+                    label = $"$ {BalanceConfig.RoomBuyPrices[i]}";
+                if (text.text != label)
+                {
+                    text.text = label;
+                    RequestGlyphs(label, 20);
+                }
+            }
+        }
+
+        void OnPlaceButton()
+        {
+            if (_host == null || !_host.InDesignScene)
+                return;
+            _trapPaletteOpen = false;
+            _terrainPaletteOpen = false;
+            _host.OnPlaceButton();
+            RefreshDesignDock();
+        }
+
         void LockedTool()
         {
-            _host?.SetStatus("아직 사용할 수 없습니다.");
+            _host?.SetStatus("아직 열리지 않은 기능입니다.");
         }
 
         void RefreshDesignDock()
@@ -866,16 +1208,40 @@ namespace ManagerOfDungeon
             {
                 _designMenuOpen = false;
                 _trapPaletteOpen = false;
+                _terrainPaletteOpen = false;
                 _storageOpen = false;
                 _logOpen = false;
             }
 
             bool overlay = _storageOpen || _logOpen;
+            bool designScene = _host != null && _host.InDesignScene;
+            bool showPlace = designScene && ShowPlaceButton;
+            if (designScene && !overlay)
+                _designMenuOpen = true;   // 설계 씬에서는 메뉴가 늘 펼쳐져 있다
+
+            // 설계 씬: 함정 · 지형 · 배치 · 보관함 · 기록 · 이전 / 그 외: 배치 없이 한 칸씩 당긴다
+            SetActive("DesignDock/DesignMenu/Place", showPlace);
+            SetAnchoredX("DesignDock/DesignMenu/Storage", showPlace ? 368f : 276f);
+            SetAnchoredX("DesignDock/DesignMenu/Log", showPlace ? 460f : 368f);
+            SetAnchoredX("DesignDock/DesignMenu/Back", showPlace ? 552f : 460f);
+            bool placing = designScene && _host.PlacingMonsters;
+            SetText("DesignDock/DesignMenu/Place/Caption", placing ? "배치 완료" : "배치");
+
             SetActive("DesignDock", !inBattle);
+            SetActive("DesignDock/Merchant", _host != null && _host.MerchantPresent && !inBattle && !overlay && !_designMenuOpen);
             SetActive("DesignDock/DesignMenu", _designMenuOpen && !inBattle && !overlay);
             SetActive("DesignDock/TrapPalette", _designMenuOpen && _trapPaletteOpen && !inBattle && !overlay);
+            SetActive("DesignDock/TerrainPalette", _designMenuOpen && _terrainPaletteOpen && !inBattle && !overlay);
+            RefreshRoomBuyLabels();
             SetActive("StoragePanel", _storageOpen && !inBattle);
             SetActive("LogPanel", _logOpen && !inBattle);
+        }
+
+        void SetAnchoredX(string path, float x)
+        {
+            var node = FindUi(path) as RectTransform;
+            if (node != null && !Mathf.Approximately(node.anchoredPosition.x, x))
+                node.anchoredPosition = new Vector2(x, node.anchoredPosition.y);
         }
 
         void SetAnchoredY(string path, float y)
@@ -981,6 +1347,87 @@ namespace ManagerOfDungeon
 
             SetActive("UnitCard/CardBond", view.ShowBond);
             SetText("UnitCard/Action", view.Action);
+
+            // 설계 씬: ◀ 방 N ▶ (몬스터를 다른 방으로)
+            EnsureCardRoomRow();
+            SetActive("UnitCard/RoomRow", view.ShowRoom);
+            if (view.ShowRoom)
+            {
+                SetText("UnitCard/RoomRow/RoomLabel", view.RoomLabel);
+                SetButtonInteractable("UnitCard/RoomRow/RoomPrev", view.RoomPrevEnabled);
+                SetButtonInteractable("UnitCard/RoomRow/RoomNext", view.RoomNextEnabled);
+                RequestGlyphs(view.RoomLabel + "◀▶", 18);
+            }
+        }
+
+        /// <summary>정보 카드에 '◀ 방 N ▶' 줄을 한 번 만든다 (씬에 저장된 카드에도 실행 중에 붙인다).</summary>
+        void EnsureCardRoomRow()
+        {
+            var card = FindUi("UnitCard") as RectTransform;
+            if (card == null || card.Find("RoomRow") != null)
+                return;
+
+            var row = new GameObject("RoomRow", typeof(RectTransform)).GetComponent<RectTransform>();
+            row.SetParent(card, false);
+            row.anchorMin = new Vector2(0f, 1f);
+            row.anchorMax = new Vector2(0f, 1f);
+            row.pivot = new Vector2(0f, 1f);
+            if (_cardSkinned)
+            {
+                // inspect 아트(576×387) 패널 안, '행동' 줄 아래
+                row.anchoredPosition = new Vector2(178f, -212f);
+                row.sizeDelta = new Vector2(220f, 30f);
+            }
+            else
+            {
+                row.anchoredPosition = new Vector2(540f, -118f);
+                row.sizeDelta = new Vector2(200f, 32f);
+            }
+
+            Color cream = _cardSkinned ? CardCream : TextDark;
+            RoomRowButton(row, "RoomPrev", "◀", 0f, 32f, cream, () => (_host as GameDirector)?.OnCardRoom(-1));
+            var label = new GameObject("RoomLabel", typeof(RectTransform)).GetComponent<RectTransform>();
+            label.SetParent(row, false);
+            label.anchorMin = new Vector2(0f, 0f);
+            label.anchorMax = new Vector2(0f, 1f);
+            label.pivot = new Vector2(0f, 0.5f);
+            label.anchoredPosition = new Vector2(36f, 0f);
+            label.sizeDelta = new Vector2(row.sizeDelta.x - 72f, 0f);
+            var text = label.gameObject.AddComponent<Text>();
+            ConfigureText(text, "방 1", 18, TextAnchor.MiddleCenter, cream);
+            text.raycastTarget = false;
+            var outline = label.GetComponent<Outline>();
+            if (outline != null)
+                outline.enabled = false;
+            RoomRowButton(row, "RoomNext", "▶", row.sizeDelta.x - 32f, 32f, cream, () => (_host as GameDirector)?.OnCardRoom(1));
+        }
+
+        void RoomRowButton(RectTransform row, string name, string glyph, float x, float width, Color color, UnityEngine.Events.UnityAction onClick)
+        {
+            var rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            rt.SetParent(row, false);
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 0.5f);
+            rt.anchoredPosition = new Vector2(x, 0f);
+            rt.sizeDelta = new Vector2(width, 0f);
+            var hit = rt.gameObject.AddComponent<Image>();
+            hit.color = new Color(1f, 1f, 1f, 0f);   // 누르는 칸만 (보이지 않음)
+            var button = rt.gameObject.AddComponent<Button>();
+            button.targetGraphic = hit;
+            button.onClick.AddListener(onClick);
+            CreateCenteredText(rt, glyph, 18, color);
+            var label = rt.Find("Label");
+            var t = label != null ? label.GetComponent<Text>() : null;
+            if (t != null)
+            {
+                t.raycastTarget = false;
+                // 못 누를 때는 흐리게: Button 색 전환 대신 글자 색으로
+                var colors = button.colors;
+                colors.disabledColor = new Color(1f, 1f, 1f, 0.3f);
+                button.colors = colors;
+                button.targetGraphic = t;
+            }
         }
 
         // ───────────── 정보 카드 스킨 (inspect 아트) ─────────────
@@ -1022,8 +1469,8 @@ namespace ManagerOfDungeon
             var title = CardPlace(card, "Title", 47f, 78f, 560f, 106f);
             CardText(title, bold, 20, TextAnchor.MiddleLeft, CardCream);
 
-            // 무기 칸 (아트의 네모 안 아이콘)
-            var slot = CardPlace(card, "EquipSlot", 58f, 138f, 136f, 206f);
+            // 무기 · 함정 칸: 아트 네모의 안쪽(x 48~141, y 131~214) 정중앙에 맞춘다
+            var slot = CardPlace(card, "EquipSlot", 53f, 134f, 136f, 211f);
             HideOutline(slot);
 
             // "고목 활 착용 중" (누르면 무기 바꾸기 — 예전 버튼 그대로)
@@ -1409,8 +1856,7 @@ namespace ManagerOfDungeon
             if (cam == null)
                 return;
 
-            var position = cam.ViewportToWorldPoint(new Vector3(0.14f, 0.48f, 10f));
-            position.z = 0f;
+            var position = RoomLayout.ToWorld(cam, 0.14f, 0.48f);
 
             // 예전 Hero Knight 미리보기(WarriorVisuals)는 지운다
             DestroyPreview("WarriorVisuals");
@@ -1462,43 +1908,17 @@ namespace ManagerOfDungeon
             cam.orthographic = true;
         }
 
+        /// <summary>방을 바꾼 뒤 배경을 다시 깐다.</summary>
+        public void RefreshRoomArt()
+        {
+            ApplyDungeonMap();
+            RefreshDesignDock();
+        }
+
+        /// <summary>씬(일상 · 전투 · 설계)과 지금 방에 맞는 배경. 큰 방은 RoomCameraPan이 마우스를 따라 움직인다.</summary>
         void ApplyDungeonMap()
         {
-            var sprite = PackAssets.DungeonMap();
-            var cam = Camera.main;
-            if (sprite == null || cam == null)
-                return;
-
-            var existing = transform.Find("DungeonMapArt");
-            GameObject go;
-            if (existing != null)
-            {
-                go = existing.gameObject;
-            }
-            else
-            {
-                go = new GameObject("DungeonMapArt");
-                go.transform.SetParent(transform, false);
-                go.AddComponent<SpriteRenderer>();
-            }
-
-            var renderer = go.GetComponent<SpriteRenderer>();
-            renderer.sprite = sprite;
-            renderer.color = Color.white;
-            renderer.sortingOrder = -20;
-            renderer.drawMode = SpriteDrawMode.Simple;
-            PackAssets.ApplySpriteMaterial(renderer);
-
-            float worldHeight = cam.orthographicSize * 2f;
-            float worldWidth = worldHeight * cam.aspect;
-            float spriteWidth = sprite.rect.width / sprite.pixelsPerUnit;
-            float spriteHeight = sprite.rect.height / sprite.pixelsPerUnit;
-            if (spriteWidth < 0.01f || spriteHeight < 0.01f)
-                return;
-
-            var camPos = cam.transform.position;
-            go.transform.position = new Vector3(camPos.x, camPos.y, 1f);
-            go.transform.localScale = new Vector3(worldWidth / spriteWidth, worldHeight / spriteHeight, 1f);
+            RoomLayout.ApplyBackground(transform, "DungeonMapArt", Camera.main);
         }
 
         static void EnsureEventSystem()
@@ -1553,7 +1973,7 @@ namespace ManagerOfDungeon
             {
                 font.hideFlags = HideFlags.DontSave;
                 font.RequestCharactersInTexture(
-                    "Day방입구코어기사고블린오크웨어울프설계알림고민메뉴코인전투시작점사부터장착가시바닥이유없이화가난다해결다음유대감전략기본공격원거리근거리사거리장비고목활정보용사몬스터선택설치관찰비교종료착용전환행동중함정지형보관함업그레이드기록이전이에게생겼습니다아직없습니다후에생깁니다왼쪽위를눌러하세요의을를AB시연끝났돌아갑니다자동전투조작하지않습니다설치한뒤켜타겟선차와비교하세요준비중입니다사용할수없습니다먼저활을중앙에만abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ▦▲≡▣◆☰◀※♥X<>0123456789:/+%.LvATKHP EXP",
+                    "번째구매준비배치완료끌어놓으저장취소상인떠돌이원령의한지뢰벽끈끈이환불재설치슬롯Day방입구코어기사고블린오크웨어울프설계알림고민메뉴코인전투시작점사부터장착가시바닥이유없이화가난다해결다음유대감전략기본공격원거리근거리사거리장비고목활정보용사몬스터선택설치관찰비교종료착용전환행동중함정지형보관함업그레이드기록이전이에게생겼습니다아직없습니다후에생깁니다왼쪽위를눌러하세요의을를AB시연끝났돌아갑니다자동전투조작하지않습니다설치한뒤켜타겟선차와비교하세요준비중입니다사용할수없습니다먼저활을중앙에만abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ▦▲≡▣◆☰◀※♥X<>0123456789:/+%.LvATKHP EXP",
                     32,
                     FontStyle.Normal);
             }

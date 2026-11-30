@@ -3,34 +3,43 @@ using System.Collections.Generic;
 namespace ManagerOfDungeon
 {
     /// <summary>
-    /// 침입 용사 파티 생성 (04-9 + 11-10 개정). 후보 전수 나열 → 필터 → 추첨.
-    /// - 목표: 06:00 '방어 전투력 가치' ±오차. 없으면 가장 가까운 후보.
-    /// - 파티 가치 = Σ(직업 기본가치 + 강화 단계 합 × 단계 가치)
-    /// - 강화 후보 4종: HP · 공격력 · 공격속도 · AI. 낮은 단계부터 무작위로 올린다(동률이면 무작위).
-    ///   AI 후순위 규칙은 폐지. 단 A2에서는 구현된 AI(0~2)까지만 올라간다.
-    /// - 직업: 인원이 직업 수 이상이면 모든 직업 최소 1명, 이후 중복 허용.
-    /// - 구성원 간 평균 강화 단계 격차 ≤ 1.
+    /// 침입 용사 파티 생성 (9.4 · 9.5). 후보 전수 나열(가지치기) → 필터 → 추첨.
+    /// - 목표: 06:00 '방어 전투가치' ±50 (2026-11-27 결정). 없으면 가장 가까운 후보.
+    /// - HeroValue = 직업 기본가치 + 50 × (HP·ATK·ASPD 강화 횟수) + AI 누적 가치(50/125/225/350).
+    /// - 강화 분배: 스탯 강화는 상한(4)에 닿지 않은 스탯 중 동일 확률로 고른다(9.5 최신, '낮은 것 우선' 폐지).
+    /// - 직업: 부족한 역할 우선 → 서로 다른 직업 min(인원, 직업 수)개는 반드시 포함, 이후 중복 허용.
+    /// - 구성원 간 강화 총횟수(스탯+AI) 격차 ≤ 4 (평균 강화 단계 격차 ≤ 1).
     /// - 추첨: 인원수를 먼저 균등 추첨 → 그 인원 안에서 균등 추첨('인원 증가 vs 개체 강화' 변주).
+    /// - Beta 1.01은 AI 2단계까지 구현 → maxAiLevel = BalanceConfig.MaxHeroAiLevel.
     /// </summary>
     public static class PartyGenerator
     {
-        const int StatCount = BalanceConfig.HeroUpgradeStatCount;
+        const int StatKinds = 3;
+        const int MaxSpread = BalanceConfig.HeroUpgradeStatCount;
+
+        /// <summary>한 용사의 강화 조합 (스탯 강화 합 s, AI 단계 k).</summary>
+        struct Option
+        {
+            public int Stats;
+            public int Ai;
+            public int Value;
+        }
 
         sealed class Choice
         {
             public string[] Jobs;
-            public int[] Steps;
+            public Option[] Options;
             public int Value;
         }
 
         sealed class Search
         {
             public int Target;
-            public int MaxSteps;
             public GameRng Rng;
             public string[] Jobs;
-            public int[] Steps;
-            public Choice Picked;
+            public Option[][] OptionsByHero;
+            public int[] Picked;
+            public Choice Chosen;
             public int Count;
             public Choice Nearest;
             public int NearestDiff = int.MaxValue;
@@ -38,36 +47,40 @@ namespace ManagerOfDungeon
 
         public static HeroPartyState Generate(int targetValue, GameRng rng)
         {
-            return Generate(targetValue, rng, GameDefs.AlphaHeroJobs, BalanceConfig.MaxHeroAiLevelAlpha2);
+            return Generate(targetValue, rng, GameDefs.BetaHeroJobs, BalanceConfig.MaxHeroAiLevel);
         }
 
         public static HeroPartyState Generate(int targetValue, GameRng rng, string[] jobPool, int maxAiLevel)
         {
             if (maxAiLevel < 0)
                 maxAiLevel = 0;
-            int maxSteps = 3 * BalanceConfig.MaxHeroStatLevel + maxAiLevel;
+            if (maxAiLevel > 4)
+                maxAiLevel = 4;
+
             int maxSize = BalanceConfig.MaxPartySize;
-            var pickedBySize = new Choice[maxSize + 1];
+            var chosenBySize = new Choice[maxSize + 1];
             var countBySize = new int[maxSize + 1];
             Choice nearest = null;
             int nearestDiff = int.MaxValue;
 
             for (int n = 1; n <= maxSize; n++)
             {
+                var multisets = JobMultisets(jobPool, n);
                 var search = new Search();
                 search.Target = targetValue;
-                search.MaxSteps = maxSteps;
                 search.Rng = rng;
-                search.Steps = new int[n];
+                search.Picked = new int[n];
 
-                var multisets = JobMultisets(jobPool, n);
                 for (int m = 0; m < multisets.Count; m++)
                 {
                     search.Jobs = multisets[m];
-                    Enumerate(search, 0);
+                    search.OptionsByHero = new Option[n][];
+                    for (int i = 0; i < n; i++)
+                        search.OptionsByHero[i] = OptionsFor(search.Jobs[i], maxAiLevel);
+                    Enumerate(search, 0, 0);
                 }
 
-                pickedBySize[n] = search.Picked;
+                chosenBySize[n] = search.Chosen;
                 countBySize[n] = search.Count;
                 if (search.Nearest != null && search.NearestDiff < nearestDiff)
                 {
@@ -83,48 +96,91 @@ namespace ManagerOfDungeon
                     sizes.Add(n);
             }
 
-            Choice chosen = sizes.Count > 0 ? pickedBySize[sizes[rng.Range(0, sizes.Count)]] : nearest;
-            return Build(chosen, targetValue, rng, maxAiLevel);
+            Choice chosen = sizes.Count > 0 ? chosenBySize[sizes[rng.Range(0, sizes.Count)]] : nearest;
+            if (chosen == null)
+                chosen = Extreme(jobPool, maxAiLevel, targetValue);
+            return Build(chosen, targetValue, rng);
         }
 
-        static void Enumerate(Search s, int index)
+        /// <summary>직업별 가능한 (스탯 합, AI) 조합을 가치 오름차순으로.</summary>
+        static Option[] OptionsFor(string jobId, int maxAiLevel)
         {
-            int n = s.Steps.Length;
+            var def = GameDefs.GetHero(jobId);
+            int baseValue = def != null ? def.BaseValue : 0;
+            int maxStats = StatKinds * BalanceConfig.MaxHeroStatLevel;
+            var list = new List<Option>();
+            for (int s = 0; s <= maxStats; s++)
+            {
+                for (int k = 0; k <= maxAiLevel; k++)
+                {
+                    list.Add(new Option
+                    {
+                        Stats = s,
+                        Ai = k,
+                        Value = baseValue + s * BalanceConfig.HeroStatStepValue + GameDefs.HeroAiCumulativeValue(k)
+                    });
+                }
+            }
+
+            list.Sort((a, b) => a.Value != b.Value ? a.Value.CompareTo(b.Value) : (a.Stats + a.Ai).CompareTo(b.Stats + b.Ai));
+            return list.ToArray();
+        }
+
+        static void Enumerate(Search s, int index, int partial)
+        {
+            int n = s.Picked.Length;
             if (index == n)
             {
-                Evaluate(s);
+                Evaluate(s, partial);
                 return;
             }
 
-            // 같은 직업끼리는 순서만 다른 중복 조합을 건너뛴다.
-            bool sameAsPrev = index > 0 && s.Jobs[index] == s.Jobs[index - 1];
-            int minSteps = sameAsPrev ? s.Steps[index - 1] : 0;
-            for (int t = minSteps; t <= s.MaxSteps; t++)
+            // 가지치기: 남은 용사를 최소/최대로 채워도 목표 ±오차에 못 들면 더 보지 않는다.
+            // (가장 가까운 후보를 놓치지 않도록 범위를 목표의 오차 2배까지 넓혀 둔다)
+            int restMin = 0;
+            int restMax = 0;
+            for (int i = index + 1; i < n; i++)
             {
-                s.Steps[index] = t;
-                Enumerate(s, index + 1);
+                var rest = s.OptionsByHero[i];
+                restMin += rest[0].Value;
+                restMax += rest[rest.Length - 1].Value;
+            }
+
+            var options = s.OptionsByHero[index];
+            // 같은 직업끼리는 순서만 다른 중복 조합을 건너뛴다
+            bool sameAsPrev = index > 0 && s.Jobs[index] == s.Jobs[index - 1];
+            int start = sameAsPrev ? s.Picked[index - 1] : 0;
+            int slack = BalanceConfig.PartyValueTolerance * 2;
+            int high = s.Target + slack;
+            int low = s.Target - slack;
+            for (int o = start; o < options.Length; o++)
+            {
+                int value = partial + options[o].Value;
+                if (value + restMin > high)
+                    break;   // 오름차순이므로 뒤는 모두 초과
+                if (value + restMax < low)
+                    continue;
+                s.Picked[index] = o;
+                Enumerate(s, index + 1, value);
             }
         }
 
-        static void Evaluate(Search s)
+        static void Evaluate(Search s, int value)
         {
-            int n = s.Steps.Length;
+            int n = s.Picked.Length;
             int minT = int.MaxValue;
             int maxT = int.MinValue;
-            int value = 0;
             for (int i = 0; i < n; i++)
             {
-                int t = s.Steps[i];
+                var opt = s.OptionsByHero[i][s.Picked[i]];
+                int t = opt.Stats + opt.Ai;
                 if (t < minT)
                     minT = t;
                 if (t > maxT)
                     maxT = t;
-                var def = GameDefs.GetHero(s.Jobs[i]);
-                value += (def != null ? def.BaseValue : 0) + t * BalanceConfig.HeroStatStepValue;
             }
 
-            // 평균 강화 단계(= 단계 합 / 4) 격차 ≤ 1
-            if (maxT - minT > StatCount)
+            if (maxT - minT > MaxSpread)
                 return;
 
             int diff = value > s.Target ? value - s.Target : s.Target - value;
@@ -139,18 +195,22 @@ namespace ManagerOfDungeon
 
             s.Count++;
             if (s.Rng.Range(0, s.Count) == 0)
-                s.Picked = Snapshot(s, value);
+                s.Chosen = Snapshot(s, value);
         }
 
         static Choice Snapshot(Search s, int value)
         {
+            int n = s.Picked.Length;
             var c = new Choice();
             c.Jobs = (string[])s.Jobs.Clone();
-            c.Steps = (int[])s.Steps.Clone();
+            c.Options = new Option[n];
+            for (int i = 0; i < n; i++)
+                c.Options[i] = s.OptionsByHero[i][s.Picked[i]];
             c.Value = value;
             return c;
         }
 
+        /// <summary>인원 size의 직업 조합(중복 조합). 서로 다른 직업이 min(size, 직업 수)개 이상이어야 한다.</summary>
         static List<string[]> JobMultisets(string[] pool, int size)
         {
             var result = new List<string[]>();
@@ -166,19 +226,20 @@ namespace ManagerOfDungeon
         {
             if (position == indices.Length)
             {
+                int need = indices.Length < pool.Length ? indices.Length : pool.Length;
+                int distinct = 0;
+                for (int i = 0; i < indices.Length; i++)
+                {
+                    if (i == 0 || indices[i] != indices[i - 1])
+                        distinct++;
+                }
+
+                if (distinct < need)
+                    return;
+
                 var jobs = new string[indices.Length];
                 for (int i = 0; i < indices.Length; i++)
                     jobs[i] = pool[indices[i]];
-
-                if (indices.Length >= pool.Length)
-                {
-                    for (int p = 0; p < pool.Length; p++)
-                    {
-                        if (System.Array.IndexOf(jobs, pool[p]) < 0)
-                            return;
-                    }
-                }
-
                 result.Add(jobs);
                 return;
             }
@@ -190,33 +251,46 @@ namespace ManagerOfDungeon
             }
         }
 
-        static HeroPartyState Build(Choice choice, int target, GameRng rng, int maxAiLevel)
+        /// <summary>목표가 범위를 완전히 벗어날 때: 목표가 크면 최대 파티, 작으면 강화 없는 1인.</summary>
+        static Choice Extreme(string[] jobPool, int maxAiLevel, int target)
+        {
+            if (jobPool == null || jobPool.Length == 0)
+                return null;
+
+            bool high = target > 0;
+            int n = high ? BalanceConfig.MaxPartySize : 1;
+            var c = new Choice();
+            c.Jobs = new string[n];
+            c.Options = new Option[n];
+            for (int i = 0; i < n; i++)
+            {
+                c.Jobs[i] = jobPool[i % jobPool.Length];
+                var opts = OptionsFor(c.Jobs[i], maxAiLevel);
+                c.Options[i] = high ? opts[opts.Length - 1] : opts[0];
+                c.Value += c.Options[i].Value;
+            }
+
+            return c;
+        }
+
+        static HeroPartyState Build(Choice choice, int target, GameRng rng)
         {
             var party = new HeroPartyState();
             party.targetValue = target;
             if (choice == null)
                 return party;
 
+            var candidates = new List<int>(StatKinds);
             for (int i = 0; i < choice.Jobs.Length; i++)
             {
-                // levels: 0 HP / 1 공격력 / 2 공격속도 / 3 AI
-                var levels = new int[StatCount];
-                var caps = new[] { BalanceConfig.MaxHeroStatLevel, BalanceConfig.MaxHeroStatLevel, BalanceConfig.MaxHeroStatLevel, maxAiLevel };
-                var candidates = new List<int>(StatCount);
-                for (int step = 0; step < choice.Steps[i]; step++)
+                // levels: 0 HP / 1 공격력 / 2 공격속도 — 상한에 닿지 않은 스탯 중 동일 확률
+                var levels = new int[StatKinds];
+                for (int step = 0; step < choice.Options[i].Stats; step++)
                 {
-                    // 낮은 단계부터, 동률이면 무작위 (상한에 닿은 후보 제외)
-                    int lowest = int.MaxValue;
-                    for (int k = 0; k < StatCount; k++)
-                    {
-                        if (levels[k] < caps[k] && levels[k] < lowest)
-                            lowest = levels[k];
-                    }
-
                     candidates.Clear();
-                    for (int k = 0; k < StatCount; k++)
+                    for (int k = 0; k < StatKinds; k++)
                     {
-                        if (levels[k] < caps[k] && levels[k] == lowest)
+                        if (levels[k] < BalanceConfig.MaxHeroStatLevel)
                             candidates.Add(k);
                     }
 
@@ -230,7 +304,7 @@ namespace ManagerOfDungeon
                 hero.hpLevel = levels[0];
                 hero.atkLevel = levels[1];
                 hero.asLevel = levels[2];
-                hero.aiLevel = levels[3];
+                hero.aiLevel = choice.Options[i].Ai;
                 party.heroes.Add(hero);
                 party.totalValue += hero.Value();
             }

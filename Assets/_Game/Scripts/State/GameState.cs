@@ -11,9 +11,16 @@ namespace ManagerOfDungeon
     [Serializable]
     public sealed class GameState
     {
-        public const int CurrentSaveVersion = 1;
+        /// <summary>Beta 저장 스키마. A2(1)와 호환하지 않는다(2026-11-27 결정): 100 미만은 불러오지 않는다.</summary>
+        public const int CurrentSaveVersion = 100;
+        public const string BetaSchema = "beta";
 
         public int saveVersion = CurrentSaveVersion;
+        public string schema = BetaSchema;
+        public string gameVersion = BalanceConfig.GameVersion;
+        /// <summary>이 판이 쓰는 저장 슬롯 1~3. 자동저장도 여기에 쓴다.</summary>
+        public int slotId = 1;
+        public string savedAtUtc = string.Empty;
         public int day = 1;
         public float clockMinutes = BalanceConfig.DayStartMinute;
         public bool dayStarted;
@@ -29,12 +36,41 @@ namespace ManagerOfDungeon
         public List<TrapState> traps = new List<TrapState>();
         public List<string> inventory = new List<string>();
         public InvasionState invasion = new InvasionState();
+        public MerchantState merchant = new MerchantState();
         public List<string> log = new List<string>();
+        /// <summary>지금 쓰는 방: 0 = 기본 방(_1) · 1 = _2 방 · 2 = _3 방 (RoomLayout).</summary>
+        public int activeRoom;
+        /// <summary>설계에서 산 방 번호(1 · 2). 기본 방 0은 늘 가지고 있어 넣지 않는다.</summary>
+        public List<int> ownedRooms = new List<int>();
 
         // 이 저장의 사운드 설정 (0~1). -1이면 예전 저장 → 기본값(0.6)으로.
         public float soundMaster = -1f;
         public float soundMusic = -1f;
         public float soundSfx = -1f;
+
+        public bool OwnsRoom(int room)
+        {
+            return room == 0 || (ownedRooms != null && ownedRooms.Contains(room));
+        }
+
+        /// <summary>몬스터 · 함정이 놓인 방. 안 가진 방 번호면 기본 방으로 본다.</summary>
+        public int RoomOf(MonsterState m) => m != null && OwnsRoom(m.room) ? m.room : 0;
+        public int RoomOf(TrapState t) => t != null && OwnsRoom(t.room) ? t.room : 0;
+
+        /// <summary>가진 방 번호 (방 순서 = 번호 순: 기본 방 → 방 2 → 방 3). 전투도 이 순서로 지나간다.</summary>
+        public List<int> OwnedRoomsInOrder()
+        {
+            var rooms = new List<int>();
+            for (int r = 0; r < RoomLayout.RoomCount; r++)
+            {
+                if (OwnsRoom(r))
+                    rooms.Add(r);
+            }
+            return rooms;
+        }
+
+        /// <summary>가진 방 수(기본 방 포함).</summary>
+        public int RoomCount => 1 + (ownedRooms != null ? ownedRooms.Count : 0);
 
         public string NewId(string prefix)
         {
@@ -99,6 +135,8 @@ namespace ManagerOfDungeon
         // 전투 시작 위치: 화면 비율 좌표(0~1). 카메라 크기가 달라도 같은 자리.
         public float posX;
         public float posY;
+        /// <summary>배치된 방 (0 = 기본 방). 위치(posX/posY)는 그 방 기준 비율.</summary>
+        public int room;
 
         // 교감 장부
         public int talkDay;
@@ -139,8 +177,42 @@ namespace ManagerOfDungeon
         public string trapId;
         public float posX;
         public float posY;
+        /// <summary>설치된 방 (0 = 기본 방). 위치(posX/posY)는 그 방 기준 비율.</summary>
+        public int room;
         public bool used;
         public bool autoReinstall;
+
+        // 철거 환불 (Beta 결정 2026-11-27)
+        // 최초 설치: lastPaidAmount = originalPrice / 재설치: lastPaidAmount = originalPrice × 10%
+        // 미발동 철거 환불 = lastPaidAmount → 재설치 후 철거로 원가를 돌려받는 악용을 막는다.
+        public int originalPrice;
+        public int lastPaidAmount;
+    }
+
+    /// <summary>상인 방문 (11.1). 06:00에 오늘 올지 정하고, 도착하면 재고를 만든다.</summary>
+    [Serializable]
+    public sealed class MerchantState
+    {
+        /// <summary>마지막으로 실제 도착한 날. 0 = 아직 온 적 없음.</summary>
+        public int lastVisitDay = 0;
+        public bool todayScheduled;
+        public float arriveMinute;
+        public float leaveMinute;
+        public bool present;
+        /// <summary>오늘 방문이 끝났다(떠났거나 침입으로 서둘러 떠남).</summary>
+        public bool doneToday;
+        /// <summary>이번 방문에서 몬스터를 이미 팔았다(방문당 1마리).</summary>
+        public bool soldMonster;
+        public List<MerchantSlot> stock = new List<MerchantSlot>();
+    }
+
+    [Serializable]
+    public sealed class MerchantSlot
+    {
+        public string category;   // monster / weapon / armor / food
+        public string itemId;
+        public int price;
+        public bool sold;
     }
 
     [Serializable]
@@ -173,29 +245,39 @@ namespace ManagerOfDungeon
 
         public int StatSteps => hpLevel + atkLevel + asLevel + aiLevel;
 
+        /// <summary>HeroValue (9.4) = 직업 기본가치 + 50 × (HP·ATK·ASPD 강화 횟수) + AI 누적 가치.</summary>
         public int Value()
         {
             var def = GameDefs.GetHero(jobId);
             int baseValue = def != null ? def.BaseValue : 0;
-            return baseValue + StatSteps * BalanceConfig.HeroStatStepValue;
+            return baseValue
+                + (hpLevel + atkLevel + asLevel) * BalanceConfig.HeroStatStepValue
+                + GameDefs.HeroAiCumulativeValue(aiLevel);
         }
 
+        // 9.2 가산식: 10% 강화 3회 = +30% (1.1³ 아님)
         public float MaxHealth()
         {
             var def = GameDefs.GetHero(jobId);
-            return def == null ? 1f : def.MaxHealth + GameDefs.HeroHpBonus[Clamp(hpLevel)];
+            return def == null ? 1f : def.MaxHealth * (1f + BalanceConfig.HeroHpStepRate * Clamp(hpLevel));
         }
 
         public float AttackPower()
         {
             var def = GameDefs.GetHero(jobId);
-            return def == null ? 0f : def.AttackPower + GameDefs.HeroAtkBonus[Clamp(atkLevel)];
+            return def == null ? 0f : def.AttackPower * (1f + BalanceConfig.HeroAtkStepRate * Clamp(atkLevel));
         }
 
         public float AttackSpeed()
         {
             var def = GameDefs.GetHero(jobId);
-            return def == null ? 1f : def.AttackSpeed + GameDefs.HeroAsBonus[Clamp(asLevel)];
+            return def == null ? 1f : def.AttackSpeed * (1f + BalanceConfig.HeroAsStepRate * Clamp(asLevel));
+        }
+
+        public float MaxMana()
+        {
+            var def = GameDefs.GetHero(jobId);
+            return def == null ? 0f : def.Mana;
         }
 
         static int Clamp(int level)

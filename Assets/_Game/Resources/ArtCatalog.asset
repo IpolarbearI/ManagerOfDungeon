@@ -16,25 +16,1967 @@ MonoBehaviour:
   - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Prefabs/Characters/Goblin.prefab
     main: {fileID: 609782747154068704, guid: f6db52c84fd8ebd4c9dfa25da683c969, type: 3}
     subAssets: []
+  - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Prefabs/Characters/Hero.prefab
+    main: {fileID: 5303863917576781128, guid: f29660396c62efa4f9c520e09880f0af, type: 3}
+    subAssets: []
+  - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Characters/hero/idle/down_0.png
+    main: {fileID: 2800000, guid: 9449dc065f77ccc41a826e3239b80f06, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 9449dc065f77ccc41a826e3239b80f06, type: 3}
+  - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Prefabs/Characters/Archer.prefab
+    main: {fileID: 5601290721866485233, guid: 0d0bd9797e6613d4696d66d9f95817b4, type: 3}
+    subAssets: []
+  - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Characters/archer/idle/down_0.png
+    main: {fileID: 2800000, guid: 0db26af3ead968d4d8e9a11f7b3bfe5e, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 0db26af3ead968d4d8e9a11f7b3bfe5e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Animations/Character/mage.controller
+    main: {fileID: 9100000, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    subAssets:
+    - {fileID: -228170014073747211, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: -4628798420321371956, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: 625405656208677870, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: -6692086307281145839, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: 7711664437041284526, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: 5350668986061162215, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: -7219588037580773395, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: -1077955487336294780, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: 3366199608641723717, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: -1205564537787949866, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: -8720182961724165229, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: -4594546907790147114, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: -196329255938059606, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: -2095290429602188061, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: 7220065759626200167, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: 2891858928518672347, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: 2619200665230107871, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: -1035621796182910582, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: -5844624888491739884, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: -4884133599983481928, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: -5623916651222872425, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: -3019252123345542846, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+    - {fileID: -3325852644588989895, guid: 25dfd0b522059d54ea43bff08e77aef0, type: 2}
+  - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Characters/mage/idle/down_0.png
+    main: {fileID: 2800000, guid: 06aa716fa3f9c0140b645bb2fbf8a70c, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 06aa716fa3f9c0140b645bb2fbf8a70c, type: 3}
   - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Prefabs/Characters/Villager.prefab
     main: {fileID: 3752026503528316723, guid: a1a2de120797d9d45ba559586e8b2ce9, type: 3}
     subAssets: []
-  - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Tiles/Traps/spikes_0.png
-    main: {fileID: 2800000, guid: 77f97e84c46f35043811340e21ed9919, type: 3}
+  - path: Assets/_Game/InternalAssets/Traps/trap_spike.png
+    main: {fileID: 2800000, guid: 261d6aaf8a0545299f74429e878d6725, type: 3}
     subAssets:
-    - {fileID: 21300000, guid: 77f97e84c46f35043811340e21ed9919, type: 3}
-  - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Tiles/Traps/spikes_1.png
-    main: {fileID: 2800000, guid: 47ad172ffc5613442b3e72cd8183c179, type: 3}
+    - {fileID: 21300000, guid: 261d6aaf8a0545299f74429e878d6725, type: 3}
+  - path: Assets/_Game/InternalAssets/Traps/trap_spike_active.png
+    main: {fileID: 2800000, guid: 5af2dae7d7e8425486e3aec1ba07e2bd, type: 3}
     subAssets:
-    - {fileID: 21300000, guid: 47ad172ffc5613442b3e72cd8183c179, type: 3}
+    - {fileID: 21300000, guid: 5af2dae7d7e8425486e3aec1ba07e2bd, type: 3}
   - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/UI/Icons/icons_ranged_1.png
     main: {fileID: 2800000, guid: afb71b94fe29acf468575bdc09632527, type: 3}
     subAssets:
     - {fileID: 1429270535029793349, guid: afb71b94fe29acf468575bdc09632527, type: 3}
+  - path: Assets/_Game/ExternalAssets/Pixel Art Icon Pack - RPG/Texture/Weapon & Tool/Arrow.png
+    main: {fileID: 2800000, guid: 59c8cd2a91ad7f846b9efd79b945c356, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 59c8cd2a91ad7f846b9efd79b945c356, type: 3}
   - path: Assets/_Game/ExternalAssets/Pixel Art Icon Pack - RPG/Texture/Weapon & Tool/Bow.png
     main: {fileID: 2800000, guid: bbf8638a8a75d9c42b93639213c92c9b, type: 3}
     subAssets:
     - {fileID: 21300000, guid: bbf8638a8a75d9c42b93639213c92c9b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Pixel Art Icon Pack - RPG/Texture/Weapon & Tool/Iron Sword.png
+    main: {fileID: 2800000, guid: 8f28955d92038974a9b04aafaeea79b0, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 8f28955d92038974a9b04aafaeea79b0, type: 3}
+  - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Prefabs/Characters/Orc.prefab
+    main: {fileID: 1875706686848295619, guid: fa65f11d592f7a642977e0b7fe6bfb46, type: 3}
+    subAssets: []
+  - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Characters/orc/idle/down_0.png
+    main: {fileID: 2800000, guid: 14a2bf04929268746a802d902d67db6f, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 14a2bf04929268746a802d902d67db6f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Stand/south.png
+    main: {fileID: 2800000, guid: 4d2d9e107ecb4a948aa2c012034fa12c, type: 3}
+    subAssets:
+    - {fileID: 2324236343598682440, guid: 4d2d9e107ecb4a948aa2c012034fa12c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/east/frame_00.png
+    main: {fileID: 2800000, guid: 9729b42cdf0523d45b8aa2d9c37bd36e, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 9729b42cdf0523d45b8aa2d9c37bd36e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/east/frame_01.png
+    main: {fileID: 2800000, guid: 2beb49ebabeda954da7b25de3c158855, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 2beb49ebabeda954da7b25de3c158855, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/east/frame_02.png
+    main: {fileID: 2800000, guid: 287c81c6230dc4b43a6b5dc59a608088, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 287c81c6230dc4b43a6b5dc59a608088, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/east/frame_03.png
+    main: {fileID: 2800000, guid: 86c92b24158688143aed4175d3884184, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 86c92b24158688143aed4175d3884184, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/east/frame_04.png
+    main: {fileID: 2800000, guid: f94a200cd556dcd48af22f12e0fe05e2, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: f94a200cd556dcd48af22f12e0fe05e2, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/east/frame_05.png
+    main: {fileID: 2800000, guid: db56aaf6ecb9f2749ba1e7a75de9ebcb, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: db56aaf6ecb9f2749ba1e7a75de9ebcb, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/east/frame_06.png
+    main: {fileID: 2800000, guid: d3958ac5c72849a4c8245d541fad5fd6, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: d3958ac5c72849a4c8245d541fad5fd6, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/east/frame_07.png
+    main: {fileID: 2800000, guid: 71538fd3b87da78419c380e576be1b61, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 71538fd3b87da78419c380e576be1b61, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/east/frame_08.png
+    main: {fileID: 2800000, guid: 45097604eade9e74c99c6c7ab039276b, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 45097604eade9e74c99c6c7ab039276b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north/frame_00.png
+    main: {fileID: 2800000, guid: ac7e9565cc1cd484f8aec63f1521104b, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: ac7e9565cc1cd484f8aec63f1521104b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north/frame_01.png
+    main: {fileID: 2800000, guid: a6f2ed20e4375d54db31dbd313b3a90f, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: a6f2ed20e4375d54db31dbd313b3a90f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north/frame_02.png
+    main: {fileID: 2800000, guid: f607d934601dacb4584ad723e18113ba, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: f607d934601dacb4584ad723e18113ba, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north/frame_03.png
+    main: {fileID: 2800000, guid: 46acb8a6930e8794db05a18e969b9219, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 46acb8a6930e8794db05a18e969b9219, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north/frame_04.png
+    main: {fileID: 2800000, guid: 10a776e37d7a4d445a0139af97a396bf, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 10a776e37d7a4d445a0139af97a396bf, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north/frame_05.png
+    main: {fileID: 2800000, guid: 1c567ec088945ef49b2bd1fc29ec94cb, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 1c567ec088945ef49b2bd1fc29ec94cb, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north/frame_06.png
+    main: {fileID: 2800000, guid: 5ac771f7463185f4784afc70c98c48af, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 5ac771f7463185f4784afc70c98c48af, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north/frame_07.png
+    main: {fileID: 2800000, guid: b1140edb89877204f870487d875b1b3d, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: b1140edb89877204f870487d875b1b3d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north/frame_08.png
+    main: {fileID: 2800000, guid: f78c1bb966c5c05419ccf3aefb2cf7db, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: f78c1bb966c5c05419ccf3aefb2cf7db, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-east/frame_00.png
+    main: {fileID: 2800000, guid: 36ab80adad793cd4aa595a214b56fbcd, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 36ab80adad793cd4aa595a214b56fbcd, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-east/frame_01.png
+    main: {fileID: 2800000, guid: 9f5cb68075b83364ebe26b9f45048489, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 9f5cb68075b83364ebe26b9f45048489, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-east/frame_02.png
+    main: {fileID: 2800000, guid: c527b1d17b4d2d74db7d0cb7dd9caf24, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: c527b1d17b4d2d74db7d0cb7dd9caf24, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-east/frame_03.png
+    main: {fileID: 2800000, guid: c03acbe37a2c752439683e74c3dc5144, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: c03acbe37a2c752439683e74c3dc5144, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-east/frame_04.png
+    main: {fileID: 2800000, guid: d5cced32a66bc1142a5f61fc85e3ecaa, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: d5cced32a66bc1142a5f61fc85e3ecaa, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-east/frame_05.png
+    main: {fileID: 2800000, guid: 3c11ad7f1745ca945a88e91af9ae0645, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 3c11ad7f1745ca945a88e91af9ae0645, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-east/frame_06.png
+    main: {fileID: 2800000, guid: 379fbaf96fff2d246bcccf96198ccf85, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 379fbaf96fff2d246bcccf96198ccf85, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-east/frame_07.png
+    main: {fileID: 2800000, guid: 8acff6250665a5e4ab4df41863dda34f, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 8acff6250665a5e4ab4df41863dda34f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-east/frame_08.png
+    main: {fileID: 2800000, guid: 91ada69b17e772842af32e90ac2f8c63, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 91ada69b17e772842af32e90ac2f8c63, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-west/frame_00.png
+    main: {fileID: 2800000, guid: 24c03c8652316274fbbc4b8470b8ba24, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 24c03c8652316274fbbc4b8470b8ba24, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-west/frame_01.png
+    main: {fileID: 2800000, guid: d189a0229a1b8144a8f180116036aeca, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: d189a0229a1b8144a8f180116036aeca, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-west/frame_02.png
+    main: {fileID: 2800000, guid: f8d75b7114ed57147a99d26ad3f8c906, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: f8d75b7114ed57147a99d26ad3f8c906, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-west/frame_03.png
+    main: {fileID: 2800000, guid: 193add3dafdb22b4c9cf5ff361c79292, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 193add3dafdb22b4c9cf5ff361c79292, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-west/frame_04.png
+    main: {fileID: 2800000, guid: 9e0e161734573594c97f3fb2d63df094, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 9e0e161734573594c97f3fb2d63df094, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-west/frame_05.png
+    main: {fileID: 2800000, guid: 37a8fa2e23c74774580122279002d21f, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 37a8fa2e23c74774580122279002d21f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-west/frame_06.png
+    main: {fileID: 2800000, guid: fd8b0df29d5058143a8d6e9f2d778581, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: fd8b0df29d5058143a8d6e9f2d778581, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-west/frame_07.png
+    main: {fileID: 2800000, guid: 6978ca49f79f0f34d8198432566f7b59, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 6978ca49f79f0f34d8198432566f7b59, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/north-west/frame_08.png
+    main: {fileID: 2800000, guid: 66021f3939ab19f4c9613b350f39acec, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 66021f3939ab19f4c9613b350f39acec, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south/frame_00.png
+    main: {fileID: 2800000, guid: 47fa37eaeee71224ba6f810b2879ed3a, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 47fa37eaeee71224ba6f810b2879ed3a, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south/frame_01.png
+    main: {fileID: 2800000, guid: 5816692948d5d0d459d2e35f89d7fc7d, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 5816692948d5d0d459d2e35f89d7fc7d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south/frame_02.png
+    main: {fileID: 2800000, guid: 216c9ea998e61994eabef2232300c052, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 216c9ea998e61994eabef2232300c052, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south/frame_03.png
+    main: {fileID: 2800000, guid: f23ff1c2aa759264b823a3a06b413f0b, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: f23ff1c2aa759264b823a3a06b413f0b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south/frame_04.png
+    main: {fileID: 2800000, guid: a02372f264ac1374184ad24297e3d5d5, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: a02372f264ac1374184ad24297e3d5d5, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south/frame_05.png
+    main: {fileID: 2800000, guid: 111f680c5e1ac3c4aa0c3281aaff9fdf, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 111f680c5e1ac3c4aa0c3281aaff9fdf, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south/frame_06.png
+    main: {fileID: 2800000, guid: 61650102183233a4fa36d8dfee975f84, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 61650102183233a4fa36d8dfee975f84, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south/frame_07.png
+    main: {fileID: 2800000, guid: 031530d6ed82394458e974179bf85668, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 031530d6ed82394458e974179bf85668, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south/frame_08.png
+    main: {fileID: 2800000, guid: 3dd8f4bf0e8938140b58187692809e5b, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 3dd8f4bf0e8938140b58187692809e5b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-east/frame_00.png
+    main: {fileID: 2800000, guid: f460c87f8fd15ed4b9dee5c441a370ab, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: f460c87f8fd15ed4b9dee5c441a370ab, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-east/frame_01.png
+    main: {fileID: 2800000, guid: 222cc15bacabe5748a491d66fdf7d8f7, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 222cc15bacabe5748a491d66fdf7d8f7, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-east/frame_02.png
+    main: {fileID: 2800000, guid: d15bef9fa68623e4fb64cd74f480c8f9, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: d15bef9fa68623e4fb64cd74f480c8f9, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-east/frame_03.png
+    main: {fileID: 2800000, guid: ba1eed971284e8146ae8586409bb402c, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: ba1eed971284e8146ae8586409bb402c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-east/frame_04.png
+    main: {fileID: 2800000, guid: b3783e5d9ce51374596fe6fe1434227e, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: b3783e5d9ce51374596fe6fe1434227e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-east/frame_05.png
+    main: {fileID: 2800000, guid: 3396c0f879073c54d88d55fbf56ebff2, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 3396c0f879073c54d88d55fbf56ebff2, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-east/frame_06.png
+    main: {fileID: 2800000, guid: a562abaad54e7d64d895e613c168628c, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: a562abaad54e7d64d895e613c168628c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-east/frame_07.png
+    main: {fileID: 2800000, guid: 219325c084a3fb444870f30a7e44d71f, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 219325c084a3fb444870f30a7e44d71f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-east/frame_08.png
+    main: {fileID: 2800000, guid: 96ffa0c6011695e44b3ad293c365f771, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 96ffa0c6011695e44b3ad293c365f771, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-west/frame_00.png
+    main: {fileID: 2800000, guid: 1880a90d2dfd079458cae0caa447857a, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 1880a90d2dfd079458cae0caa447857a, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-west/frame_01.png
+    main: {fileID: 2800000, guid: 33b4c42ce0cb7e34e9c41b0d4e84bbc5, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 33b4c42ce0cb7e34e9c41b0d4e84bbc5, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-west/frame_02.png
+    main: {fileID: 2800000, guid: bd98556982fe79343bbbebb28247fcf6, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: bd98556982fe79343bbbebb28247fcf6, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-west/frame_03.png
+    main: {fileID: 2800000, guid: b5ebefc3b539a01468416857ee2ded13, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: b5ebefc3b539a01468416857ee2ded13, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-west/frame_04.png
+    main: {fileID: 2800000, guid: 676cfc573d69b624aa6857b02ddba488, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 676cfc573d69b624aa6857b02ddba488, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-west/frame_05.png
+    main: {fileID: 2800000, guid: 45eec0919b13f3844a3e1837b2282c2c, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 45eec0919b13f3844a3e1837b2282c2c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-west/frame_06.png
+    main: {fileID: 2800000, guid: 56ba32157c00a6446a5f97ecf46e8445, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 56ba32157c00a6446a5f97ecf46e8445, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-west/frame_07.png
+    main: {fileID: 2800000, guid: 63ab41608e9082e48a8fc75a8a134ebb, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 63ab41608e9082e48a8fc75a8a134ebb, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/south-west/frame_08.png
+    main: {fileID: 2800000, guid: 6e61e4e27811b3b45a6f7977aeb72cbc, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 6e61e4e27811b3b45a6f7977aeb72cbc, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/west/frame_00.png
+    main: {fileID: 2800000, guid: 4a731e835b6e60549a7790014fde31d0, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 4a731e835b6e60549a7790014fde31d0, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/west/frame_01.png
+    main: {fileID: 2800000, guid: c64611e3afdde8d43919da55a4fcf32e, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: c64611e3afdde8d43919da55a4fcf32e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/west/frame_02.png
+    main: {fileID: 2800000, guid: 797875b08294d32488e1cf045e6e1d51, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 797875b08294d32488e1cf045e6e1d51, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/west/frame_03.png
+    main: {fileID: 2800000, guid: 271b3f21bf84a63459aa2e0a5cc37714, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 271b3f21bf84a63459aa2e0a5cc37714, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/west/frame_04.png
+    main: {fileID: 2800000, guid: 134dc5f6f48337a4581e2b55594b283c, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 134dc5f6f48337a4581e2b55594b283c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/west/frame_05.png
+    main: {fileID: 2800000, guid: a52821bc3bd096f4eb7640279b62c32e, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: a52821bc3bd096f4eb7640279b62c32e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/west/frame_06.png
+    main: {fileID: 2800000, guid: d0a02d39e4357c24789afc1000c637dd, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: d0a02d39e4357c24789afc1000c637dd, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/west/frame_07.png
+    main: {fileID: 2800000, guid: 8de46f91032fa914ca97f6f21af494f6, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 8de46f91032fa914ca97f6f21af494f6, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Idle/west/frame_08.png
+    main: {fileID: 2800000, guid: 65546f1f3c98d4c4fa0e40cf677a5901, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 65546f1f3c98d4c4fa0e40cf677a5901, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Previews/werewolf_overview_8dir.gif
+    main: {fileID: 2800000, guid: 8fb4df1b8d225344bbbdae39a4ee069f, type: 3}
+    subAssets:
+    - {fileID: -3149602053310136782, guid: 8fb4df1b8d225344bbbdae39a4ee069f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Previews/werewolf_showcase_south-east.gif
+    main: {fileID: 2800000, guid: ededeebe721d566408ca69d90a028cb5, type: 3}
+    subAssets:
+    - {fileID: -6435030365875028208, guid: ededeebe721d566408ca69d90a028cb5, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Previews/werewolf_showcase_south.gif
+    main: {fileID: 2800000, guid: c1b2460350afbcf4fa95dd248951b44d, type: 3}
+    subAssets:
+    - {fileID: 8538928024886923485, guid: c1b2460350afbcf4fa95dd248951b44d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/east/frame_00.png
+    main: {fileID: 2800000, guid: 25b9c9fa33cb96a479fa6ff71d240b8c, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 25b9c9fa33cb96a479fa6ff71d240b8c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/east/frame_01.png
+    main: {fileID: 2800000, guid: 1932cc6eb03d80d4f875fa3272d36823, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 1932cc6eb03d80d4f875fa3272d36823, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/east/frame_02.png
+    main: {fileID: 2800000, guid: bdd6f0d3e336e8f4780ebcfab7eac319, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: bdd6f0d3e336e8f4780ebcfab7eac319, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/east/frame_03.png
+    main: {fileID: 2800000, guid: d8e0cc72bd8b4ca47af14e1665a38afc, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: d8e0cc72bd8b4ca47af14e1665a38afc, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/east/frame_04.png
+    main: {fileID: 2800000, guid: b58a5aa2b9de36d42b706d3cf2c5a3c5, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: b58a5aa2b9de36d42b706d3cf2c5a3c5, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/east/frame_05.png
+    main: {fileID: 2800000, guid: 1629be67f13990d4aa23500fea52ca13, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 1629be67f13990d4aa23500fea52ca13, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/east/frame_06.png
+    main: {fileID: 2800000, guid: 75f24586a66fe1f4780dd436e5b61f93, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 75f24586a66fe1f4780dd436e5b61f93, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/east/frame_07.png
+    main: {fileID: 2800000, guid: 048122fcf37d15b4c878f6e345526722, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 048122fcf37d15b4c878f6e345526722, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/east/frame_08.png
+    main: {fileID: 2800000, guid: 112c22bc61ea12c43bd4e1cd5eebe4e7, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 112c22bc61ea12c43bd4e1cd5eebe4e7, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north/frame_00.png
+    main: {fileID: 2800000, guid: 5592912f2ede29d43a77c694e5d2a322, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 5592912f2ede29d43a77c694e5d2a322, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north/frame_01.png
+    main: {fileID: 2800000, guid: e4ea3a8ac55483342b5b172fffa7fb4e, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: e4ea3a8ac55483342b5b172fffa7fb4e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north/frame_02.png
+    main: {fileID: 2800000, guid: a497a4141acc9e34aa9250a4fd1ae85d, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: a497a4141acc9e34aa9250a4fd1ae85d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north/frame_03.png
+    main: {fileID: 2800000, guid: 34b4a4b10d9c8344d9ad699a41ae2f10, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 34b4a4b10d9c8344d9ad699a41ae2f10, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north/frame_04.png
+    main: {fileID: 2800000, guid: b3779bbe8a1b94d4db623a61dbbe450a, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: b3779bbe8a1b94d4db623a61dbbe450a, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north/frame_05.png
+    main: {fileID: 2800000, guid: 0a39de20f538ba749873f5325e4801a9, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 0a39de20f538ba749873f5325e4801a9, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north/frame_06.png
+    main: {fileID: 2800000, guid: e54acfe0f37cceb49957e85ed877b27e, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: e54acfe0f37cceb49957e85ed877b27e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north/frame_07.png
+    main: {fileID: 2800000, guid: bcbca562f766c1b4c8895fb42247f616, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: bcbca562f766c1b4c8895fb42247f616, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north/frame_08.png
+    main: {fileID: 2800000, guid: 8f628e89e75adcc4890f3b144778aad3, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 8f628e89e75adcc4890f3b144778aad3, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-east/frame_00.png
+    main: {fileID: 2800000, guid: eeb830d167971ee4c842b16083382980, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: eeb830d167971ee4c842b16083382980, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-east/frame_01.png
+    main: {fileID: 2800000, guid: 816ea190e2c4b7c4abb568eb5fa2f3d3, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 816ea190e2c4b7c4abb568eb5fa2f3d3, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-east/frame_02.png
+    main: {fileID: 2800000, guid: 5b4c3750f80dcc843a89ab28d4c21271, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 5b4c3750f80dcc843a89ab28d4c21271, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-east/frame_03.png
+    main: {fileID: 2800000, guid: 0da038355af3f694d9748b9fecdaa235, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 0da038355af3f694d9748b9fecdaa235, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-east/frame_04.png
+    main: {fileID: 2800000, guid: 1e9fc32b49bc0994680ad0ea84644483, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 1e9fc32b49bc0994680ad0ea84644483, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-east/frame_05.png
+    main: {fileID: 2800000, guid: 972495bdc40722348a8e664b97f77830, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 972495bdc40722348a8e664b97f77830, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-east/frame_06.png
+    main: {fileID: 2800000, guid: 316e0e215a1fa764791dd3dd526c6c68, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 316e0e215a1fa764791dd3dd526c6c68, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-east/frame_07.png
+    main: {fileID: 2800000, guid: 12da7be0451fe754a8089eea3dcdbfe4, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 12da7be0451fe754a8089eea3dcdbfe4, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-east/frame_08.png
+    main: {fileID: 2800000, guid: 3d56b2a01b8c73845907f3f23d2c6af6, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 3d56b2a01b8c73845907f3f23d2c6af6, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-west/frame_00.png
+    main: {fileID: 2800000, guid: 178a93217cb89c44b9365699c3a7aa61, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 178a93217cb89c44b9365699c3a7aa61, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-west/frame_01.png
+    main: {fileID: 2800000, guid: 46084bf69c2c0e441821d03044e202fa, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 46084bf69c2c0e441821d03044e202fa, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-west/frame_02.png
+    main: {fileID: 2800000, guid: e7c84c86d90f0fb40a3066329216e302, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: e7c84c86d90f0fb40a3066329216e302, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-west/frame_03.png
+    main: {fileID: 2800000, guid: a7bb03f96342ed043bebc60cdb08b072, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: a7bb03f96342ed043bebc60cdb08b072, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-west/frame_04.png
+    main: {fileID: 2800000, guid: b34acb344304228459b3a9e79c8e3058, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: b34acb344304228459b3a9e79c8e3058, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-west/frame_05.png
+    main: {fileID: 2800000, guid: 208c6f24177c1df42be9b414840f774b, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 208c6f24177c1df42be9b414840f774b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-west/frame_06.png
+    main: {fileID: 2800000, guid: 3849fd160179ecc439a8e884081cf186, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 3849fd160179ecc439a8e884081cf186, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-west/frame_07.png
+    main: {fileID: 2800000, guid: a5333293661499e4fba09c2e14d8a352, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: a5333293661499e4fba09c2e14d8a352, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/north-west/frame_08.png
+    main: {fileID: 2800000, guid: 5a2665673e7486643b5700df9e6d0de3, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 5a2665673e7486643b5700df9e6d0de3, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south/frame_00.png
+    main: {fileID: 2800000, guid: d23263967c8880e43865e38ac9bd7754, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: d23263967c8880e43865e38ac9bd7754, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south/frame_01.png
+    main: {fileID: 2800000, guid: a3cb3c0b64d76e5438aa54251b61d95d, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: a3cb3c0b64d76e5438aa54251b61d95d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south/frame_02.png
+    main: {fileID: 2800000, guid: 36cb33d37ff04754983b1e72a896d3ae, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 36cb33d37ff04754983b1e72a896d3ae, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south/frame_03.png
+    main: {fileID: 2800000, guid: e0d6dcd832483e245b70eebb3ccc9e9e, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: e0d6dcd832483e245b70eebb3ccc9e9e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south/frame_04.png
+    main: {fileID: 2800000, guid: 38b7382ce4d7cf842acd051e64a0cc3e, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 38b7382ce4d7cf842acd051e64a0cc3e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south/frame_05.png
+    main: {fileID: 2800000, guid: 02614c47d148760488b9efbb3d67119b, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 02614c47d148760488b9efbb3d67119b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south/frame_06.png
+    main: {fileID: 2800000, guid: e93de5f6e69b0324591554d83f5ac0d8, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: e93de5f6e69b0324591554d83f5ac0d8, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south/frame_07.png
+    main: {fileID: 2800000, guid: d0bd4c2ca77e1bc4e949007804425d42, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: d0bd4c2ca77e1bc4e949007804425d42, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south/frame_08.png
+    main: {fileID: 2800000, guid: d218f58c2e53c6041a887ef07cfc540e, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: d218f58c2e53c6041a887ef07cfc540e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-east/frame_00.png
+    main: {fileID: 2800000, guid: a19ad01581fcddc49a6e75718cad7d28, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: a19ad01581fcddc49a6e75718cad7d28, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-east/frame_01.png
+    main: {fileID: 2800000, guid: 08d0c9f45cfbd05469e06487922026e0, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 08d0c9f45cfbd05469e06487922026e0, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-east/frame_02.png
+    main: {fileID: 2800000, guid: 4ee66d6d5cad653408df21ad093ae2a2, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 4ee66d6d5cad653408df21ad093ae2a2, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-east/frame_03.png
+    main: {fileID: 2800000, guid: e596557a158cc754197cd692aff35f3c, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: e596557a158cc754197cd692aff35f3c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-east/frame_04.png
+    main: {fileID: 2800000, guid: 582e73a4246504643a87ec4e9eb0c09a, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 582e73a4246504643a87ec4e9eb0c09a, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-east/frame_05.png
+    main: {fileID: 2800000, guid: c015602e9e0489849b85156b43bb606f, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: c015602e9e0489849b85156b43bb606f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-east/frame_06.png
+    main: {fileID: 2800000, guid: c364b33bf0c6aba47b336cf1856c74cf, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: c364b33bf0c6aba47b336cf1856c74cf, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-east/frame_07.png
+    main: {fileID: 2800000, guid: 968a566f244ff9d42875042377503eca, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 968a566f244ff9d42875042377503eca, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-east/frame_08.png
+    main: {fileID: 2800000, guid: 35051c5ab9c3d2e4d9ca3249d9fc8d31, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 35051c5ab9c3d2e4d9ca3249d9fc8d31, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-west/frame_00.png
+    main: {fileID: 2800000, guid: a5ab39c915ae68c4a8bc8084d4850d85, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: a5ab39c915ae68c4a8bc8084d4850d85, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-west/frame_01.png
+    main: {fileID: 2800000, guid: b22b78ee676a7a8429e7ae45a77500ea, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: b22b78ee676a7a8429e7ae45a77500ea, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-west/frame_02.png
+    main: {fileID: 2800000, guid: 6fd701adc3247ba4299d1ff0a80a3e2a, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 6fd701adc3247ba4299d1ff0a80a3e2a, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-west/frame_03.png
+    main: {fileID: 2800000, guid: d13b7c28a9e8aad439b4ef8c6c76a510, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: d13b7c28a9e8aad439b4ef8c6c76a510, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-west/frame_04.png
+    main: {fileID: 2800000, guid: d3e93d6ad0e9e16438182abd752e85aa, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: d3e93d6ad0e9e16438182abd752e85aa, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-west/frame_05.png
+    main: {fileID: 2800000, guid: e51d1ccf959457a4cabc51e9d30e6866, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: e51d1ccf959457a4cabc51e9d30e6866, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-west/frame_06.png
+    main: {fileID: 2800000, guid: 03443559aa80a84419013a44de14717d, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 03443559aa80a84419013a44de14717d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-west/frame_07.png
+    main: {fileID: 2800000, guid: 47f44d71b4a9c304a8d55dc3a6df7af3, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 47f44d71b4a9c304a8d55dc3a6df7af3, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/south-west/frame_08.png
+    main: {fileID: 2800000, guid: db409c1128d75a74c96b423d8f2d5ba3, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: db409c1128d75a74c96b423d8f2d5ba3, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/west/frame_00.png
+    main: {fileID: 2800000, guid: 3e8f7beb2d5d2e24e8e635f93f558837, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 3e8f7beb2d5d2e24e8e635f93f558837, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/west/frame_01.png
+    main: {fileID: 2800000, guid: bad88724d09bb27408827a8e824bb90d, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: bad88724d09bb27408827a8e824bb90d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/west/frame_02.png
+    main: {fileID: 2800000, guid: 82ad0a787963a154297dff2e9d6795bd, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 82ad0a787963a154297dff2e9d6795bd, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/west/frame_03.png
+    main: {fileID: 2800000, guid: 8b43629a39472e04f883c3fe93a80e96, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 8b43629a39472e04f883c3fe93a80e96, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/west/frame_04.png
+    main: {fileID: 2800000, guid: e8ba35cea2d542a44bad13c86a91d147, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: e8ba35cea2d542a44bad13c86a91d147, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/west/frame_05.png
+    main: {fileID: 2800000, guid: 00b5dffee8808844a8690dd3146979e0, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 00b5dffee8808844a8690dd3146979e0, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/west/frame_06.png
+    main: {fileID: 2800000, guid: d527db0f653d6ee41bf4be8bb235e5a0, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: d527db0f653d6ee41bf4be8bb235e5a0, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/west/frame_07.png
+    main: {fileID: 2800000, guid: 6ecda57f4b8a89d4e98ee3cc1c4be32d, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 6ecda57f4b8a89d4e98ee3cc1c4be32d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Idle/west/frame_08.png
+    main: {fileID: 2800000, guid: 857146bdcfe4a3a4a91d5b65013d102c, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 857146bdcfe4a3a4a91d5b65013d102c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Stand/east.png
+    main: {fileID: 2800000, guid: 4a5788fbc7e601349aebd61a70e2d257, type: 3}
+    subAssets:
+    - {fileID: -2097619832946416524, guid: 4a5788fbc7e601349aebd61a70e2d257, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Stand/north-east.png
+    main: {fileID: 2800000, guid: 4ad91c287228f1147ad97f6c7a30e03e, type: 3}
+    subAssets:
+    - {fileID: -206670225839568205, guid: 4ad91c287228f1147ad97f6c7a30e03e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Stand/north-west.png
+    main: {fileID: 2800000, guid: ecca5f6fb1797a94290da92fb4101821, type: 3}
+    subAssets:
+    - {fileID: 539946027851580950, guid: ecca5f6fb1797a94290da92fb4101821, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Stand/north.png
+    main: {fileID: 2800000, guid: 8bb3b1a3da8e09445b456641faa411f7, type: 3}
+    subAssets:
+    - {fileID: 4814271557941635497, guid: 8bb3b1a3da8e09445b456641faa411f7, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Stand/south-east.png
+    main: {fileID: 2800000, guid: 767efeff8442a054c8266f24b1bbb20c, type: 3}
+    subAssets:
+    - {fileID: -8959435104959665722, guid: 767efeff8442a054c8266f24b1bbb20c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Stand/south-west.png
+    main: {fileID: 2800000, guid: 8ef88f040f78a614d84d26b7a1841e9f, type: 3}
+    subAssets:
+    - {fileID: -1505471383403432660, guid: 8ef88f040f78a614d84d26b7a1841e9f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Stand/south.png
+    main: {fileID: 2800000, guid: 717fb0921ce5b944b8a116bbe4bad807, type: 3}
+    subAssets:
+    - {fileID: 2324236343598682440, guid: 717fb0921ce5b944b8a116bbe4bad807, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Stand/west.png
+    main: {fileID: 2800000, guid: 6cb7535cf06e968409b4088945258674, type: 3}
+    subAssets:
+    - {fileID: 3373983171478037719, guid: 6cb7535cf06e968409b4088945258674, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/east/frame_00.png
+    main: {fileID: 2800000, guid: 6b1c5fe021539214ab069e39812c040d, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 6b1c5fe021539214ab069e39812c040d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/east/frame_01.png
+    main: {fileID: 2800000, guid: 3618a319ed14a9245ad0b750adff69e3, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 3618a319ed14a9245ad0b750adff69e3, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/east/frame_02.png
+    main: {fileID: 2800000, guid: 9b1dae6974a2fac4dbd1d4cc67c53ca3, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 9b1dae6974a2fac4dbd1d4cc67c53ca3, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/east/frame_03.png
+    main: {fileID: 2800000, guid: fb53f52d1996f6b41ae81ec9c2b0db4f, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: fb53f52d1996f6b41ae81ec9c2b0db4f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/east/frame_04.png
+    main: {fileID: 2800000, guid: 21334cec305281042a301364bfdaff75, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 21334cec305281042a301364bfdaff75, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/east/frame_05.png
+    main: {fileID: 2800000, guid: 18d1a3c80c4653c40993c516bd98a722, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 18d1a3c80c4653c40993c516bd98a722, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/east/frame_06.png
+    main: {fileID: 2800000, guid: 7f1e480262ed11d4392932d46d53a692, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 7f1e480262ed11d4392932d46d53a692, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/east/frame_07.png
+    main: {fileID: 2800000, guid: a28dfe74b0d6a1445a2dd5645035088d, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: a28dfe74b0d6a1445a2dd5645035088d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/east/frame_08.png
+    main: {fileID: 2800000, guid: ee1528bdd40b5c74faee2eade7721395, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: ee1528bdd40b5c74faee2eade7721395, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north/frame_00.png
+    main: {fileID: 2800000, guid: 131dfefa3ef59cb4ea31297953653e34, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 131dfefa3ef59cb4ea31297953653e34, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north/frame_01.png
+    main: {fileID: 2800000, guid: c59b2b6bc1c6e854a9ff349e9ac0e6b8, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: c59b2b6bc1c6e854a9ff349e9ac0e6b8, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north/frame_02.png
+    main: {fileID: 2800000, guid: b2c06d7f10ca50d4fb44b32982b7c01c, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: b2c06d7f10ca50d4fb44b32982b7c01c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north/frame_03.png
+    main: {fileID: 2800000, guid: a75a3f71783d9a14193597a5f2f9b32c, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: a75a3f71783d9a14193597a5f2f9b32c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north/frame_04.png
+    main: {fileID: 2800000, guid: 8193ea6be342a3a4cb1e7efb41bfabc2, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 8193ea6be342a3a4cb1e7efb41bfabc2, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north/frame_05.png
+    main: {fileID: 2800000, guid: 57c440fbfc4c53a4f9b5f9f3628bd680, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 57c440fbfc4c53a4f9b5f9f3628bd680, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north/frame_06.png
+    main: {fileID: 2800000, guid: 212d72533d690ac41865bb19a0e8ee96, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 212d72533d690ac41865bb19a0e8ee96, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north/frame_07.png
+    main: {fileID: 2800000, guid: aaf6fd55bcfd55e45a5cb89d64ed1e54, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: aaf6fd55bcfd55e45a5cb89d64ed1e54, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north/frame_08.png
+    main: {fileID: 2800000, guid: defe586a0f70ed74d857a10038f36f63, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: defe586a0f70ed74d857a10038f36f63, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-east/frame_00.png
+    main: {fileID: 2800000, guid: d0490b00983766b4e94fdb8010b3635f, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: d0490b00983766b4e94fdb8010b3635f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-east/frame_01.png
+    main: {fileID: 2800000, guid: 1c90233f8f549104cac1ab4b5cc53be7, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 1c90233f8f549104cac1ab4b5cc53be7, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-east/frame_02.png
+    main: {fileID: 2800000, guid: 7fc0f55ae3a15894ab41a81565a71c9f, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 7fc0f55ae3a15894ab41a81565a71c9f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-east/frame_03.png
+    main: {fileID: 2800000, guid: 46cd0421ca8daa147b9cfbd8c54db886, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 46cd0421ca8daa147b9cfbd8c54db886, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-east/frame_04.png
+    main: {fileID: 2800000, guid: acc2cdf50b1a1574a822ccea9db965a3, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: acc2cdf50b1a1574a822ccea9db965a3, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-east/frame_05.png
+    main: {fileID: 2800000, guid: d62e0a3170f49cb45aceb94f88df1648, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: d62e0a3170f49cb45aceb94f88df1648, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-east/frame_06.png
+    main: {fileID: 2800000, guid: 245b70a4b1fa9f04e8462ff6f71505c7, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 245b70a4b1fa9f04e8462ff6f71505c7, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-east/frame_07.png
+    main: {fileID: 2800000, guid: 3d1c13d9e32d2e54887fd596b7c71f11, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 3d1c13d9e32d2e54887fd596b7c71f11, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-east/frame_08.png
+    main: {fileID: 2800000, guid: 230744a5872619f4fac3777aa13e3c76, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 230744a5872619f4fac3777aa13e3c76, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-west/frame_00.png
+    main: {fileID: 2800000, guid: 5b0edb1499143be46903843b8ffdaa53, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 5b0edb1499143be46903843b8ffdaa53, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-west/frame_01.png
+    main: {fileID: 2800000, guid: 502694732944a2446887ab80ffe2a43a, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 502694732944a2446887ab80ffe2a43a, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-west/frame_02.png
+    main: {fileID: 2800000, guid: 2a81c21fa8763c44692fe0ce4e0088d4, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 2a81c21fa8763c44692fe0ce4e0088d4, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-west/frame_03.png
+    main: {fileID: 2800000, guid: 951c5563a06846c40823ad1933f0fb2b, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 951c5563a06846c40823ad1933f0fb2b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-west/frame_04.png
+    main: {fileID: 2800000, guid: 42d20912dc67e204798c38c59d70d206, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 42d20912dc67e204798c38c59d70d206, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-west/frame_05.png
+    main: {fileID: 2800000, guid: 9f32afc17babb7146b3b28fad287e781, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 9f32afc17babb7146b3b28fad287e781, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-west/frame_06.png
+    main: {fileID: 2800000, guid: 244370184ebada741b32407129b411bb, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 244370184ebada741b32407129b411bb, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-west/frame_07.png
+    main: {fileID: 2800000, guid: 53fbb6ad8dc00cf4db6263100be07626, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 53fbb6ad8dc00cf4db6263100be07626, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/north-west/frame_08.png
+    main: {fileID: 2800000, guid: a8422ebe715fd354f9d6bdf4b123cebb, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: a8422ebe715fd354f9d6bdf4b123cebb, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south/frame_00.png
+    main: {fileID: 2800000, guid: 36ec778867174054cb508cc1e622096b, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 36ec778867174054cb508cc1e622096b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south/frame_01.png
+    main: {fileID: 2800000, guid: 480f57768a7ddfb4691d5e6d4f972b29, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 480f57768a7ddfb4691d5e6d4f972b29, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south/frame_02.png
+    main: {fileID: 2800000, guid: 63aa3ff517a07054f8d44e17304e165b, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 63aa3ff517a07054f8d44e17304e165b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south/frame_03.png
+    main: {fileID: 2800000, guid: cd0af047213b1f14f9d8667ad9617fca, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: cd0af047213b1f14f9d8667ad9617fca, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south/frame_04.png
+    main: {fileID: 2800000, guid: 38d939330cbbc824c887947971993938, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 38d939330cbbc824c887947971993938, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south/frame_05.png
+    main: {fileID: 2800000, guid: 70383a7d8232e324295df33b58772a81, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 70383a7d8232e324295df33b58772a81, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south/frame_06.png
+    main: {fileID: 2800000, guid: ba635a753f63924419baf9fe05764e26, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: ba635a753f63924419baf9fe05764e26, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south/frame_07.png
+    main: {fileID: 2800000, guid: aac409c9c803c9047a0d6b11b72d42f1, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: aac409c9c803c9047a0d6b11b72d42f1, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south/frame_08.png
+    main: {fileID: 2800000, guid: ecadbb839af18904cbf752125bbadf8f, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: ecadbb839af18904cbf752125bbadf8f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-east/frame_00.png
+    main: {fileID: 2800000, guid: d9ea9e5fdf9d38f44a5bb199230be6c9, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: d9ea9e5fdf9d38f44a5bb199230be6c9, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-east/frame_01.png
+    main: {fileID: 2800000, guid: d20e928c8e3f24c479b0a4cb5373eb62, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: d20e928c8e3f24c479b0a4cb5373eb62, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-east/frame_02.png
+    main: {fileID: 2800000, guid: b884ad65ddd273a449db65863f674690, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: b884ad65ddd273a449db65863f674690, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-east/frame_03.png
+    main: {fileID: 2800000, guid: f52a2eb5d5e312a42b88ae9a5aab48aa, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: f52a2eb5d5e312a42b88ae9a5aab48aa, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-east/frame_04.png
+    main: {fileID: 2800000, guid: 95bebf68ae5ef9a479b353b7535ac66a, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 95bebf68ae5ef9a479b353b7535ac66a, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-east/frame_05.png
+    main: {fileID: 2800000, guid: 50ee2a80552322046bd1d17481472ecf, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 50ee2a80552322046bd1d17481472ecf, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-east/frame_06.png
+    main: {fileID: 2800000, guid: 9a1827f9e9209e2448528c344c6f5139, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 9a1827f9e9209e2448528c344c6f5139, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-east/frame_07.png
+    main: {fileID: 2800000, guid: 0c7c0486df06b304b9f483af5c44f6a3, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 0c7c0486df06b304b9f483af5c44f6a3, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-east/frame_08.png
+    main: {fileID: 2800000, guid: e134f49e63136aa4fb6c7ac40d3c5285, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: e134f49e63136aa4fb6c7ac40d3c5285, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-west/frame_00.png
+    main: {fileID: 2800000, guid: 821d5a850a3546a47a35dfdbd593c9fb, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 821d5a850a3546a47a35dfdbd593c9fb, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-west/frame_01.png
+    main: {fileID: 2800000, guid: 7200abc6930207f4c89ec29b3c62fd39, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 7200abc6930207f4c89ec29b3c62fd39, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-west/frame_02.png
+    main: {fileID: 2800000, guid: 61ae5139f3d542047a243754a905d502, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 61ae5139f3d542047a243754a905d502, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-west/frame_03.png
+    main: {fileID: 2800000, guid: 37c6f65a8f95e1549850f35f11ab4756, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 37c6f65a8f95e1549850f35f11ab4756, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-west/frame_04.png
+    main: {fileID: 2800000, guid: d6061aa52fd61cf4ba8a14d47691c505, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: d6061aa52fd61cf4ba8a14d47691c505, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-west/frame_05.png
+    main: {fileID: 2800000, guid: c3b8d68c1e576d94087a5a8e596d93b6, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: c3b8d68c1e576d94087a5a8e596d93b6, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-west/frame_06.png
+    main: {fileID: 2800000, guid: 1f148b4fa7ae2244682e414b35f9ceac, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 1f148b4fa7ae2244682e414b35f9ceac, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-west/frame_07.png
+    main: {fileID: 2800000, guid: 8b970f2b8111b2d4587458c6c63db74e, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 8b970f2b8111b2d4587458c6c63db74e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/south-west/frame_08.png
+    main: {fileID: 2800000, guid: deaaae65db00f97438ebcb41efcbca9f, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: deaaae65db00f97438ebcb41efcbca9f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/west/frame_00.png
+    main: {fileID: 2800000, guid: 91f0d877b12df2d4cab2dde8cde1f083, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 91f0d877b12df2d4cab2dde8cde1f083, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/west/frame_01.png
+    main: {fileID: 2800000, guid: dd88414b5f0c9854b9c68c56e19830b5, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: dd88414b5f0c9854b9c68c56e19830b5, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/west/frame_02.png
+    main: {fileID: 2800000, guid: b4dae1526f848a34387c5731f82cf9b8, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: b4dae1526f848a34387c5731f82cf9b8, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/west/frame_03.png
+    main: {fileID: 2800000, guid: 389b7a83fbddbce498092b87cc648fae, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 389b7a83fbddbce498092b87cc648fae, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/west/frame_04.png
+    main: {fileID: 2800000, guid: 1fb29a6f0ca590944b63aac2ed463afd, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 1fb29a6f0ca590944b63aac2ed463afd, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/west/frame_05.png
+    main: {fileID: 2800000, guid: cdbf52888849c824d83b5f7bdeff400e, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: cdbf52888849c824d83b5f7bdeff400e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/west/frame_06.png
+    main: {fileID: 2800000, guid: f70c3fa72bb252d4b85e6b60d41f8399, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: f70c3fa72bb252d4b85e6b60d41f8399, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/west/frame_07.png
+    main: {fileID: 2800000, guid: 0a987d5451f583348b69ff1067bcce8a, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 0a987d5451f583348b69ff1067bcce8a, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Shadows/Walk/west/frame_08.png
+    main: {fileID: 2800000, guid: 00c39c1eebe3f21418b01410db0c2fbe, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 00c39c1eebe3f21418b01410db0c2fbe, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Stand/east.png
+    main: {fileID: 2800000, guid: abbe5937f31a7634c86fdb90343abac7, type: 3}
+    subAssets:
+    - {fileID: -2097619832946416524, guid: abbe5937f31a7634c86fdb90343abac7, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Stand/north-east.png
+    main: {fileID: 2800000, guid: 41361a3c2ffbb374f92c699b720249be, type: 3}
+    subAssets:
+    - {fileID: -206670225839568205, guid: 41361a3c2ffbb374f92c699b720249be, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Stand/north-west.png
+    main: {fileID: 2800000, guid: 3bd1c6de17bc50048834db8896ba8603, type: 3}
+    subAssets:
+    - {fileID: 539946027851580950, guid: 3bd1c6de17bc50048834db8896ba8603, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Stand/north.png
+    main: {fileID: 2800000, guid: d7c66f30ce1b2de4786456c334479505, type: 3}
+    subAssets:
+    - {fileID: 4814271557941635497, guid: d7c66f30ce1b2de4786456c334479505, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Stand/south-east.png
+    main: {fileID: 2800000, guid: f5e1c0321f732fd4096430b2f0d0cd81, type: 3}
+    subAssets:
+    - {fileID: -8959435104959665722, guid: f5e1c0321f732fd4096430b2f0d0cd81, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Stand/south-west.png
+    main: {fileID: 2800000, guid: 662c42a15a8bef84baff6a7e83c9ce48, type: 3}
+    subAssets:
+    - {fileID: -1505471383403432660, guid: 662c42a15a8bef84baff6a7e83c9ce48, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Stand/west.png
+    main: {fileID: 2800000, guid: 1af699c2932ca0f4d8c937c5d4475701, type: 3}
+    subAssets:
+    - {fileID: 3373983171478037719, guid: 1af699c2932ca0f4d8c937c5d4475701, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/east/frame_00.png
+    main: {fileID: 2800000, guid: da9529ebf4d2e0843abdf68b42465f8e, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: da9529ebf4d2e0843abdf68b42465f8e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/east/frame_01.png
+    main: {fileID: 2800000, guid: ed21757cee1a0914f97f289d19f3710f, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: ed21757cee1a0914f97f289d19f3710f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/east/frame_02.png
+    main: {fileID: 2800000, guid: 369e82eead4838343816f3d708fae811, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 369e82eead4838343816f3d708fae811, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/east/frame_03.png
+    main: {fileID: 2800000, guid: f96df3fad356324468fe1130080bd05c, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: f96df3fad356324468fe1130080bd05c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/east/frame_04.png
+    main: {fileID: 2800000, guid: 3f1c848921d4538489b0abd5e6b05024, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 3f1c848921d4538489b0abd5e6b05024, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/east/frame_05.png
+    main: {fileID: 2800000, guid: 771835b3bee9c62428e251fa626c17f6, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 771835b3bee9c62428e251fa626c17f6, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/east/frame_06.png
+    main: {fileID: 2800000, guid: 583059abd22f24e47b022dfdff95c603, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 583059abd22f24e47b022dfdff95c603, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/east/frame_07.png
+    main: {fileID: 2800000, guid: cfa34e1d2854cbc4ea61befeb0d49ee1, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: cfa34e1d2854cbc4ea61befeb0d49ee1, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/east/frame_08.png
+    main: {fileID: 2800000, guid: 89d4e035b3584b946894b789cefb35b4, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 89d4e035b3584b946894b789cefb35b4, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north/frame_00.png
+    main: {fileID: 2800000, guid: 943abd0aa0361cd4186a5e15efcf327b, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 943abd0aa0361cd4186a5e15efcf327b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north/frame_01.png
+    main: {fileID: 2800000, guid: baae10a5c11e2db4ba34b7febb4c1d47, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: baae10a5c11e2db4ba34b7febb4c1d47, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north/frame_02.png
+    main: {fileID: 2800000, guid: b098592c8f84ab242b01cfdb198fe8f8, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: b098592c8f84ab242b01cfdb198fe8f8, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north/frame_03.png
+    main: {fileID: 2800000, guid: c96798cb4b2bb5c4c889ba9319ea055e, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: c96798cb4b2bb5c4c889ba9319ea055e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north/frame_04.png
+    main: {fileID: 2800000, guid: c6f3d94187ae3b84783e1b31744d8bbc, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: c6f3d94187ae3b84783e1b31744d8bbc, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north/frame_05.png
+    main: {fileID: 2800000, guid: ae6d1702bbfdeb54b88b7fd2d4ca281b, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: ae6d1702bbfdeb54b88b7fd2d4ca281b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north/frame_06.png
+    main: {fileID: 2800000, guid: a010f49112efc0a42a4b401b47627947, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: a010f49112efc0a42a4b401b47627947, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north/frame_07.png
+    main: {fileID: 2800000, guid: ec6894f714a0c404d9b6d66cd9c78aac, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: ec6894f714a0c404d9b6d66cd9c78aac, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north/frame_08.png
+    main: {fileID: 2800000, guid: ab68282a058e81c4b8ee082ed03c57cc, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: ab68282a058e81c4b8ee082ed03c57cc, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-east/frame_00.png
+    main: {fileID: 2800000, guid: e8d564d333d804743bf31785b46114c8, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: e8d564d333d804743bf31785b46114c8, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-east/frame_01.png
+    main: {fileID: 2800000, guid: f2157924b0bee15408be57edc6f0bf38, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: f2157924b0bee15408be57edc6f0bf38, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-east/frame_02.png
+    main: {fileID: 2800000, guid: 3005f41dc333de240ab3a88f26d80b2d, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 3005f41dc333de240ab3a88f26d80b2d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-east/frame_03.png
+    main: {fileID: 2800000, guid: 7f1905cf733d8ff469c097eb06526c71, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 7f1905cf733d8ff469c097eb06526c71, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-east/frame_04.png
+    main: {fileID: 2800000, guid: 49417c743a99cce41b9b30cb9c3ed605, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 49417c743a99cce41b9b30cb9c3ed605, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-east/frame_05.png
+    main: {fileID: 2800000, guid: 3c52e8034173ea94dbe6258331c8c5b5, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 3c52e8034173ea94dbe6258331c8c5b5, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-east/frame_06.png
+    main: {fileID: 2800000, guid: a5c20342a65b7f64b878fe183f873f16, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: a5c20342a65b7f64b878fe183f873f16, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-east/frame_07.png
+    main: {fileID: 2800000, guid: cc8bb3be99e202a49990ee5a6f5f5fcd, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: cc8bb3be99e202a49990ee5a6f5f5fcd, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-east/frame_08.png
+    main: {fileID: 2800000, guid: 4a2bd498fa3daae469816779ff5ce906, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 4a2bd498fa3daae469816779ff5ce906, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-west/frame_00.png
+    main: {fileID: 2800000, guid: 5782a9358a331e14ea2a862ae5544c9b, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 5782a9358a331e14ea2a862ae5544c9b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-west/frame_01.png
+    main: {fileID: 2800000, guid: 5e24785794a60464097d269aab4be1ff, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 5e24785794a60464097d269aab4be1ff, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-west/frame_02.png
+    main: {fileID: 2800000, guid: 2c3feadfa69006a4f9146e94ef33f90f, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 2c3feadfa69006a4f9146e94ef33f90f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-west/frame_03.png
+    main: {fileID: 2800000, guid: d93ea4f6f3060b443be96e5cd921b181, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: d93ea4f6f3060b443be96e5cd921b181, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-west/frame_04.png
+    main: {fileID: 2800000, guid: 811b0c4ce1af0684db3a5eaba75a1bfa, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 811b0c4ce1af0684db3a5eaba75a1bfa, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-west/frame_05.png
+    main: {fileID: 2800000, guid: 8c19cbd0a772c9c46ad410693509e36f, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 8c19cbd0a772c9c46ad410693509e36f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-west/frame_06.png
+    main: {fileID: 2800000, guid: a06f91f99b1252641a698b8b8126410e, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: a06f91f99b1252641a698b8b8126410e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-west/frame_07.png
+    main: {fileID: 2800000, guid: ae2f2069f8498c04c9e48478842cd80a, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: ae2f2069f8498c04c9e48478842cd80a, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/north-west/frame_08.png
+    main: {fileID: 2800000, guid: 392b51d37b529c7449b1f99a3677604a, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 392b51d37b529c7449b1f99a3677604a, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south/frame_00.png
+    main: {fileID: 2800000, guid: 3f0f23338de66cc4bba36d0f0f557ddc, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 3f0f23338de66cc4bba36d0f0f557ddc, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south/frame_01.png
+    main: {fileID: 2800000, guid: b2e59c8eef2fffb42a86126970b08dd1, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: b2e59c8eef2fffb42a86126970b08dd1, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south/frame_02.png
+    main: {fileID: 2800000, guid: ec083ba8ca7d5df468ce51b03c975f73, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: ec083ba8ca7d5df468ce51b03c975f73, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south/frame_03.png
+    main: {fileID: 2800000, guid: 74f05cbcbb68efb4e865d0ed79c8d6f3, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 74f05cbcbb68efb4e865d0ed79c8d6f3, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south/frame_04.png
+    main: {fileID: 2800000, guid: e48b953097429034ea6da4d67317d023, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: e48b953097429034ea6da4d67317d023, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south/frame_05.png
+    main: {fileID: 2800000, guid: 34acae18bb0edfd488536707f5fca4f6, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 34acae18bb0edfd488536707f5fca4f6, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south/frame_06.png
+    main: {fileID: 2800000, guid: 221270e1e6c64ec4c9debdc5fc247abf, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 221270e1e6c64ec4c9debdc5fc247abf, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south/frame_07.png
+    main: {fileID: 2800000, guid: f635e0101de32494283294cbe934ed40, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: f635e0101de32494283294cbe934ed40, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south/frame_08.png
+    main: {fileID: 2800000, guid: 29396ec76db8e9549aeee6e3b6208aec, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 29396ec76db8e9549aeee6e3b6208aec, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-east/frame_00.png
+    main: {fileID: 2800000, guid: 7450fcd6abc6b784fb793501385952da, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 7450fcd6abc6b784fb793501385952da, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-east/frame_01.png
+    main: {fileID: 2800000, guid: 2ca8b033e07b37e42a5df15093cfa568, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 2ca8b033e07b37e42a5df15093cfa568, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-east/frame_02.png
+    main: {fileID: 2800000, guid: 905383d4e008bfd4eb8dc2cd7890a830, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 905383d4e008bfd4eb8dc2cd7890a830, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-east/frame_03.png
+    main: {fileID: 2800000, guid: 14dc1bfe610814145a443cadfba590e5, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 14dc1bfe610814145a443cadfba590e5, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-east/frame_04.png
+    main: {fileID: 2800000, guid: 3886c5852f5805243bd8eabe3086d8bd, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 3886c5852f5805243bd8eabe3086d8bd, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-east/frame_05.png
+    main: {fileID: 2800000, guid: 330fa415d2b03dd40a192bfd147a6196, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 330fa415d2b03dd40a192bfd147a6196, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-east/frame_06.png
+    main: {fileID: 2800000, guid: 8959b6758225e5d4fb80d06bcbc3c1b9, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 8959b6758225e5d4fb80d06bcbc3c1b9, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-east/frame_07.png
+    main: {fileID: 2800000, guid: add6f1d6337771947ad97c3c6ee6e5c1, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: add6f1d6337771947ad97c3c6ee6e5c1, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-east/frame_08.png
+    main: {fileID: 2800000, guid: 85dc6eedac8605a4f865f4cc7c9ef59c, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 85dc6eedac8605a4f865f4cc7c9ef59c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-west/frame_00.png
+    main: {fileID: 2800000, guid: f48ac558b78432247ac942bdc7bb28f6, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: f48ac558b78432247ac942bdc7bb28f6, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-west/frame_01.png
+    main: {fileID: 2800000, guid: 9cd8697dfa5f4604e9daa27748b844e0, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 9cd8697dfa5f4604e9daa27748b844e0, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-west/frame_02.png
+    main: {fileID: 2800000, guid: ddcfb53e4ef63d840951b2d7c868424c, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: ddcfb53e4ef63d840951b2d7c868424c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-west/frame_03.png
+    main: {fileID: 2800000, guid: 78eb462fcef528147aa1fab66536108a, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 78eb462fcef528147aa1fab66536108a, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-west/frame_04.png
+    main: {fileID: 2800000, guid: 9098b853f5b10f14fbc4463e7820a94e, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 9098b853f5b10f14fbc4463e7820a94e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-west/frame_05.png
+    main: {fileID: 2800000, guid: 40f5d9b0db9c73c4c9aeb453aeb78735, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 40f5d9b0db9c73c4c9aeb453aeb78735, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-west/frame_06.png
+    main: {fileID: 2800000, guid: b32914a3c1c9c204e88ece389ae50772, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: b32914a3c1c9c204e88ece389ae50772, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-west/frame_07.png
+    main: {fileID: 2800000, guid: bc430929f448a9e40a62e3549276a0e4, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: bc430929f448a9e40a62e3549276a0e4, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/south-west/frame_08.png
+    main: {fileID: 2800000, guid: 736b7ec4ab1fc6744937c4f10ff550da, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 736b7ec4ab1fc6744937c4f10ff550da, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/west/frame_00.png
+    main: {fileID: 2800000, guid: ee3d42346db2c6f4884529e69dab69f2, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: ee3d42346db2c6f4884529e69dab69f2, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/west/frame_01.png
+    main: {fileID: 2800000, guid: fb39b6b69fccf314c8a8bff4813b3f33, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: fb39b6b69fccf314c8a8bff4813b3f33, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/west/frame_02.png
+    main: {fileID: 2800000, guid: 719cf4ca459b2bf4083cca8a5835363c, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 719cf4ca459b2bf4083cca8a5835363c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/west/frame_03.png
+    main: {fileID: 2800000, guid: 1b44f318167171e44a23f2babacd631c, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 1b44f318167171e44a23f2babacd631c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/west/frame_04.png
+    main: {fileID: 2800000, guid: 101802ccb096d69499f23bba53644aef, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 101802ccb096d69499f23bba53644aef, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/west/frame_05.png
+    main: {fileID: 2800000, guid: 9026c6079ec4e2e43ae64d02e6769668, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 9026c6079ec4e2e43ae64d02e6769668, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/west/frame_06.png
+    main: {fileID: 2800000, guid: 6947a77bbad38e54eb0e4a3d5f2bee61, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 6947a77bbad38e54eb0e4a3d5f2bee61, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/west/frame_07.png
+    main: {fileID: 2800000, guid: 1d260e3e9af318b41b10280961ef6930, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 1d260e3e9af318b41b10280961ef6930, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Walk/west/frame_08.png
+    main: {fileID: 2800000, guid: b836c42e9804a8e4a96ed846099fe1d8, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: b836c42e9804a8e4a96ed846099fe1d8, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/east/frame_00.png
+    main: {fileID: 2800000, guid: eb68e5dc8e9e7b240864be5724001387, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: eb68e5dc8e9e7b240864be5724001387, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/east/frame_01.png
+    main: {fileID: 2800000, guid: b1db2e85850385e40ade86af2b2e681e, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: b1db2e85850385e40ade86af2b2e681e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/east/frame_02.png
+    main: {fileID: 2800000, guid: e74899657be4a61449f9baca4c8c7110, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: e74899657be4a61449f9baca4c8c7110, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/east/frame_03.png
+    main: {fileID: 2800000, guid: db5c117415f9c0047ac75f27a274a03d, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: db5c117415f9c0047ac75f27a274a03d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/east/frame_04.png
+    main: {fileID: 2800000, guid: a23fe66a297d6dc40b33ff2b00f6d534, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: a23fe66a297d6dc40b33ff2b00f6d534, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/east/frame_05.png
+    main: {fileID: 2800000, guid: 0a74e98072a767f4c92308d4be0ee5d4, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 0a74e98072a767f4c92308d4be0ee5d4, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/east/frame_06.png
+    main: {fileID: 2800000, guid: 245312ed05fd61b43986ec0114365e7b, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 245312ed05fd61b43986ec0114365e7b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/east/frame_07.png
+    main: {fileID: 2800000, guid: f2687cacf555a8b428dd81d4378d7501, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: f2687cacf555a8b428dd81d4378d7501, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/east/frame_08.png
+    main: {fileID: 2800000, guid: 6d8cc89e58228d24ca77cd3bcc571448, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 6d8cc89e58228d24ca77cd3bcc571448, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north/frame_00.png
+    main: {fileID: 2800000, guid: 9d8305467253acd4192db5df65be0a7f, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 9d8305467253acd4192db5df65be0a7f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north/frame_01.png
+    main: {fileID: 2800000, guid: 0d8c2fb388fd4984fa2e7be730cd276b, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 0d8c2fb388fd4984fa2e7be730cd276b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north/frame_02.png
+    main: {fileID: 2800000, guid: 26959c4103e3fb049a942542baf08f11, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 26959c4103e3fb049a942542baf08f11, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north/frame_03.png
+    main: {fileID: 2800000, guid: 6abb19f8eca445049a63677e02b50d43, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 6abb19f8eca445049a63677e02b50d43, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north/frame_04.png
+    main: {fileID: 2800000, guid: fa7d34bd8a250cc449159f3584e08348, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: fa7d34bd8a250cc449159f3584e08348, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north/frame_05.png
+    main: {fileID: 2800000, guid: b7e66dacc4283b0419646112209344e9, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: b7e66dacc4283b0419646112209344e9, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north/frame_06.png
+    main: {fileID: 2800000, guid: f4faa2f963a962c4caf3a1a180b029a6, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: f4faa2f963a962c4caf3a1a180b029a6, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north/frame_07.png
+    main: {fileID: 2800000, guid: bcda74f33441efa429cb2631f084201a, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: bcda74f33441efa429cb2631f084201a, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north/frame_08.png
+    main: {fileID: 2800000, guid: 28a45715c88acb947bb39e0ee4356d99, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 28a45715c88acb947bb39e0ee4356d99, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-east/frame_00.png
+    main: {fileID: 2800000, guid: b026d7ae69ae5934f86664710e525a58, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: b026d7ae69ae5934f86664710e525a58, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-east/frame_01.png
+    main: {fileID: 2800000, guid: 29fe5367efe1f1e4cbc42915615da7a5, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 29fe5367efe1f1e4cbc42915615da7a5, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-east/frame_02.png
+    main: {fileID: 2800000, guid: 36352fccbd325d34cab092dad87eff74, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 36352fccbd325d34cab092dad87eff74, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-east/frame_03.png
+    main: {fileID: 2800000, guid: 4b1e736773dbc5245b58b0882b66ed88, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 4b1e736773dbc5245b58b0882b66ed88, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-east/frame_04.png
+    main: {fileID: 2800000, guid: f6c220fe56ce01545b9d477586de5c83, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: f6c220fe56ce01545b9d477586de5c83, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-east/frame_05.png
+    main: {fileID: 2800000, guid: 7361f8324a275a4419af8a21e1be9c64, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 7361f8324a275a4419af8a21e1be9c64, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-east/frame_06.png
+    main: {fileID: 2800000, guid: 43b0f87adb287a84b9bef6ca587456ee, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 43b0f87adb287a84b9bef6ca587456ee, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-east/frame_07.png
+    main: {fileID: 2800000, guid: b41419d4108a61643a0d6569fcfab84f, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: b41419d4108a61643a0d6569fcfab84f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-east/frame_08.png
+    main: {fileID: 2800000, guid: e649c85a590b876418b155bbeaa995dd, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: e649c85a590b876418b155bbeaa995dd, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-west/frame_00.png
+    main: {fileID: 2800000, guid: fadc86523e6e7cd4187338986524df32, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: fadc86523e6e7cd4187338986524df32, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-west/frame_01.png
+    main: {fileID: 2800000, guid: d36d373b988e630478b98bdd945b7595, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: d36d373b988e630478b98bdd945b7595, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-west/frame_02.png
+    main: {fileID: 2800000, guid: 1db86d08b30af2b469fa5cac31bc83d2, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 1db86d08b30af2b469fa5cac31bc83d2, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-west/frame_03.png
+    main: {fileID: 2800000, guid: 2089b2570126e464392307623fa16112, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 2089b2570126e464392307623fa16112, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-west/frame_04.png
+    main: {fileID: 2800000, guid: 4c44f07e808409249b667a55118a240c, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 4c44f07e808409249b667a55118a240c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-west/frame_05.png
+    main: {fileID: 2800000, guid: 6074fd8b0674dc345bce04aeb79900dc, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 6074fd8b0674dc345bce04aeb79900dc, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-west/frame_06.png
+    main: {fileID: 2800000, guid: 70f0210495022904bb8677cc6eab1440, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 70f0210495022904bb8677cc6eab1440, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-west/frame_07.png
+    main: {fileID: 2800000, guid: 590203c836d9c564b8c7e1d0b84686f6, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 590203c836d9c564b8c7e1d0b84686f6, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/north-west/frame_08.png
+    main: {fileID: 2800000, guid: f2a33a93a2ad36d4fb656e446686f12a, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: f2a33a93a2ad36d4fb656e446686f12a, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south/frame_00.png
+    main: {fileID: 2800000, guid: 0467c345937ad4446a6d53f8849e7a38, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 0467c345937ad4446a6d53f8849e7a38, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south/frame_01.png
+    main: {fileID: 2800000, guid: 9b99d43008303754aa6d8769bb0c278c, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 9b99d43008303754aa6d8769bb0c278c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south/frame_02.png
+    main: {fileID: 2800000, guid: e3454d081a4c4ac4b9963d7047abb40b, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: e3454d081a4c4ac4b9963d7047abb40b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south/frame_03.png
+    main: {fileID: 2800000, guid: 3f14e683afb23ea4dbab516e6b19caa5, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 3f14e683afb23ea4dbab516e6b19caa5, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south/frame_04.png
+    main: {fileID: 2800000, guid: e2ed55313d981e34ea724b5bec9947ca, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: e2ed55313d981e34ea724b5bec9947ca, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south/frame_05.png
+    main: {fileID: 2800000, guid: e47dde2c1b7a6af459aacdc674bcd7ca, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: e47dde2c1b7a6af459aacdc674bcd7ca, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south/frame_06.png
+    main: {fileID: 2800000, guid: 2757887b220e64a4db5542353ec8f872, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 2757887b220e64a4db5542353ec8f872, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south/frame_07.png
+    main: {fileID: 2800000, guid: 49a5b089bd5257542b8b8859b7df07e6, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 49a5b089bd5257542b8b8859b7df07e6, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south/frame_08.png
+    main: {fileID: 2800000, guid: 3f2f63c511107524eb6ff703e2bc52b1, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 3f2f63c511107524eb6ff703e2bc52b1, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-east/frame_00.png
+    main: {fileID: 2800000, guid: 4788b9f0c35590149bacdda99e12dd46, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 4788b9f0c35590149bacdda99e12dd46, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-east/frame_01.png
+    main: {fileID: 2800000, guid: df4fbee3cd5b6aa4dbae7d4369a70ebd, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: df4fbee3cd5b6aa4dbae7d4369a70ebd, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-east/frame_02.png
+    main: {fileID: 2800000, guid: f0fc953b84b17d54b9e05d47dcdaa5a1, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: f0fc953b84b17d54b9e05d47dcdaa5a1, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-east/frame_03.png
+    main: {fileID: 2800000, guid: f5956cc34c247eb41a934ecf07259c54, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: f5956cc34c247eb41a934ecf07259c54, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-east/frame_04.png
+    main: {fileID: 2800000, guid: bcebe8ef2947f794ea942739eeb3f863, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: bcebe8ef2947f794ea942739eeb3f863, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-east/frame_05.png
+    main: {fileID: 2800000, guid: ccc360d0f98deca4892865e27d6fde60, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: ccc360d0f98deca4892865e27d6fde60, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-east/frame_06.png
+    main: {fileID: 2800000, guid: 0ec6a7db9442d1f47850979c1898f2d8, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 0ec6a7db9442d1f47850979c1898f2d8, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-east/frame_07.png
+    main: {fileID: 2800000, guid: 31fdd9f9986147645bf6148bae659ece, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 31fdd9f9986147645bf6148bae659ece, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-east/frame_08.png
+    main: {fileID: 2800000, guid: d95ef78cd668dec4da71ba093f26f3bb, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: d95ef78cd668dec4da71ba093f26f3bb, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-west/frame_00.png
+    main: {fileID: 2800000, guid: 41e1ca4f225f91343a4bedc07125c16c, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 41e1ca4f225f91343a4bedc07125c16c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-west/frame_01.png
+    main: {fileID: 2800000, guid: 01b0d0417ff17d746bee60dcb018980c, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 01b0d0417ff17d746bee60dcb018980c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-west/frame_02.png
+    main: {fileID: 2800000, guid: 2b58210e7185c6e4c9a55ca46eac64d8, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 2b58210e7185c6e4c9a55ca46eac64d8, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-west/frame_03.png
+    main: {fileID: 2800000, guid: f3bc1cb630ce95645b5d0b6cfb22e3f2, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: f3bc1cb630ce95645b5d0b6cfb22e3f2, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-west/frame_04.png
+    main: {fileID: 2800000, guid: acff52a53bc898f4bbc60d9d27e5d32f, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: acff52a53bc898f4bbc60d9d27e5d32f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-west/frame_05.png
+    main: {fileID: 2800000, guid: f54615bb87b67ea47b6e7abb93a88c6a, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: f54615bb87b67ea47b6e7abb93a88c6a, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-west/frame_06.png
+    main: {fileID: 2800000, guid: 28720c020caaed640888c3df47c029d4, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 28720c020caaed640888c3df47c029d4, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-west/frame_07.png
+    main: {fileID: 2800000, guid: 982c872c9f27c004a90c6bf1a5b2fc1d, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 982c872c9f27c004a90c6bf1a5b2fc1d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/south-west/frame_08.png
+    main: {fileID: 2800000, guid: c51c2cefdf740e64193dc7d1c86600ca, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: c51c2cefdf740e64193dc7d1c86600ca, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/west/frame_00.png
+    main: {fileID: 2800000, guid: 2b6707869d37bd0478048ccc44dd33de, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 2b6707869d37bd0478048ccc44dd33de, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/west/frame_01.png
+    main: {fileID: 2800000, guid: d3f6040a5c394344f9d1bffb70c9cc7d, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: d3f6040a5c394344f9d1bffb70c9cc7d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/west/frame_02.png
+    main: {fileID: 2800000, guid: 7268500b8e9d76b4ea143fe9530382a4, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 7268500b8e9d76b4ea143fe9530382a4, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/west/frame_03.png
+    main: {fileID: 2800000, guid: 209f6aee6fde95e4e99845be0f531512, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 209f6aee6fde95e4e99845be0f531512, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/west/frame_04.png
+    main: {fileID: 2800000, guid: 3a17cc206b5a09d418e0757fa0be6313, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 3a17cc206b5a09d418e0757fa0be6313, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/west/frame_05.png
+    main: {fileID: 2800000, guid: adbc8550d18869b43a7a00bd90eb062e, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: adbc8550d18869b43a7a00bd90eb062e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/west/frame_06.png
+    main: {fileID: 2800000, guid: 2862cc7e127427740ad985bcbbe985a4, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 2862cc7e127427740ad985bcbbe985a4, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/west/frame_07.png
+    main: {fileID: 2800000, guid: f677ec0eb606d0049a6c245dc67b701b, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: f677ec0eb606d0049a6c245dc67b701b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Idle/west/frame_08.png
+    main: {fileID: 2800000, guid: 4bde2a4d34bd5f8448d8b833729d7453, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 4bde2a4d34bd5f8448d8b833729d7453, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Stand/east.png
+    main: {fileID: 2800000, guid: a413deb25e332b544808fc102218f62a, type: 3}
+    subAssets:
+    - {fileID: -2097619832946416524, guid: a413deb25e332b544808fc102218f62a, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Stand/north-east.png
+    main: {fileID: 2800000, guid: e8ac184445de9314ea9266fd7bde86cb, type: 3}
+    subAssets:
+    - {fileID: -206670225839568205, guid: e8ac184445de9314ea9266fd7bde86cb, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Stand/north-west.png
+    main: {fileID: 2800000, guid: 209989c5f8e98ab48ac123eccf27f15d, type: 3}
+    subAssets:
+    - {fileID: 539946027851580950, guid: 209989c5f8e98ab48ac123eccf27f15d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Stand/north.png
+    main: {fileID: 2800000, guid: edc7f582500d6a343831551a561f3803, type: 3}
+    subAssets:
+    - {fileID: 4814271557941635497, guid: edc7f582500d6a343831551a561f3803, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Stand/south-east.png
+    main: {fileID: 2800000, guid: 700d6829936a07e459b6c407f75e71ae, type: 3}
+    subAssets:
+    - {fileID: -8959435104959665722, guid: 700d6829936a07e459b6c407f75e71ae, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Stand/south-west.png
+    main: {fileID: 2800000, guid: e304cba04a29ce5459d1c8f0471aa6a0, type: 3}
+    subAssets:
+    - {fileID: -1505471383403432660, guid: e304cba04a29ce5459d1c8f0471aa6a0, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Stand/south.png
+    main: {fileID: 2800000, guid: 90d9835712a86554a94bba0fad9b1206, type: 3}
+    subAssets:
+    - {fileID: 2324236343598682440, guid: 90d9835712a86554a94bba0fad9b1206, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Stand/west.png
+    main: {fileID: 2800000, guid: d6af7693477e05443b2ff774baa2cca0, type: 3}
+    subAssets:
+    - {fileID: 3373983171478037719, guid: d6af7693477e05443b2ff774baa2cca0, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/east/frame_00.png
+    main: {fileID: 2800000, guid: beb22e5cc6a17f447a4d97ee0976f5be, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: beb22e5cc6a17f447a4d97ee0976f5be, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/east/frame_01.png
+    main: {fileID: 2800000, guid: 4e322acf1c9b21c4ba270f37ef781654, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 4e322acf1c9b21c4ba270f37ef781654, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/east/frame_02.png
+    main: {fileID: 2800000, guid: 1a577a748c0f5794bb3500397289ba59, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 1a577a748c0f5794bb3500397289ba59, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/east/frame_03.png
+    main: {fileID: 2800000, guid: 408265ecff436814184f4c015f935b3f, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 408265ecff436814184f4c015f935b3f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/east/frame_04.png
+    main: {fileID: 2800000, guid: 44e8fd2d87c68f94caf8b445dbeae686, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 44e8fd2d87c68f94caf8b445dbeae686, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/east/frame_05.png
+    main: {fileID: 2800000, guid: 8566f9c52112e164d97b5cdf50f28266, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 8566f9c52112e164d97b5cdf50f28266, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/east/frame_06.png
+    main: {fileID: 2800000, guid: 34a4fb1c919604a4d957a90af0d0694b, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 34a4fb1c919604a4d957a90af0d0694b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/east/frame_07.png
+    main: {fileID: 2800000, guid: 2cbf938d6d2971b4599d066c0ed63cd1, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 2cbf938d6d2971b4599d066c0ed63cd1, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/east/frame_08.png
+    main: {fileID: 2800000, guid: a114ff324db817646b7a101fe9d41ce3, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: a114ff324db817646b7a101fe9d41ce3, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north/frame_00.png
+    main: {fileID: 2800000, guid: f6ba314ebf8a78542b5bc32db11a4082, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: f6ba314ebf8a78542b5bc32db11a4082, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north/frame_01.png
+    main: {fileID: 2800000, guid: 2d6fb2d45e6396e458e82f9185531afb, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 2d6fb2d45e6396e458e82f9185531afb, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north/frame_02.png
+    main: {fileID: 2800000, guid: 5b5c2e61c5d4976498ac17d308a412c6, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 5b5c2e61c5d4976498ac17d308a412c6, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north/frame_03.png
+    main: {fileID: 2800000, guid: 5d3cd77e60ac2fc45804b9b2b82fce5c, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 5d3cd77e60ac2fc45804b9b2b82fce5c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north/frame_04.png
+    main: {fileID: 2800000, guid: 46d2d7fa4bc8e93429d44d6021a916f9, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 46d2d7fa4bc8e93429d44d6021a916f9, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north/frame_05.png
+    main: {fileID: 2800000, guid: c1ab08707a857c44994fb6e38416b6ae, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: c1ab08707a857c44994fb6e38416b6ae, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north/frame_06.png
+    main: {fileID: 2800000, guid: 1ddb8bc6b0f6cff43a4455db060f9bc8, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 1ddb8bc6b0f6cff43a4455db060f9bc8, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north/frame_07.png
+    main: {fileID: 2800000, guid: 59ccc166e469ad54bbb2a0b6aaf5f765, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 59ccc166e469ad54bbb2a0b6aaf5f765, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north/frame_08.png
+    main: {fileID: 2800000, guid: 2d2575d63538db441a172300a10eefb2, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 2d2575d63538db441a172300a10eefb2, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-east/frame_00.png
+    main: {fileID: 2800000, guid: fe7690ff49d6962408914dcabc435c55, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: fe7690ff49d6962408914dcabc435c55, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-east/frame_01.png
+    main: {fileID: 2800000, guid: fca4eeac17202e743aa0ce8eff1d35d2, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: fca4eeac17202e743aa0ce8eff1d35d2, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-east/frame_02.png
+    main: {fileID: 2800000, guid: 79850e77b1d5d5848ab4ddefe69adf32, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 79850e77b1d5d5848ab4ddefe69adf32, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-east/frame_03.png
+    main: {fileID: 2800000, guid: dfd88c090ce67ef4cb511641068c7077, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: dfd88c090ce67ef4cb511641068c7077, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-east/frame_04.png
+    main: {fileID: 2800000, guid: abb45be0e7a489944a7916b5eab50cee, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: abb45be0e7a489944a7916b5eab50cee, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-east/frame_05.png
+    main: {fileID: 2800000, guid: f61b4e2b4dd0e1141b5e0e526195a158, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: f61b4e2b4dd0e1141b5e0e526195a158, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-east/frame_06.png
+    main: {fileID: 2800000, guid: a21cfce530661ae428db808f1a4c5e81, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: a21cfce530661ae428db808f1a4c5e81, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-east/frame_07.png
+    main: {fileID: 2800000, guid: ee70f88c8d1903c419f081896f1a888b, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: ee70f88c8d1903c419f081896f1a888b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-east/frame_08.png
+    main: {fileID: 2800000, guid: c4ac3040dd1cb5b43abda498668be878, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: c4ac3040dd1cb5b43abda498668be878, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-west/frame_00.png
+    main: {fileID: 2800000, guid: 9e5d60c8054c3fe45a172b180349075e, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 9e5d60c8054c3fe45a172b180349075e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-west/frame_01.png
+    main: {fileID: 2800000, guid: 4081299fd79d0764e8b240c66869bda3, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 4081299fd79d0764e8b240c66869bda3, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-west/frame_02.png
+    main: {fileID: 2800000, guid: 22cbef991121cb34e8e0c04ac8494493, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 22cbef991121cb34e8e0c04ac8494493, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-west/frame_03.png
+    main: {fileID: 2800000, guid: 42d16d554102071489f2e28b4a200c1e, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 42d16d554102071489f2e28b4a200c1e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-west/frame_04.png
+    main: {fileID: 2800000, guid: ae720ad47d9a1a449b7834af6dbb8713, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: ae720ad47d9a1a449b7834af6dbb8713, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-west/frame_05.png
+    main: {fileID: 2800000, guid: 97ec9e2c45826f349828ee21bfabc068, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 97ec9e2c45826f349828ee21bfabc068, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-west/frame_06.png
+    main: {fileID: 2800000, guid: b0532ade79f06424894afb08e9c5b8a7, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: b0532ade79f06424894afb08e9c5b8a7, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-west/frame_07.png
+    main: {fileID: 2800000, guid: f007f0063df18ee4db4ff1585baf8285, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: f007f0063df18ee4db4ff1585baf8285, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/north-west/frame_08.png
+    main: {fileID: 2800000, guid: 8fddf337568f9cd4585c354716d438e5, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 8fddf337568f9cd4585c354716d438e5, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south/frame_00.png
+    main: {fileID: 2800000, guid: cc13b478413dfcd43b99bb33f664a988, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: cc13b478413dfcd43b99bb33f664a988, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south/frame_01.png
+    main: {fileID: 2800000, guid: dcd29e4d373e2b14db3cc7f282b49769, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: dcd29e4d373e2b14db3cc7f282b49769, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south/frame_02.png
+    main: {fileID: 2800000, guid: a78aa7b64eca5ce45a8ad78bb8c5a119, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: a78aa7b64eca5ce45a8ad78bb8c5a119, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south/frame_03.png
+    main: {fileID: 2800000, guid: 19cc5014c0d334d45bf2c50cd09c9312, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: 19cc5014c0d334d45bf2c50cd09c9312, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south/frame_04.png
+    main: {fileID: 2800000, guid: a9fbfc8bd001a514b883824975c28d74, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: a9fbfc8bd001a514b883824975c28d74, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south/frame_05.png
+    main: {fileID: 2800000, guid: c1900cb78dabcc1449a7388fc1d3fad9, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: c1900cb78dabcc1449a7388fc1d3fad9, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south/frame_06.png
+    main: {fileID: 2800000, guid: 3e7580b5797a33744937074459ce21e1, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 3e7580b5797a33744937074459ce21e1, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south/frame_07.png
+    main: {fileID: 2800000, guid: 35a457fa437156a4592449d38d76a19b, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 35a457fa437156a4592449d38d76a19b, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south/frame_08.png
+    main: {fileID: 2800000, guid: 265c4533eded82b4cbc5b66e2a49b68e, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 265c4533eded82b4cbc5b66e2a49b68e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-east/frame_00.png
+    main: {fileID: 2800000, guid: b42632dfb3b120041bb21800b7d5cea9, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: b42632dfb3b120041bb21800b7d5cea9, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-east/frame_01.png
+    main: {fileID: 2800000, guid: 6e2e5a2b7e5062e4db50581ae461fb11, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 6e2e5a2b7e5062e4db50581ae461fb11, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-east/frame_02.png
+    main: {fileID: 2800000, guid: f956a3d906919834cb92f8e3756f83ef, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: f956a3d906919834cb92f8e3756f83ef, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-east/frame_03.png
+    main: {fileID: 2800000, guid: b26f3c6a9ada61a4598e350e75c7e3fb, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: b26f3c6a9ada61a4598e350e75c7e3fb, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-east/frame_04.png
+    main: {fileID: 2800000, guid: 3c6871ffb613c2d449cd58135ea990d3, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 3c6871ffb613c2d449cd58135ea990d3, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-east/frame_05.png
+    main: {fileID: 2800000, guid: 19afbefc8cabb9b40b813bd6c299ab9d, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 19afbefc8cabb9b40b813bd6c299ab9d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-east/frame_06.png
+    main: {fileID: 2800000, guid: f0de57dd714ca1445863057611b18b3d, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: f0de57dd714ca1445863057611b18b3d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-east/frame_07.png
+    main: {fileID: 2800000, guid: a4204dc972d93ee4f84b0da2b3e8ce3f, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: a4204dc972d93ee4f84b0da2b3e8ce3f, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-east/frame_08.png
+    main: {fileID: 2800000, guid: e27f6d305a9f6c940a667dd8e5e7e5a9, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: e27f6d305a9f6c940a667dd8e5e7e5a9, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-west/frame_00.png
+    main: {fileID: 2800000, guid: 331e85feefd7aaa46b87060cf57e8009, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: 331e85feefd7aaa46b87060cf57e8009, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-west/frame_01.png
+    main: {fileID: 2800000, guid: 13aeb0fa2b96fc348861d92ae681aa92, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: 13aeb0fa2b96fc348861d92ae681aa92, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-west/frame_02.png
+    main: {fileID: 2800000, guid: 6fcc07d448a074946afff314ad5b9fb7, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 6fcc07d448a074946afff314ad5b9fb7, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-west/frame_03.png
+    main: {fileID: 2800000, guid: dd9a69b389f489a47be8921fdf152d96, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: dd9a69b389f489a47be8921fdf152d96, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-west/frame_04.png
+    main: {fileID: 2800000, guid: 2660d7f547abc5941b67d1b2fe319692, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 2660d7f547abc5941b67d1b2fe319692, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-west/frame_05.png
+    main: {fileID: 2800000, guid: d9ca56a8d3723ec449a12c70ca2ea4aa, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: d9ca56a8d3723ec449a12c70ca2ea4aa, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-west/frame_06.png
+    main: {fileID: 2800000, guid: 14b3938a31db6d540a418876385fbcc5, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 14b3938a31db6d540a418876385fbcc5, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-west/frame_07.png
+    main: {fileID: 2800000, guid: 9abde53f9a0446544adfef9849590966, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 9abde53f9a0446544adfef9849590966, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/south-west/frame_08.png
+    main: {fileID: 2800000, guid: 095a6fa673a970f44aefa5a72fed8d1e, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 095a6fa673a970f44aefa5a72fed8d1e, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/west/frame_00.png
+    main: {fileID: 2800000, guid: e9cf94db25275f6408e4d9bdc37a4659, type: 3}
+    subAssets:
+    - {fileID: -523376846876485390, guid: e9cf94db25275f6408e4d9bdc37a4659, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/west/frame_01.png
+    main: {fileID: 2800000, guid: e60db657d3ec4cb4abd2368dd3b01945, type: 3}
+    subAssets:
+    - {fileID: 8961046758033588176, guid: e60db657d3ec4cb4abd2368dd3b01945, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/west/frame_02.png
+    main: {fileID: 2800000, guid: 491b617df275cc144ad22e78a30620de, type: 3}
+    subAssets:
+    - {fileID: -2958872766370934721, guid: 491b617df275cc144ad22e78a30620de, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/west/frame_03.png
+    main: {fileID: 2800000, guid: e5d6467057ea547438bc09567668f5f4, type: 3}
+    subAssets:
+    - {fileID: 5308451747233082714, guid: e5d6467057ea547438bc09567668f5f4, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/west/frame_04.png
+    main: {fileID: 2800000, guid: 9f00e642fd6ca3a4eb3ff4246622656c, type: 3}
+    subAssets:
+    - {fileID: 1505775242267135727, guid: 9f00e642fd6ca3a4eb3ff4246622656c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/west/frame_05.png
+    main: {fileID: 2800000, guid: 41b1cb070b901c349b52466926310680, type: 3}
+    subAssets:
+    - {fileID: -7239393328269180115, guid: 41b1cb070b901c349b52466926310680, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/west/frame_06.png
+    main: {fileID: 2800000, guid: 7744d8eb3dcbe90499049fa412184faa, type: 3}
+    subAssets:
+    - {fileID: 3625106821771087868, guid: 7744d8eb3dcbe90499049fa412184faa, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/west/frame_07.png
+    main: {fileID: 2800000, guid: 883224c70781c2f4fbb258e7c96ce01d, type: 3}
+    subAssets:
+    - {fileID: 5402894456046437649, guid: 883224c70781c2f4fbb258e7c96ce01d, type: 3}
+  - path: Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/WithShadow/Walk/west/frame_08.png
+    main: {fileID: 2800000, guid: 403246692b625714fbae638c1c25761c, type: 3}
+    subAssets:
+    - {fileID: -8158844922865199286, guid: 403246692b625714fbae638c1c25761c, type: 3}
+  - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Prefabs/Characters/Merchant.prefab
+    main: {fileID: 5517621743529858905, guid: 2a1348ab54cc9414ea567e9179bda79b, type: 3}
+    subAssets: []
+  - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Characters/merchant/idle/down_0.png
+    main: {fileID: 2800000, guid: 6aa933cccd98a434abbc9659b5a89919, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 6aa933cccd98a434abbc9659b5a89919, type: 3}
+  - path: Assets/_Game/InternalAssets/Traps/trap_spirit.png
+    main: {fileID: 2800000, guid: 16a3db7df1ee49ad884745cbff16f767, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 16a3db7df1ee49ad884745cbff16f767, type: 3}
+  - path: Assets/_Game/InternalAssets/Traps/trap_mine.png
+    main: {fileID: 2800000, guid: 4c368405510b41bc8b506467111286b3, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 4c368405510b41bc8b506467111286b3, type: 3}
+  - path: Assets/_Game/InternalAssets/Traps/trap_sticky.png
+    main: {fileID: 2800000, guid: 9d26f0f6027e4e2bbbcbf3488fa754c0, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 9d26f0f6027e4e2bbbcbf3488fa754c0, type: 3}
+  - path: Assets/_Game/InternalAssets/Traps/room_buy.png
+    main: {fileID: 2800000, guid: c4d2f28cd0ba4dd3bf58c8f7153b4193, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: c4d2f28cd0ba4dd3bf58c8f7153b4193, type: 3}
+  - path: Assets/_Game/InternalAssets/Traps/slot_box.png
+    main: {fileID: 2800000, guid: 4d934894898d475a9b1c2afce4405f86, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 4d934894898d475a9b1c2afce4405f86, type: 3}
+  - path: Assets/_Game/InternalAssets/Traps/trap_spike_icon.png
+    main: {fileID: 2800000, guid: ba04ab680c8042bb974f5a076a29df0a, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: ba04ab680c8042bb974f5a076a29df0a, type: 3}
+  - path: Assets/_Game/InternalAssets/Traps/trap_spirit_icon.png
+    main: {fileID: 2800000, guid: 43b92f6d960743b5a0d2ceec78a9da5e, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 43b92f6d960743b5a0d2ceec78a9da5e, type: 3}
+  - path: Assets/_Game/InternalAssets/Traps/trap_mine_icon.png
+    main: {fileID: 2800000, guid: 55b6b8d90f2b47a7a8b1bf074cfc33d0, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 55b6b8d90f2b47a7a8b1bf074cfc33d0, type: 3}
+  - path: Assets/_Game/InternalAssets/Traps/trap_sticky_icon.png
+    main: {fileID: 2800000, guid: c3b86888748049beb3e3809c58b60d20, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: c3b86888748049beb3e3809c58b60d20, type: 3}
+  - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Tiles/wall_pillar.png
+    main: {fileID: 2800000, guid: f42c4a11ec27fb34ead0836a1c72144a, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: f42c4a11ec27fb34ead0836a1c72144a, type: 3}
   - path: Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Characters/goblin/idle/down_0.png
     main: {fileID: 2800000, guid: 7da6b1fe577cad449929ec98d95bd34e, type: 3}
     subAssets:
@@ -46,70 +1988,104 @@ MonoBehaviour:
   - path: Assets/_Game/InternalAssets/Frame 61.png
     main: {fileID: 2800000, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
     subAssets:
-    - {fileID: -8942886369186947870, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: -8084273155479039942, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: -7910082873967325320, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: -6872297390563391755, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: -6284668997836667068, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: -6234862557566520978, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: -6041179261999898901, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: -5860330182125523964, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: -3453035641704689465, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: -3196397971821877137, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: -3185663484864709741, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: -2988554458543197421, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: -1581618312351837819, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
     - {fileID: -168432809526816980, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: -107535560633518982, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: 383645836448737680, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: 1232050934714052924, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: -2988554458543197421, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
     - {fileID: 1525803202895955610, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: 3724051488651759524, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: 3779849365346482930, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: 3914932417355257181, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: 4059945962575876491, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: 4540538041607923918, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: 6125823513456083432, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: -1581618312351837819, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
     - {fileID: 6299214599261039054, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: 6998628631722268903, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: 7665987529139012993, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: -8084273155479039942, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
     - {fileID: 7849271092960042331, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
-    - {fileID: 8000838443366865535, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: -3453035641704689465, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: 3779849365346482930, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: -3185663484864709741, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: -5860330182125523964, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: 4059945962575876491, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: -6284668997836667068, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: 3914932417355257181, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: -6872297390563391755, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: -7910082873967325320, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: 6125823513456083432, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: -6234862557566520978, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: -3196397971821877137, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: 4540538041607923918, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: 383645836448737680, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: 6998628631722268903, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
     - {fileID: 8367548727326562205, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
     - {fileID: 8432007226476252852, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: -8942886369186947870, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: -6041179261999898901, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: 7665987529139012993, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: 1232050934714052924, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: -107535560633518982, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: 8000838443366865535, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+    - {fileID: 3724051488651759524, guid: a1c7576c178d5a74ea07d97c9f48b0f6, type: 3}
+  - path: Assets/_Game/InternalAssets/Frame 61_hud.png
+    main: {fileID: 2800000, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    subAssets:
+    - {fileID: -168432809526816980, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: -2988554458543197421, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 1525803202895955610, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: -1581618312351837819, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 6299214599261039054, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: -8084273155479039942, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 7849271092960042331, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: -3453035641704689465, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 3779849365346482930, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: -3185663484864709741, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: -5860330182125523964, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 4059945962575876491, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: -6284668997836667068, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 3914932417355257181, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: -6872297390563391755, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: -7910082873967325320, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 6125823513456083432, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: -6234862557566520978, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: -3196397971821877137, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 4540538041607923918, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 383645836448737680, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 6998628631722268903, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 8367548727326562205, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 8432007226476252852, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: -8942886369186947870, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: -6041179261999898901, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 7665987529139012993, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 1232050934714052924, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: -107535560633518982, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 8000838443366865535, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
+    - {fileID: 3724051488651759524, guid: 45ec8e7185c740369c799ffb1e534b78, type: 3}
   - path: Assets/_Game/InternalAssets/Frame 64.png
     main: {fileID: 2800000, guid: f2fa576f5aa7bc844b1983ca1355d1d0, type: 3}
     subAssets:
+    - {fileID: 1795313884571859504, guid: f2fa576f5aa7bc844b1983ca1355d1d0, type: 3}
     - {fileID: -8612900123232860941, guid: f2fa576f5aa7bc844b1983ca1355d1d0, type: 3}
     - {fileID: -2722277492936663813, guid: f2fa576f5aa7bc844b1983ca1355d1d0, type: 3}
     - {fileID: 1005910088749233537, guid: f2fa576f5aa7bc844b1983ca1355d1d0, type: 3}
-    - {fileID: 1795313884571859504, guid: f2fa576f5aa7bc844b1983ca1355d1d0, type: 3}
   - path: Assets/_Game/InternalAssets/Frame 7.png
     main: {fileID: 2800000, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
     subAssets:
-    - {fileID: -8177743707768080411, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-    - {fileID: -6991123247401807765, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-    - {fileID: -5629073347443685593, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-    - {fileID: -5080451990949499070, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-    - {fileID: -4483173830572164514, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-    - {fileID: -4264294345147402232, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-    - {fileID: -3193943338120266107, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-    - {fileID: -2601959475790026006, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
     - {fileID: -1499900109277536864, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-    - {fileID: -959735044253177555, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-    - {fileID: -949533252679330466, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-    - {fileID: -475741618239871938, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-    - {fileID: 351973500326076512, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-    - {fileID: 2074224391718163736, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-    - {fileID: 2477677363991104084, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
     - {fileID: 2638761518035780015, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-    - {fileID: 2843086202274223947, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+    - {fileID: -3193943338120266107, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
     - {fileID: 4449099852622891569, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
     - {fileID: 4805588727073748608, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+    - {fileID: -4264294345147402232, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+    - {fileID: -959735044253177555, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+    - {fileID: -6991123247401807765, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+    - {fileID: 2074224391718163736, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+    - {fileID: -5629073347443685593, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
     - {fileID: 4871682636698472173, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-    - {fileID: 7057608853431271283, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
     - {fileID: 8081708521415214481, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
-  - path: "Assets/_Game/InternalAssets/\uBCF4\uAD00\uD568/\uBCF4\uAD00\uD568.png"
+    - {fileID: 351973500326076512, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+    - {fileID: -949533252679330466, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+    - {fileID: 7057608853431271283, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+    - {fileID: -8177743707768080411, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+    - {fileID: -475741618239871938, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+    - {fileID: 2843086202274223947, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+    - {fileID: -2601959475790026006, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+    - {fileID: 2477677363991104084, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+    - {fileID: -4483173830572164514, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+    - {fileID: -5080451990949499070, guid: b162ecf71c765e34d9b301c094507a65, type: 3}
+  - path: "Assets/_Game/InternalAssets/Inventory/\uBCF4\uAD00\uD568.png"
     main: {fileID: 2800000, guid: 704bd4a6b96decf419842811fa41dd0e, type: 3}
     subAssets:
     - {fileID: -9102364180506740220, guid: 704bd4a6b96decf419842811fa41dd0e, type: 3}
@@ -118,7 +2094,7 @@ MonoBehaviour:
     - {fileID: -2257199302456717037, guid: 704bd4a6b96decf419842811fa41dd0e, type: 3}
     - {fileID: -689732048478734702, guid: 704bd4a6b96decf419842811fa41dd0e, type: 3}
     - {fileID: 3595959906430991114, guid: 704bd4a6b96decf419842811fa41dd0e, type: 3}
-  - path: "Assets/_Game/InternalAssets/\uBCF4\uAD00\uD568/Frame 6.png"
+  - path: Assets/_Game/InternalAssets/Inventory/Frame 6.png
     main: {fileID: 2800000, guid: 4edd24311af1d514e8e1bd65ded8254d, type: 3}
     subAssets:
     - {fileID: -9062711172055231000, guid: 4edd24311af1d514e8e1bd65ded8254d, type: 3}
@@ -143,7 +2119,7 @@ MonoBehaviour:
     - {fileID: 5725222549433765664, guid: 4edd24311af1d514e8e1bd65ded8254d, type: 3}
     - {fileID: 7393553111090135311, guid: 4edd24311af1d514e8e1bd65ded8254d, type: 3}
     - {fileID: 7769866548954299147, guid: 4edd24311af1d514e8e1bd65ded8254d, type: 3}
-  - path: "Assets/_Game/InternalAssets/\uBCF4\uAD00\uD568/Frame 11.png"
+  - path: Assets/_Game/InternalAssets/Inventory/Frame 11.png
     main: {fileID: 2800000, guid: bbefe200871060942a7956befdaee072, type: 3}
     subAssets:
     - {fileID: -7681134565299966110, guid: bbefe200871060942a7956befdaee072, type: 3}
@@ -169,26 +2145,66 @@ MonoBehaviour:
     - {fileID: 6655067998128302178, guid: bbefe200871060942a7956befdaee072, type: 3}
     - {fileID: 6983912287021189665, guid: bbefe200871060942a7956befdaee072, type: 3}
     - {fileID: 8183722623175846178, guid: bbefe200871060942a7956befdaee072, type: 3}
-  - path: "Assets/_Game/InternalAssets/\uBCF4\uAD00\uD568/Frame 29.png"
+  - path: Assets/_Game/InternalAssets/Inventory/Frame 29.png
     main: {fileID: 2800000, guid: 7e573a6807ec58d469a188e14bada9d8, type: 3}
     subAssets:
     - {fileID: -3771544434552693020, guid: 7e573a6807ec58d469a188e14bada9d8, type: 3}
-  - path: "Assets/_Game/InternalAssets/\uBCF4\uAD00\uD568/image 83.png"
+  - path: Assets/_Game/InternalAssets/Inventory/image 83.png
     main: {fileID: 2800000, guid: 1dd8cd2360a0ca241982e5100128d2c8, type: 3}
     subAssets:
     - {fileID: -4295745122836614774, guid: 1dd8cd2360a0ca241982e5100128d2c8, type: 3}
-  - path: "Assets/_Game/InternalAssets/\uBCF4\uAD00\uD568/image 84.png"
+  - path: Assets/_Game/InternalAssets/Inventory/image 84.png
     main: {fileID: 2800000, guid: 0a54a1736f448c24d816c0213ab131a6, type: 3}
     subAssets:
     - {fileID: 1029661276091759382, guid: 0a54a1736f448c24d816c0213ab131a6, type: 3}
-  - path: "Assets/_Game/InternalAssets/\uBCF4\uAD00\uD568/image 101.png"
+  - path: Assets/_Game/InternalAssets/Inventory/image 101.png
     main: {fileID: 2800000, guid: 6dd9e93689b133d46b92b2cc69fb0b09, type: 3}
     subAssets:
     - {fileID: 5257384840434419513, guid: 6dd9e93689b133d46b92b2cc69fb0b09, type: 3}
-  - path: "Assets/_Game/InternalAssets/\uBCF4\uAD00\uD568/_\uB808\uC774\uC5B4_1.png"
+  - path: "Assets/_Game/InternalAssets/Inventory/_\uB808\uC774\uC5B4_1.png"
     main: {fileID: 2800000, guid: 0c2f554b64ba1804f99936dd91cac067, type: 3}
     subAssets:
     - {fileID: 70190572986340529, guid: 0c2f554b64ba1804f99936dd91cac067, type: 3}
+  - path: Assets/_Game/InternalAssets/Inventory/storage_slot_empty.png
+    main: {fileID: 2800000, guid: 575ffa0281f14d4880e6f3ede89f853a, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 575ffa0281f14d4880e6f3ede89f853a, type: 3}
+  - path: Assets/_Game/InternalAssets/Inventory/storage_slot_filled.png
+    main: {fileID: 2800000, guid: 8754ce9f3d3e46e3be0b97826c2fc8b1, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 8754ce9f3d3e46e3be0b97826c2fc8b1, type: 3}
+  - path: Assets/_Game/InternalAssets/Inventory/storage_slot_selected.png
+    main: {fileID: 2800000, guid: f2b0c30bdc2d4992958244d17ffd20a2, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: f2b0c30bdc2d4992958244d17ffd20a2, type: 3}
+  - path: Assets/_Game/InternalAssets/Inventory/storage_detail.png
+    main: {fileID: 2800000, guid: 6c24ecaa11074a4f9fb4793fc2316ad4, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 6c24ecaa11074a4f9fb4793fc2316ad4, type: 3}
+  - path: Assets/_Game/InternalAssets/Inventory/storage_tab_arrow.png
+    main: {fileID: 2800000, guid: 56051272aad541329c8a72e3b0271e35, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 56051272aad541329c8a72e3b0271e35, type: 3}
+  - path: Assets/_Game/InternalAssets/Inventory/storage_tab_weapon.png
+    main: {fileID: 2800000, guid: bcbe7442a43b469a904af22d96497523, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: bcbe7442a43b469a904af22d96497523, type: 3}
+  - path: Assets/_Game/InternalAssets/Inventory/storage_tab_armor.png
+    main: {fileID: 2800000, guid: cb9fcfd207814372b973771b846a1373, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: cb9fcfd207814372b973771b846a1373, type: 3}
+  - path: Assets/_Game/InternalAssets/Inventory/storage_tab_food.png
+    main: {fileID: 2800000, guid: 6f3e14bbe29e470ea521891268f2a387, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 6f3e14bbe29e470ea521891268f2a387, type: 3}
+  - path: Assets/_Game/InternalAssets/Inventory/storage_tab_gift.png
+    main: {fileID: 2800000, guid: d39bf11b7eb840799122de998194d7cb, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: d39bf11b7eb840799122de998194d7cb, type: 3}
+  - path: Assets/_Game/InternalAssets/Inventory/storage_tab_other.png
+    main: {fileID: 2800000, guid: df962e61aa6843d9b77b6c4212ff969e, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: df962e61aa6843d9b77b6c4212ff969e, type: 3}
   - path: "Assets/_Game/InternalAssets/\uC6B4\uC601\uAE30\uB85D/\uC6B4\uC601 \uAE30\uB85D.png"
     main: {fileID: 2800000, guid: 959d210d6f8480a40b149ac085715edb, type: 3}
     subAssets:
@@ -334,7 +2350,7 @@ MonoBehaviour:
     main: {fileID: 2800000, guid: 2943284db742bbd4c8557fb5203ada76, type: 3}
     subAssets:
     - {fileID: 70190572986340529, guid: 2943284db742bbd4c8557fb5203ada76, type: 3}
-  - path: "Assets/_Game/InternalAssets/_\uB808\uC774\uC5B4_1.png"
+  - path: "Assets/_Game/InternalAssets/Lobby/_\uB808\uC774\uC5B4_1.png"
     main: {fileID: 2800000, guid: 8792e70348fc0564d98492b259b6a584, type: 3}
     subAssets:
     - {fileID: -8931769259915327884, guid: 8792e70348fc0564d98492b259b6a584, type: 3}
@@ -353,15 +2369,396 @@ MonoBehaviour:
     - {fileID: 4961344875656541598, guid: 8792e70348fc0564d98492b259b6a584, type: 3}
     - {fileID: 5220136350223083807, guid: 8792e70348fc0564d98492b259b6a584, type: 3}
     - {fileID: 7644443481363907982, guid: 8792e70348fc0564d98492b259b6a584, type: 3}
-  - path: Assets/_Game/InternalAssets/dungeon_1920x1080.png
-    main: {fileID: 2800000, guid: 4dd568f39a0776741b3fad226776d515, type: 3}
+  - path: "Assets/_Game/InternalAssets/Title/_\uB808\uC774\uC5B4_1.png"
+    main: {fileID: 2800000, guid: c10e8a6974b6efe46853c49bee9320c6, type: 3}
     subAssets:
-    - {fileID: -7643896553722096639, guid: 4dd568f39a0776741b3fad226776d515, type: 3}
-  - path: Assets/_Game/InternalAssets/goblin_front.png
+    - {fileID: 70190572986340529, guid: c10e8a6974b6efe46853c49bee9320c6, type: 3}
+    - {fileID: -1597550832414019030, guid: c10e8a6974b6efe46853c49bee9320c6, type: 3}
+    - {fileID: 192199527552555476, guid: c10e8a6974b6efe46853c49bee9320c6, type: 3}
+    - {fileID: -6551893885701049646, guid: c10e8a6974b6efe46853c49bee9320c6, type: 3}
+    - {fileID: 3293410048247097797, guid: c10e8a6974b6efe46853c49bee9320c6, type: 3}
+    - {fileID: -8931769259915327884, guid: c10e8a6974b6efe46853c49bee9320c6, type: 3}
+    - {fileID: 7644443481363907982, guid: c10e8a6974b6efe46853c49bee9320c6, type: 3}
+    - {fileID: 381406397418543038, guid: c10e8a6974b6efe46853c49bee9320c6, type: 3}
+    - {fileID: 5220136350223083807, guid: c10e8a6974b6efe46853c49bee9320c6, type: 3}
+    - {fileID: 4961344875656541598, guid: c10e8a6974b6efe46853c49bee9320c6, type: 3}
+    - {fileID: -7243144968942038916, guid: c10e8a6974b6efe46853c49bee9320c6, type: 3}
+    - {fileID: 794136170427305595, guid: c10e8a6974b6efe46853c49bee9320c6, type: 3}
+    - {fileID: 4783800731544822865, guid: c10e8a6974b6efe46853c49bee9320c6, type: 3}
+  - path: Assets/_Game/InternalAssets/Title/image 148.png
+    main: {fileID: 2800000, guid: e54cd8ff3008cea4599e8f8672a1201b, type: 3}
+    subAssets:
+    - {fileID: 4148587786327462358, guid: e54cd8ff3008cea4599e8f8672a1201b, type: 3}
+  - path: Assets/_Game/InternalAssets/Title/image 158.png
+    main: {fileID: 2800000, guid: 3c64fc1bb6f9a7046bb4304c673ddc45, type: 3}
+    subAssets:
+    - {fileID: 4229044712414265661, guid: 3c64fc1bb6f9a7046bb4304c673ddc45, type: 3}
+    - {fileID: 1506560926519894724, guid: 3c64fc1bb6f9a7046bb4304c673ddc45, type: 3}
+  - path: Assets/_Game/InternalAssets/Title/image 203.png
+    main: {fileID: 2800000, guid: 2dc769419bcab91458ca18769643f149, type: 3}
+    subAssets:
+    - {fileID: -210642976556115752, guid: 2dc769419bcab91458ca18769643f149, type: 3}
+  - path: Assets/_Game/InternalAssets/Title/Frame 74.png
+    main: {fileID: 2800000, guid: 57b3be67eead81b4e80f9c3ea870a400, type: 3}
+    subAssets:
+    - {fileID: 8761240011196768598, guid: 57b3be67eead81b4e80f9c3ea870a400, type: 3}
+  - path: Assets/_Game/InternalAssets/Title/Frame 75.png
+    main: {fileID: 2800000, guid: 1b178606f9c95314f82a28ecb5529040, type: 3}
+    subAssets:
+    - {fileID: -1680566680308144898, guid: 1b178606f9c95314f82a28ecb5529040, type: 3}
+  - path: Assets/_Game/InternalAssets/Title/Frame 76.png
+    main: {fileID: 2800000, guid: 86e0eb8ff3fa78649a95c16ff90550db, type: 3}
+    subAssets:
+    - {fileID: -4373920716103201160, guid: 86e0eb8ff3fa78649a95c16ff90550db, type: 3}
+  - path: Assets/_Game/InternalAssets/Title/Frame 77.png
+    main: {fileID: 2800000, guid: 3b7a4a7ca38068944a6c5952ef36e5e0, type: 3}
+    subAssets:
+    - {fileID: 4293912555441953248, guid: 3b7a4a7ca38068944a6c5952ef36e5e0, type: 3}
+  - path: Assets/_Game/InternalAssets/Title/Frame 78.png
+    main: {fileID: 2800000, guid: bd9290fac8fbbbb4bb6922ef5c8948a2, type: 3}
+    subAssets:
+    - {fileID: 6922623290000598148, guid: bd9290fac8fbbbb4bb6922ef5c8948a2, type: 3}
+  - path: Assets/_Game/InternalAssets/Frame 107_pause.png
+    main: {fileID: 2800000, guid: e4fae4e1b34b4c49aeec4b5c5258087d, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: e4fae4e1b34b4c49aeec4b5c5258087d, type: 3}
+  - path: Assets/_Game/InternalAssets/Frame 107_button.png
+    main: {fileID: 2800000, guid: b38d33eef8ef4c099b09db16bff5e1c9, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: b38d33eef8ef4c099b09db16bff5e1c9, type: 3}
+  - path: Assets/_Game/InternalAssets/Frame 107_reset.png
+    main: {fileID: 2800000, guid: 7c9e9ef2f89547179ad3e95ba6827b44, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 7c9e9ef2f89547179ad3e95ba6827b44, type: 3}
+  - path: Assets/_Game/InternalAssets/graphic_pause.png
+    main: {fileID: 2800000, guid: 9df65cc8116d4338a6599d9c74dd8614, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 9df65cc8116d4338a6599d9c74dd8614, type: 3}
+  - path: Assets/_Game/InternalAssets/graphic_check_on.png
+    main: {fileID: 2800000, guid: 568827cb6f984d049688c66804f2e664, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 568827cb6f984d049688c66804f2e664, type: 3}
+  - path: Assets/_Game/InternalAssets/graphic_check_off.png
+    main: {fileID: 2800000, guid: ec7a1100d11e49b69056740ba65b7cec, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: ec7a1100d11e49b69056740ba65b7cec, type: 3}
+  - path: Assets/_Game/InternalAssets/DefenseSuccess/Frame 92.png
+    main: {fileID: 2800000, guid: 38e214a5d60293b4f9cb39f5d8cbf2a8, type: 3}
+    subAssets:
+    - {fileID: -3728985525728624452, guid: 38e214a5d60293b4f9cb39f5d8cbf2a8, type: 3}
+  - path: Assets/_Game/InternalAssets/DefenseSuccess/Frame 62.png
+    main: {fileID: 2800000, guid: 80bca87b5b64aee4bbf6ad766eef9985, type: 3}
+    subAssets:
+    - {fileID: 1552637813231437885, guid: 80bca87b5b64aee4bbf6ad766eef9985, type: 3}
+  - path: Assets/_Game/InternalAssets/DefenseSuccess/Frame 63.png
+    main: {fileID: 2800000, guid: 44cf9e690ac2866419733667ed4b6812, type: 3}
+    subAssets:
+    - {fileID: -2053031737879521492, guid: 44cf9e690ac2866419733667ed4b6812, type: 3}
+  - path: Assets/_Game/InternalAssets/DefenseSuccess/Frame 99_panel.png
+    main: {fileID: 2800000, guid: f526e2e9afa9436183798b0cc8bb44b1, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: f526e2e9afa9436183798b0cc8bb44b1, type: 3}
+  - path: Assets/_Game/InternalAssets/NewDay/image 204.png
+    main: {fileID: 2800000, guid: 5567fcedf102eb442b9c8aaefead9d6c, type: 3}
+    subAssets:
+    - {fileID: -8083861789329864661, guid: 5567fcedf102eb442b9c8aaefead9d6c, type: 3}
+  - path: Assets/_Game/InternalAssets/NewDay/NewDay_card.png
+    main: {fileID: 2800000, guid: 2f35c1a3581141e2ad7cffcbdda11424, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 2f35c1a3581141e2ad7cffcbdda11424, type: 3}
+  - path: Assets/_Game/InternalAssets/NewDay/NewDay_label.png
+    main: {fileID: 2800000, guid: 68bf9111365f49ac942c1a7c61697dd5, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 68bf9111365f49ac942c1a7c61697dd5, type: 3}
+  - path: Assets/_Game/InternalAssets/DefenseFail/Frame 99.png
+    main: {fileID: 2800000, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    subAssets:
+    - {fileID: -6378878036866498438, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: -6293508737748857078, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: -5878325815027778877, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: -4280216492929040879, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: -8332570063180477522, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: -7876008792052297180, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: -7406405491153547533, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: -6990682563896610579, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: -6783353950805138439, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: -2917995751890091930, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: -2643378654768715887, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: 732611673165461353, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: 1323211374789968740, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: 1957773992335172300, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: 2175044990494275235, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: 2625846737632372769, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: 3179697350874892390, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: 7828904100545712544, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: -8934820933370399145, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: -6971916007707365269, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: 455075256190506434, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: 2128811842467492025, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+    - {fileID: 4218247201647568552, guid: 8703d082c40c40740a284d6a17fbabcf, type: 3}
+  - path: Assets/_Game/InternalAssets/Battle/battle_panel_clean.png
+    main: {fileID: 2800000, guid: 87c2ad0ad77b4a888f11b41082a65521, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 87c2ad0ad77b4a888f11b41082a65521, type: 3}
+  - path: Assets/_Game/InternalAssets/GameOver/Frame 92.png
+    main: {fileID: 2800000, guid: ae65dba480681004fa4545b191cce112, type: 3}
+    subAssets:
+    - {fileID: -3728985525728624452, guid: ae65dba480681004fa4545b191cce112, type: 3}
+  - path: Assets/_Game/InternalAssets/GameOver/Frame 62.png
+    main: {fileID: 2800000, guid: c66e8505f1441ef4e8ca15f20e67acc1, type: 3}
+    subAssets:
+    - {fileID: 1552637813231437885, guid: c66e8505f1441ef4e8ca15f20e67acc1, type: 3}
+  - path: Assets/_Game/InternalAssets/GameOver/Frame 63.png
+    main: {fileID: 2800000, guid: 8a0be1b7f521a2e45984c9d57f6e286d, type: 3}
+    subAssets:
+    - {fileID: -2053031737879521492, guid: 8a0be1b7f521a2e45984c9d57f6e286d, type: 3}
+  - path: Assets/_Game/InternalAssets/GameOver/Frame 99_panel.png
+    main: {fileID: 2800000, guid: b4862eca3da041b19fea916cc1918423, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: b4862eca3da041b19fea916cc1918423, type: 3}
+  - path: Assets/_Game/InternalAssets/Ending/image 161.png
+    main: {fileID: 2800000, guid: 1355e2c0c6fd48b46952ea1255dc8008, type: 3}
+    subAssets:
+    - {fileID: -6999670746733174258, guid: 1355e2c0c6fd48b46952ea1255dc8008, type: 3}
+    - {fileID: -5093894954702055213, guid: 1355e2c0c6fd48b46952ea1255dc8008, type: 3}
+    - {fileID: 1734023908307400773, guid: 1355e2c0c6fd48b46952ea1255dc8008, type: 3}
+  - path: Assets/_Game/InternalAssets/Ending/Ending_panel.png
+    main: {fileID: 2800000, guid: e332ddc449b54d41a9f73d99a055d9ba, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: e332ddc449b54d41a9f73d99a055d9ba, type: 3}
+  - path: Assets/_Game/InternalAssets/Interaction/Frame 107_clean.png
+    main: {fileID: 2800000, guid: 6ca2061bb2c648b6a5e428f849135229, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 6ca2061bb2c648b6a5e428f849135229, type: 3}
+  - path: Assets/_Game/InternalAssets/Interaction/Frame 61_clean.png
+    main: {fileID: 2800000, guid: 9718983163904b5c96b53d42d30986ba, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 9718983163904b5c96b53d42d30986ba, type: 3}
+  - path: Assets/_Game/InternalAssets/Interaction/image 32.png
+    main: {fileID: 2800000, guid: 3931e56db3b8a2f438cf365d185dc82e, type: 3}
+    subAssets:
+    - {fileID: -5704526582806562202, guid: 3931e56db3b8a2f438cf365d185dc82e, type: 3}
+    - {fileID: 1489102535297523735, guid: 3931e56db3b8a2f438cf365d185dc82e, type: 3}
+  - path: Assets/_Game/InternalAssets/Interaction/Frame 108.png
+    main: {fileID: 2800000, guid: 67132b41a62071149b1c45693b56d9af, type: 3}
+    subAssets:
+    - {fileID: -8022705106154206098, guid: 67132b41a62071149b1c45693b56d9af, type: 3}
+  - path: Assets/_Game/InternalAssets/Interaction/Frame 62.png
+    main: {fileID: 2800000, guid: e2244389c0197bc4e9d6d59f308a8d18, type: 3}
+    subAssets:
+    - {fileID: 1552637813231437885, guid: e2244389c0197bc4e9d6d59f308a8d18, type: 3}
+  - path: Assets/_Game/InternalAssets/Interaction/Frame 28.png
+    main: {fileID: 2800000, guid: e83f2c27053de6248800ae556cac6ab8, type: 3}
+    subAssets:
+    - {fileID: -8742128893983616040, guid: e83f2c27053de6248800ae556cac6ab8, type: 3}
+  - path: Assets/_Game/InternalAssets/Unlock_clean.png
+    main: {fileID: 2800000, guid: 57fbaa17ff084525b654ec9ef63ad056, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 57fbaa17ff084525b654ec9ef63ad056, type: 3}
+  - path: Assets/_Game/InternalAssets/inspect_clean.png
+    main: {fileID: 2800000, guid: 199af887e8fc4e9c84196c79797a0a26, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 199af887e8fc4e9c84196c79797a0a26, type: 3}
+  - path: Assets/_Game/InternalAssets/inspect_heart.png
+    main: {fileID: 2800000, guid: 797048e2a8c940b0914d9033f5372f11, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 797048e2a8c940b0914d9033f5372f11, type: 3}
+  - path: Assets/_Game/InternalAssets/inspect_close.png
+    main: {fileID: 2800000, guid: 61498ebb4af947a2b9771b71d7b461b9, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 61498ebb4af947a2b9771b71d7b461b9, type: 3}
+  - path: Assets/_Game/InternalAssets/Interaction/interact.png
+    main: {fileID: 2800000, guid: 32a336c4ad0d60b418ce1dc85b3f7d30, type: 3}
+    subAssets:
+    - {fileID: 6230788792946851344, guid: 32a336c4ad0d60b418ce1dc85b3f7d30, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/weapons/Thief_s_Dagger.png
+    main: {fileID: 2800000, guid: d814053382022834680619c3173ea168, type: 3}
+    subAssets:
+    - {fileID: 7335359939665962578, guid: d814053382022834680619c3173ea168, type: 3}
+    - {fileID: -4660722521539221891, guid: d814053382022834680619c3173ea168, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/weapons/Poison_Arrow.png
+    main: {fileID: 2800000, guid: ecbbcbef96764154ca9ae8c6d3a3fd17, type: 3}
+    subAssets:
+    - {fileID: 5541846009341441515, guid: ecbbcbef96764154ca9ae8c6d3a3fd17, type: 3}
+    - {fileID: -739648225029929544, guid: ecbbcbef96764154ca9ae8c6d3a3fd17, type: 3}
+    - {fileID: -5300764889256957252, guid: ecbbcbef96764154ca9ae8c6d3a3fd17, type: 3}
+    - {fileID: 627497648137778696, guid: ecbbcbef96764154ca9ae8c6d3a3fd17, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/weapons/Molten_Iron_Sword.png
+    main: {fileID: 2800000, guid: b7ca6e7258856d64d882de16bb07a0ba, type: 3}
+    subAssets:
+    - {fileID: 1018515927276314485, guid: b7ca6e7258856d64d882de16bb07a0ba, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/weapons/Fire_Potion.png
+    main: {fileID: 2800000, guid: d9b6fc35f981de0409b46e8283608145, type: 3}
+    subAssets:
+    - {fileID: 1845191191214561760, guid: d9b6fc35f981de0409b46e8283608145, type: 3}
+    - {fileID: -8469121575213889130, guid: d9b6fc35f981de0409b46e8283608145, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/weapons/Short_Handled_Morningstar.png
+    main: {fileID: 2800000, guid: 43e947147f7adf74e99c211ca929f555, type: 3}
+    subAssets:
+    - {fileID: -6592396362226966218, guid: 43e947147f7adf74e99c211ca929f555, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/weapons/Scrap_Iron_Sword.png
+    main: {fileID: 2800000, guid: 7a6fd3c2b3bce6847b0147e7cb503a83, type: 3}
+    subAssets:
+    - {fileID: 7439207056172231717, guid: 7a6fd3c2b3bce6847b0147e7cb503a83, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/weapons/Oldwood_Bow.png
+    main: {fileID: 2800000, guid: 0684a50ecfd11d749b5c8c91d87b8982, type: 3}
+    subAssets:
+    - {fileID: -5978459731472791103, guid: 0684a50ecfd11d749b5c8c91d87b8982, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/weapons/Hero_s_Sword.png
+    main: {fileID: 2800000, guid: 62147a571f44b56458872972061acbbc, type: 3}
+    subAssets:
+    - {fileID: -8129157320511120656, guid: 62147a571f44b56458872972061acbbc, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/weapons/Crossbow.png
+    main: {fileID: 2800000, guid: bc2d9c88cefb5a54d867855c7b604fec, type: 3}
+    subAssets:
+    - {fileID: 205875399782649657, guid: bc2d9c88cefb5a54d867855c7b604fec, type: 3}
+    - {fileID: -3552810177446524320, guid: bc2d9c88cefb5a54d867855c7b604fec, type: 3}
+    - {fileID: -1201772774456808696, guid: bc2d9c88cefb5a54d867855c7b604fec, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/weapons/Archer_s_Bow.png
+    main: {fileID: 2800000, guid: 5fab3cd12e7c69b469b6ec40fa9d2021, type: 3}
+    subAssets:
+    - {fileID: 7797971078878645360, guid: 5fab3cd12e7c69b469b6ec40fa9d2021, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/weapons/Wooden_Club.png
+    main: {fileID: 2800000, guid: bea74c9ef79b2ba49a0e21fd92e57e77, type: 3}
+    subAssets:
+    - {fileID: -4576016401980115382, guid: bea74c9ef79b2ba49a0e21fd92e57e77, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/armors/Inverted_Cross.png
+    main: {fileID: 2800000, guid: 2117a50631f40384e97545983c17f5ba, type: 3}
+    subAssets:
+    - {fileID: -2799589641912253613, guid: 2117a50631f40384e97545983c17f5ba, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/armors/Berserker_s_Helm.png
+    main: {fileID: 2800000, guid: 949bbd9ef0012094a983fea042f1ec3d, type: 3}
+    subAssets:
+    - {fileID: -1188725829624942939, guid: 949bbd9ef0012094a983fea042f1ec3d, type: 3}
+    - {fileID: -4941829807479261176, guid: 949bbd9ef0012094a983fea042f1ec3d, type: 3}
+    - {fileID: 7580921839549833036, guid: 949bbd9ef0012094a983fea042f1ec3d, type: 3}
+    - {fileID: -1807733090298646549, guid: 949bbd9ef0012094a983fea042f1ec3d, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/armors/Scrap_Iron_Heavy_Armor.png
+    main: {fileID: 2800000, guid: b7d15d30e9b877546843999c79831308, type: 3}
+    subAssets:
+    - {fileID: -124808204957841343, guid: b7d15d30e9b877546843999c79831308, type: 3}
+    - {fileID: 2161468313896556433, guid: b7d15d30e9b877546843999c79831308, type: 3}
+    - {fileID: 7679838249693768879, guid: b7d15d30e9b877546843999c79831308, type: 3}
+    - {fileID: 4008786089443409642, guid: b7d15d30e9b877546843999c79831308, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/armors/Worn_Leather_Armor.png
+    main: {fileID: 2800000, guid: 1d8310548680436418197de800525858, type: 3}
+    subAssets:
+    - {fileID: -1759523889199987210, guid: 1d8310548680436418197de800525858, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/armors/Steel_Heavy_Armor.png
+    main: {fileID: 2800000, guid: 21e1f7436d6ae584bb292cb9708c5637, type: 3}
+    subAssets:
+    - {fileID: -1743947026314526284, guid: 21e1f7436d6ae584bb292cb9708c5637, type: 3}
+    - {fileID: 4744791720219191365, guid: 21e1f7436d6ae584bb292cb9708c5637, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/armors/Leather_Armor.png
+    main: {fileID: 2800000, guid: 18e6c41d73883944981a0c944430b713, type: 3}
+    subAssets:
+    - {fileID: -6515295038785618635, guid: 18e6c41d73883944981a0c944430b713, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/armors/Hero_s_Heavy_Armor.png
+    main: {fileID: 2800000, guid: 5421242b4f1d5024a865e9cc52b6cf5a, type: 3}
+    subAssets:
+    - {fileID: -2387155804888281026, guid: 5421242b4f1d5024a865e9cc52b6cf5a, type: 3}
+    - {fileID: 9097457412171688587, guid: 5421242b4f1d5024a865e9cc52b6cf5a, type: 3}
+  - path: Assets/_Game/InternalAssets/equipicon/equip/armors/Archer_s_Leather_Armor.png
+    main: {fileID: 2800000, guid: 50f5e5ee128487241b69865136dc2bf1, type: 3}
+    subAssets:
+    - {fileID: 92625433047143901, guid: 50f5e5ee128487241b69865136dc2bf1, type: 3}
+  - path: Assets/_Game/InternalAssets/dungeon/Daily_background_1.png
+    main: {fileID: 2800000, guid: 47d0f33fe664fa64a8bdc128b928ae58, type: 3}
+    subAssets:
+    - {fileID: 1815957247169664408, guid: 47d0f33fe664fa64a8bdc128b928ae58, type: 3}
+  - path: Assets/_Game/InternalAssets/dungeon/Daily_background_2.png
+    main: {fileID: 2800000, guid: f017d5c97a645b84aacb24e283cbb797, type: 3}
+    subAssets:
+    - {fileID: 4290067419247125510, guid: f017d5c97a645b84aacb24e283cbb797, type: 3}
+  - path: Assets/_Game/InternalAssets/dungeon/Daily_background_3.png
+    main: {fileID: 2800000, guid: 4205b63b66d1dd24d8bb81aad8d1ac13, type: 3}
+    subAssets:
+    - {fileID: -2009687971490541666, guid: 4205b63b66d1dd24d8bb81aad8d1ac13, type: 3}
+  - path: Assets/_Game/InternalAssets/dungeon/Dungeon_battle_background_1.png
+    main: {fileID: 2800000, guid: 8fdbccc08c2b1aa48b9cac832def2432, type: 3}
+    subAssets:
+    - {fileID: 1770885477271205912, guid: 8fdbccc08c2b1aa48b9cac832def2432, type: 3}
+  - path: Assets/_Game/InternalAssets/dungeon/Dungeon_battle_background_2.png.png
+    main: {fileID: 2800000, guid: 02e18421aa6a8e54c95a64057be1c2ac, type: 3}
+    subAssets:
+    - {fileID: 1596992961736356377, guid: 02e18421aa6a8e54c95a64057be1c2ac, type: 3}
+  - path: Assets/_Game/InternalAssets/dungeon/Dungeon_battle_background_3.png.png
+    main: {fileID: 2800000, guid: fa9fc92e39c194844a2fc6d8e96b50c3, type: 3}
+    subAssets:
+    - {fileID: 4836241893768186357, guid: fa9fc92e39c194844a2fc6d8e96b50c3, type: 3}
+  - path: Assets/_Game/InternalAssets/dungeon/Dungeon_normal_background_1.png.png
+    main: {fileID: 2800000, guid: 6d6ac4d17aafdff43abdc2f5c44ed50e, type: 3}
+    subAssets:
+    - {fileID: 1892395396961271179, guid: 6d6ac4d17aafdff43abdc2f5c44ed50e, type: 3}
+  - path: Assets/_Game/InternalAssets/dungeon/Dungeon_normal_background_2.png.png
+    main: {fileID: 2800000, guid: 8d96ce1d6666055438803a223b78ae24, type: 3}
+    subAssets:
+    - {fileID: -4123436736967628783, guid: 8d96ce1d6666055438803a223b78ae24, type: 3}
+  - path: Assets/_Game/InternalAssets/dungeon/Dungeon_normal_background_3.png.png
+    main: {fileID: 2800000, guid: c1204dee2a5516d4db8c3b4bd1ea626c, type: 3}
+    subAssets:
+    - {fileID: 7213108497787322392, guid: c1204dee2a5516d4db8c3b4bd1ea626c, type: 3}
+  - path: Assets/_Game/InternalAssets/Interaction/goblin_front.png
     main: {fileID: 2800000, guid: 217ab0d25905367488627a1653851ae6, type: 3}
     subAssets:
     - {fileID: 4143589500559539958, guid: 217ab0d25905367488627a1653851ae6, type: 3}
-  - path: Assets/_Game/InternalAssets/desk.png
+  - path: Assets/_Game/InternalAssets/Interaction/orc_front.png
+    main: {fileID: 2800000, guid: 5f4cd1a760d745bb8f245c1ac3511a8b, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 5f4cd1a760d745bb8f245c1ac3511a8b, type: 3}
+  - path: Assets/_Game/InternalAssets/merchant/image 194.png
+    main: {fileID: 2800000, guid: e8d51d60a03e9f943b14b6fa75d20c54, type: 3}
+    subAssets:
+    - {fileID: 1671345815110512256, guid: e8d51d60a03e9f943b14b6fa75d20c54, type: 3}
+  - path: Assets/_Game/InternalAssets/merchant/merchant_bar_clean.png
+    main: {fileID: 2800000, guid: 9f1806fbf8d44b1f84e54c56fe94acbc, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 9f1806fbf8d44b1f84e54c56fe94acbc, type: 3}
+  - path: Assets/_Game/InternalAssets/merchant/image 173.png
+    main: {fileID: 2800000, guid: 12824f508f415614f84cf0448fb6e9d0, type: 3}
+    subAssets:
+    - {fileID: -4184157268141005704, guid: 12824f508f415614f84cf0448fb6e9d0, type: 3}
+  - path: Assets/_Game/InternalAssets/merchant/image 195.png
+    main: {fileID: 2800000, guid: 8f05c85642d27004d91cf34cde577673, type: 3}
+    subAssets:
+    - {fileID: 9108151219462348513, guid: 8f05c85642d27004d91cf34cde577673, type: 3}
+  - path: Assets/_Game/InternalAssets/merchant/image 167.png
+    main: {fileID: 2800000, guid: 14a46e8faf8fb15408a78be81953d4f6, type: 3}
+    subAssets:
+    - {fileID: -4873397460023755970, guid: 14a46e8faf8fb15408a78be81953d4f6, type: 3}
+  - path: Assets/_Game/InternalAssets/merchant/image 168.png
+    main: {fileID: 2800000, guid: a473a363bdea2764bad4ef1d207047ae, type: 3}
+    subAssets:
+    - {fileID: -3230105027622886781, guid: a473a363bdea2764bad4ef1d207047ae, type: 3}
+  - path: Assets/_Game/InternalAssets/merchant/image 184.png
+    main: {fileID: 2800000, guid: b02bd1d8483303c4491e0a30d0263ee5, type: 3}
+    subAssets:
+    - {fileID: 6995696972336550905, guid: b02bd1d8483303c4491e0a30d0263ee5, type: 3}
+  - path: Assets/_Game/InternalAssets/merchant/image 110.png
+    main: {fileID: 2800000, guid: 4573e4bb1d14dc141870b3549f1babef, type: 3}
+    subAssets:
+    - {fileID: 3989382941649279761, guid: 4573e4bb1d14dc141870b3549f1babef, type: 3}
+  - path: Assets/_Game/InternalAssets/merchant/Frame 131.png
+    main: {fileID: 2800000, guid: 11ba3788144a1d446957685402017ec3, type: 3}
+    subAssets:
+    - {fileID: -2744835912335794367, guid: 11ba3788144a1d446957685402017ec3, type: 3}
+  - path: Assets/_Game/InternalAssets/merchant/Frame 130.png
+    main: {fileID: 2800000, guid: 15c660a477af8cf469d2b7c0d110e1f7, type: 3}
+    subAssets:
+    - {fileID: 4188269529954895009, guid: 15c660a477af8cf469d2b7c0d110e1f7, type: 3}
+  - path: Assets/_Game/InternalAssets/merchant/Frame 129.png
+    main: {fileID: 2800000, guid: 3993d2c8915111d48aa6ca4fa4304643, type: 3}
+    subAssets:
+    - {fileID: -8688900774079149931, guid: 3993d2c8915111d48aa6ca4fa4304643, type: 3}
+  - path: Assets/_Game/InternalAssets/merchant/Frame 133.png
+    main: {fileID: 2800000, guid: 21f0b8dc26d25bf4791accae8b6d5185, type: 3}
+    subAssets:
+    - {fileID: 6807172321284866397, guid: 21f0b8dc26d25bf4791accae8b6d5185, type: 3}
+  - path: Assets/_Game/InternalAssets/merchant/Frame 135.png
+    main: {fileID: 2800000, guid: d524cb28cfa7f834ebc950d1366f1a21, type: 3}
+    subAssets:
+    - {fileID: -6802520058948185090, guid: d524cb28cfa7f834ebc950d1366f1a21, type: 3}
+  - path: Assets/_Game/InternalAssets/Interaction/desk.png
     main: {fileID: 2800000, guid: f76f1bfd527162443b1a857fd21fb691, type: 3}
     subAssets:
     - {fileID: 8033975403568566451, guid: f76f1bfd527162443b1a857fd21fb691, type: 3}
@@ -404,9 +2801,21 @@ MonoBehaviour:
   - path: Assets/_Game/Audio/Music/battle.mp3
     main: {fileID: 8300000, guid: 80e699f63024bc54391ff81bf73f9d45, type: 3}
     subAssets: []
-  - path: Assets/_Game/ExternalAssets/Hero Knight - Pixel Art/Demo/HeroKnight.prefab
-    main: {fileID: 6323719953710832613, guid: a4b4a6d32bcb19248a754d6602ffc7e4, type: 3}
-    subAssets: []
+  - path: Assets/_Game/Fonts/Galmuri11.ttf
+    main: {fileID: 12800000, guid: f001a71c8d1910645b29432696910385, type: 3}
+    subAssets:
+    - {fileID: 2100000, guid: f001a71c8d1910645b29432696910385, type: 3}
+    - {fileID: 2800000, guid: f001a71c8d1910645b29432696910385, type: 3}
+  - path: Assets/_Game/Fonts/Galmuri11-Bold.ttf
+    main: {fileID: 12800000, guid: 91fd73a37b076c445b903d2074c12131, type: 3}
+    subAssets:
+    - {fileID: 2100000, guid: 91fd73a37b076c445b903d2074c12131, type: 3}
+    - {fileID: 2800000, guid: 91fd73a37b076c445b903d2074c12131, type: 3}
+  - path: Assets/_Game/Fonts/Galmuri11-Condensed.ttf
+    main: {fileID: 12800000, guid: 302640f706989484493f4f3964b12613, type: 3}
+    subAssets:
+    - {fileID: 2100000, guid: 302640f706989484493f4f3964b12613, type: 3}
+    - {fileID: 2800000, guid: 302640f706989484493f4f3964b12613, type: 3}
   - path: Assets/_Game/Fonts/MalgunGothic.ttf
     main: {fileID: 12800000, guid: a03f95a9141d15f48bccf837c19827c7, type: 3}
     subAssets:

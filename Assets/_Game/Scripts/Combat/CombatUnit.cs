@@ -25,8 +25,24 @@ namespace ManagerOfDungeon
         /// <summary>용사 AI 단계 (04-11 + 11-10). 0 = 기본공격만, 1 = 가까운 적, 2 = 처치 가능 → 낮은 HP → 가까운 적.</summary>
         public int HeroAiLevel { get; private set; }
         public string HeroJobId { get; private set; } = string.Empty;
+        /// <summary>몬스터 종족 id (그림 선택용). 용사는 비어 있다.</summary>
+        public string SpeciesId { get; private set; } = string.Empty;
+
+        /// <summary>용사 마나 (원령의 한 대상). 용사 스킬이 들어오기 전까지는 표시·함정 판정에만 쓴다.</summary>
+        public float Mana { get; private set; }
+        public float MaxMana { get; private set; }
+        public int DisplayMana => Mathf.FloorToInt(Mana);
 
         bool _moving;
+        bool _pathing;
+        // 전투 시작과 함께 문 밖에서 들어오는 용사: 이 점(입구 안쪽)까지는 목표 대신 여기로 걷는다
+        bool _hasEntry;
+        Vector3 _entry;
+        float _slowFactor = 1f;
+        Vector3 _knockVelocity;
+        float _knockTime;
+        System.Collections.Generic.List<Vector2> _path;
+        float _repath;
 
         /// <summary>전투 정보 창에 쓰는 지금 행동 (실제 전투 상태 기준).</summary>
         public string ActionText
@@ -39,8 +55,12 @@ namespace ManagerOfDungeon
                     return "대기 중";
 
                 string target = CurrentTarget.UnitName;
+                if (IsStunned)
+                    return "기절";
+                if (_knockTime > 0f)
+                    return "넉백";
                 if (_moving)
-                    return $"{target}에게 이동 중";
+                    return _pathing ? $"벽을 돌아 {target}에게 이동 중" : $"{target}에게 이동 중";
 
                 bool focus = Team == CombatTeam.Defender && !IsRanged && FocusFireEnabled;
                 string attack = focus ? "점사 공격" : IsRanged ? "원거리 공격" : "기본 공격";
@@ -99,6 +119,8 @@ namespace ManagerOfDungeon
             HeroAiLevel = hero.aiLevel < 0 ? 0 : hero.aiLevel;
             _heroArtJob = string.IsNullOrEmpty(hero.jobId) ? GameDefs.Warrior : hero.jobId;
             bool ranged = def != null && def.IsRanged;
+            MaxMana = hero.MaxMana();
+            Mana = MaxMana;
             Setup(
                 (def != null ? def.DisplayName : "용사") + (HeroAiLevel >= 2 ? " ★" : string.Empty),
                 hero.MaxHealth(),
@@ -114,18 +136,37 @@ namespace ManagerOfDungeon
                 home);
         }
 
+        /// <summary>
+        /// 입구 지점 지정: 전투가 시작돼도 이 점을 지날 때까지는 목표보다 입구 쪽으로 걷는다
+        /// (방 벽을 대각선으로 뚫고 들어오지 않게). 사거리 안에 적이 들어오면 바로 공격한다.
+        /// </summary>
+        public void SetEntryPoint(Vector3 entry)
+        {
+            _entry = new Vector3(entry.x, entry.y, 0f);
+            _hasEntry = true;
+            _path = null;
+        }
+
+        public bool HasEntryPoint => _hasEntry;
+
+        public void ClearEntryPoint()
+        {
+            _hasEntry = false;
+        }
+
         public void SetHomePosition(Vector3 home)
         {
             HomePosition = home;
             transform.position = home;
         }
 
-        public void SetupFromMonster(string actorId, Monster monster, CombatTeam team, Color color, Vector3 home)
+        public void SetupFromMonster(string actorId, Monster monster, CombatTeam team, Color color, Vector3 home, string speciesId = null)
         {
             _monster = monster;
             _character = null;
             ActorId = actorId;
             _heroArtJob = null;
+            SpeciesId = speciesId ?? string.Empty;
             Setup(
                 monster.Name,
                 monster.MaxHealth,
@@ -145,6 +186,29 @@ namespace ManagerOfDungeon
         {
             if (!IsAlive || combat == null)
                 return;
+
+            // 광분(버서커의 투구): 일반 타겟 전략보다 우선. 3초마다 지금 대상 말고 무작위 적, 대상이 죽으면 바로 새로.
+            if (_berserk)
+            {
+                if (CurrentTarget == null || !CurrentTarget.IsAlive)
+                {
+                    CurrentTarget = RandomEnemy(combat, null);
+                    _berserkTimer = _berserkInterval;
+                }
+                else if (_berserkTimer <= 0f)
+                {
+                    var next = RandomEnemy(combat, CurrentTarget);
+                    if (next != null && next != CurrentTarget)
+                    {
+                        CurrentTarget = next;
+                        _path = null;
+                    }
+                    _berserkTimer = _berserkInterval;
+                }
+
+                UpdateAimLine(combat.ShowTargetDebug);
+                return;
+            }
 
             if (applyFocus && (combat.UseFocusFire || FocusFireEnabled) && !IsRanged && Team == CombatTeam.Defender)
             {
@@ -167,9 +231,49 @@ namespace ManagerOfDungeon
             _attackCooldown -= deltaTime;
             _motionLock -= deltaTime;
             _heroRetarget -= deltaTime;
+            _repath -= deltaTime;
+
+            TickStatus(combat, deltaTime);
+            if (!IsAlive)
+                return;
+
+            // 지뢰 넉백: 짧게 밀려나는 동안은 다른 행동을 하지 않는다(벽은 통과하지 못함)
+            if (_knockTime > 0f)
+            {
+                _knockTime -= deltaTime;
+                StepBy(combat, _knockVelocity * deltaTime);
+                SetMoving(false, -_knockVelocity);
+                return;
+            }
+
+            // 기절: 지속시간 동안 행동 불가
+            if (IsStunned)
+            {
+                SetMoving(false, Vector3.zero);
+                return;
+            }
+
+            if (_hasEntry)
+            {
+                Vector3 toEntry = _entry - transform.position;
+                toEntry.z = 0f;
+                if (toEntry.magnitude <= 0.2f)
+                {
+                    _hasEntry = false;
+                    _path = null;
+                }
+            }
 
             if (CurrentTarget == null)
             {
+                if (_hasEntry)
+                {
+                    Vector3 walk = MoveToward(combat, _entry, MoveSpeed * CombatRanges.MoveSpeedScale * _slowFactor * deltaTime);
+                    SetMoving(true, walk.sqrMagnitude > 0.000001f ? walk : _entry - transform.position);
+                    Face(_entry - transform.position);
+                    return;
+                }
+
                 SetMoving(false, Vector3.zero);
                 return;
             }
@@ -179,7 +283,9 @@ namespace ManagerOfDungeon
             float distance = toTarget.magnitude;
             Face(toTarget);
 
-            if (distance > AttackRange)
+            // 벽이 사이를 막으면 사거리 안이어도 공격할 수 없다 → 돌아서 접근
+            bool blocked = !combat.HasLineOfSight(transform.position, CurrentTarget.transform.position);
+            if (distance > AttackRange || blocked)
             {
                 if (_motionLock > 0f)
                 {
@@ -187,11 +293,15 @@ namespace ManagerOfDungeon
                     return;
                 }
 
-                transform.position += toTarget.normalized * MoveSpeed * deltaTime;
-                SetMoving(true, toTarget);
+                Vector3 goal = _hasEntry ? _entry : CurrentTarget.transform.position;
+                Vector3 moved = MoveToward(combat, goal, MoveSpeed * CombatRanges.MoveSpeedScale * _slowFactor * deltaTime);
+                if (_hasEntry)
+                    Face(goal - transform.position);
+                SetMoving(true, moved.sqrMagnitude > 0.000001f ? moved : toTarget);
                 return;
             }
 
+            _pathing = false;
             SetMoving(false, toTarget);
             if (_motionLock > 0f || _attackCooldown > 0f)
                 return;
@@ -203,10 +313,323 @@ namespace ManagerOfDungeon
 
             if (IsRanged)
                 combat.SpawnProjectile(this, CurrentTarget, AttackPower);
-            else
-                CurrentTarget.TakeHit(AttackPower);
+            else if (CurrentTarget.ReceiveAttack(this, AttackPower))
+                OnAttackLanded(CurrentTarget);
         }
 
+        /// <summary>목표 쪽으로 stepLength만큼 이동. 벽이 있으면 경로(A*)를 따라 돌아간다. 실제 이동량을 돌려준다.</summary>
+        Vector3 MoveToward(CombatDirector combat, Vector3 goal, float stepLength)
+        {
+            var nav = combat.Nav;
+            Vector2 pos = transform.position;
+            Vector2 waypoint = goal;
+            _pathing = false;
+
+            if (nav != null && nav.HasWalls)
+            {
+                if (_path == null || _repath <= 0f)
+                {
+                    _path = nav.FindPath(pos, goal, CombatRanges.UnitRadius);
+                    _repath = CombatRanges.RepathInterval;
+                }
+
+                while (_path.Count > 1 && Vector2.Distance(pos, _path[0]) < 0.15f)
+                    _path.RemoveAt(0);
+                if (_path.Count > 0)
+                    waypoint = _path[0];
+                _pathing = _path.Count > 1;
+            }
+
+            Vector2 dir = waypoint - pos;
+            if (dir.sqrMagnitude < 0.000001f)
+                return Vector3.zero;
+
+            Vector2 delta = dir.normalized * Mathf.Min(stepLength, dir.magnitude);
+            return StepBy(combat, delta);
+        }
+
+        Vector3 StepBy(CombatDirector combat, Vector2 delta)
+        {
+            Vector2 pos = transform.position;
+            var nav = combat.Nav;
+            Vector2 next = nav != null ? nav.ResolveMove(pos, delta, CombatRanges.UnitRadius) : pos + delta;
+            transform.position = new Vector3(next.x, next.y, transform.position.z);
+            return new Vector3(next.x - pos.x, next.y - pos.y, 0f);
+        }
+
+        // ───────────── 장비 효과 · 상태이상 (2026-11-30, 장비_수정.xlsx) ─────────────
+        // 1틱 = 0.25초. 중독 = 매 틱 현재 HP 2.5% · 발화 = 매 틱 최대 HP 1.25%.
+        // 같은 상태가 다시 걸리면 남은 지속시간에 더한다(명세 5.6 '재적용 시 지속시간 누적').
+
+        const float StatusTick = 0.25f;
+        int _poisonTicks;
+        int _burnTicks;
+        float _dotTimer;
+        float _stunTime;
+        float _invincibleTime;
+        bool _berserk;
+        float _berserkInterval = 3f;
+        float _berserkTimer;
+        int _ignoreHits;
+        float _onHitCooldown;
+        bool _weaponLowHpUsed;
+        bool _armorLowHpUsed;
+        CombatDirector _combatRef;
+        readonly System.Collections.Generic.HashSet<string> _onceTargets = new System.Collections.Generic.HashSet<string>();
+
+        public bool IsStunned => _stunTime > 0f;
+        public bool IsInvincible => _invincibleTime > 0f;
+        public bool IsPoisoned => _poisonTicks > 0;
+        public bool IsBurning => _burnTicks > 0;
+
+        EquipmentDef WeaponDef => _monster != null && _monster.Weapon != null ? _monster.Weapon.Def : null;
+        EquipmentDef ArmorDef => _monster != null && _monster.Armor != null ? _monster.Armor.Def : null;
+
+        static readonly Color StatusPoison = new Color(0.55f, 0.9f, 0.35f, 1f);
+        static readonly Color StatusBurn = new Color(1f, 0.55f, 0.2f, 1f);
+        static readonly Color StatusStun = new Color(1f, 0.9f, 0.35f, 1f);
+        static readonly Color StatusGuard = new Color(0.75f, 0.85f, 1f, 1f);
+
+        /// <summary>전투마다 새로: 상태이상 · 1회 효과 · 공격 무시 횟수를 장비 기준으로 되돌린다.</summary>
+        void ResetEquipmentState()
+        {
+            _poisonTicks = 0;
+            _burnTicks = 0;
+            _dotTimer = 0f;
+            _stunTime = 0f;
+            _invincibleTime = 0f;
+            _onHitCooldown = 0f;
+            _weaponLowHpUsed = false;
+            _armorLowHpUsed = false;
+            _onceTargets.Clear();
+
+            var w = WeaponDef;
+            var a = ArmorDef;
+            _ignoreHits = (w != null ? w.IgnoreHits : 0) + (a != null ? a.IgnoreHits : 0);
+            _berserk = false;
+            if (w != null && w.Status == StatusEffect.Berserk) { _berserk = true; _berserkInterval = w.Cooldown > 0f ? w.Cooldown : 3f; }
+            if (a != null && a.Status == StatusEffect.Berserk) { _berserk = true; _berserkInterval = a.Cooldown > 0f ? a.Cooldown : 3f; }
+            _berserkTimer = _berserkInterval;
+        }
+
+        void TickStatus(CombatDirector combat, float dt)
+        {
+            _combatRef = combat;
+            if (_onHitCooldown > 0f) _onHitCooldown -= dt;
+            if (_stunTime > 0f) _stunTime -= dt;
+            if (_invincibleTime > 0f) _invincibleTime -= dt;
+            if (_berserk) _berserkTimer -= dt;
+
+            if (_poisonTicks <= 0 && _burnTicks <= 0)
+            {
+                _dotTimer = 0f;
+                return;
+            }
+
+            _dotTimer += dt;
+            while (_dotTimer >= StatusTick && IsAlive && (_poisonTicks > 0 || _burnTicks > 0))
+            {
+                _dotTimer -= StatusTick;
+                if (_poisonTicks > 0)
+                {
+                    _poisonTicks--;
+                    TakeHit(Health * 0.025f);
+                }
+                if (_burnTicks > 0 && IsAlive)
+                {
+                    _burnTicks--;
+                    TakeHit(MaxHealth * 0.0125f);
+                }
+            }
+        }
+
+        /// <summary>상태이상을 건다. ticks = 지속 틱(0.25초 단위).</summary>
+        public void ApplyStatus(StatusEffect status, int ticks)
+        {
+            if (!IsAlive || ticks <= 0)
+                return;
+            switch (status)
+            {
+                case StatusEffect.Poison:
+                    _poisonTicks += ticks;
+                    ShowFloatingText("중독", StatusPoison);
+                    break;
+                case StatusEffect.Burn:
+                    _burnTicks += ticks;
+                    ShowFloatingText("발화", StatusBurn);
+                    break;
+                case StatusEffect.Stun:
+                    _stunTime = Mathf.Max(0f, _stunTime) + ticks * StatusTick;
+                    _path = null;
+                    SetMoving(false, Vector3.zero);
+                    ShowFloatingText("기절", StatusStun);
+                    break;
+                case StatusEffect.Invincible:
+                    _invincibleTime = Mathf.Max(0f, _invincibleTime) + ticks * StatusTick;
+                    ShowFloatingText("무적", StatusGuard);
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// 기본공격(근접 · 투사체)을 맞는다. 가죽 갑옷류의 '처음 받는 공격 N회 무시'가 남아 있으면 막고 false.
+        /// 맞았으면 true → 공격한 쪽이 무기 효과(상태이상)를 건다.
+        /// </summary>
+        public bool ReceiveAttack(CombatUnit attacker, float amount)
+        {
+            if (!IsAlive)
+                return false;
+            if (_ignoreHits > 0)
+            {
+                _ignoreHits--;
+                ShowFloatingText("막음", StatusGuard);
+                return false;
+            }
+
+            TakeHit(amount);
+            return true;
+        }
+
+        /// <summary>내 기본공격이 target에 적중했을 때: 무기의 적중 상태이상.</summary>
+        public void OnAttackLanded(CombatUnit target)
+        {
+            var w = WeaponDef;
+            if (w == null || target == null || !target.IsAlive || !w.AppliesOnHit)
+                return;
+
+            if (w.OncePerTarget)
+            {
+                if (string.IsNullOrEmpty(target.ActorId) || _onceTargets.Contains(target.ActorId))
+                    return;
+            }
+            else if (_onHitCooldown > 0f)
+            {
+                return;
+            }
+
+            if (w.ProcChance < 1f && Random.value >= w.ProcChance)
+                return;
+
+            target.ApplyStatus(w.Status, w.DurationTicks);
+            if (w.OncePerTarget)
+                _onceTargets.Add(target.ActorId);
+            else if (w.Cooldown > 0f)
+                _onHitCooldown = w.Cooldown;
+        }
+
+        /// <summary>HP 비율 조건 장비(용사의 검 · 용사의 중갑): 처음 조건에 닿을 때 1회.</summary>
+        void CheckLowHealthTriggers()
+        {
+            if (!IsAlive || MaxHealth <= 0f)
+                return;
+            float ratio = Health / MaxHealth;
+
+            var w = WeaponDef;
+            if (w != null && !_weaponLowHpUsed && w.TriggerHpPercent > 0f && ratio <= w.TriggerHpPercent)
+            {
+                _weaponLowHpUsed = true;
+                FireLowHealth(w);
+            }
+
+            var a = ArmorDef;
+            if (a != null && !_armorLowHpUsed && a.TriggerHpPercent > 0f && ratio <= a.TriggerHpPercent)
+            {
+                _armorLowHpUsed = true;
+                FireLowHealth(a);
+            }
+        }
+
+        void FireLowHealth(EquipmentDef def)
+        {
+            if (def.AffectsTargeters)
+            {
+                // 용사의 중갑: 지금 나를 노리고 있는 적에게
+                if (_combatRef == null)
+                    return;
+                var units = _combatRef.Units;
+                for (int i = 0; i < units.Count; i++)
+                {
+                    var u = units[i];
+                    if (u != null && u.IsAlive && u.Team != Team && u.CurrentTarget == this)
+                        u.ApplyStatus(def.Status, def.DurationTicks);
+                }
+                return;
+            }
+
+            // 용사의 검: 나에게 무적
+            ApplyStatus(def.Status, def.DurationTicks);
+        }
+
+        CombatUnit RandomEnemy(CombatDirector combat, CombatUnit exclude)
+        {
+            var units = combat.Units;
+            int count = 0;
+            CombatUnit only = null;
+            for (int i = 0; i < units.Count; i++)
+            {
+                var u = units[i];
+                if (u == null || !u.IsAlive || u.Team == Team)
+                    continue;
+                only = u;
+                if (u != exclude)
+                    count++;
+            }
+
+            if (count == 0)
+                return exclude != null && exclude.IsAlive ? exclude : only;   // 목표가 하나면 유지
+
+            int pick = Random.Range(0, count);
+            for (int i = 0; i < units.Count; i++)
+            {
+                var u = units[i];
+                if (u == null || !u.IsAlive || u.Team == Team || u == exclude)
+                    continue;
+                if (pick-- == 0)
+                    return u;
+            }
+
+            return only;
+        }
+
+        // ───────────── 함정 효과 (Beta) ─────────────
+
+        /// <summary>매 프레임 시작에 CombatDirector가 부른다: 끈끈이 감속을 다시 계산하기 위해 초기화.</summary>
+        public void ResetFrameModifiers()
+        {
+            _slowFactor = 1f;
+        }
+
+        /// <summary>이동 배율. 여러 끈끈이가 겹쳐도 중첩하지 않고 가장 강한 하나만.</summary>
+        public void ApplySlow(float factor)
+        {
+            if (factor < _slowFactor)
+                _slowFactor = Mathf.Clamp01(factor);
+        }
+
+        public bool IsSlowed => _slowFactor < 0.999f;
+
+        /// <summary>원령의 한: 현재 마나의 percent만큼 감소 (5.5 · 04-16 '현재 MP 20%').</summary>
+        public void DrainManaPercent(float percent)
+        {
+            if (MaxMana <= 0f)
+                return;
+            Mana = Snap(Mathf.Max(0f, Mana - Mana * percent));
+        }
+
+        /// <summary>지뢰 넉백: direction 쪽으로 distance만큼 짧게 밀려난다.</summary>
+        public void Knockback(Vector3 direction, float distance)
+        {
+            if (!IsAlive || distance <= 0f)
+                return;
+            direction.z = 0f;
+            if (direction.sqrMagnitude < 0.0001f)
+                return;
+            _knockTime = CombatRanges.KnockbackDuration;
+            _knockVelocity = direction.normalized * (distance / CombatRanges.KnockbackDuration);
+            _path = null;
+        }
+
+        /// <summary>함정 · 지속 피해처럼 '공격'이 아닌 피해. 무적이면 체력이 줄지 않는다.</summary>
         public void TakeHit(float amount)
         {
             if (!IsAlive)
@@ -214,6 +637,8 @@ namespace ManagerOfDungeon
 
             amount = Snap(amount);
             if (amount <= 0f)
+                return;
+            if (IsInvincible)
                 return;
 
             Health = Snap(Mathf.Max(0f, Health - amount));
@@ -227,11 +652,13 @@ namespace ManagerOfDungeon
             else
             {
                 PlayHurt();
+                CheckLowHealthTriggers();
             }
         }
 
         public void RestoreForNextBattle()
         {
+            _hasEntry = false;
             if (_character != null)
             {
                 _character.RestoreHealth();
@@ -246,6 +673,11 @@ namespace ManagerOfDungeon
             }
 
             transform.position = HomePosition;
+            Mana = MaxMana;
+            _knockTime = 0f;
+            _slowFactor = 1f;
+            _path = null;
+            _pathing = false;
             _attackCooldown = 0f;
             _motionLock = 0f;
             _heroRetarget = 0f;
@@ -272,9 +704,23 @@ namespace ManagerOfDungeon
             RefreshLabel();
         }
 
+        public void EquipMonsterArmor(Armor armor)
+        {
+            if (_monster == null)
+                return;
+
+            _monster.EquipArmor(armor);
+            RefreshCombatStats();
+            RefreshLabel();
+        }
+
+        /// <summary>화살을 쏘는 무기(고목 활 · 석궁 · 궁수의 활 · 독화살)를 들었는가. 이름은 예전 그대로.</summary>
         public bool HasOldWoodBow()
         {
-            return _monster != null && _monster.Weapon is OldWoodBow;
+            if (_monster == null || _monster.Weapon == null)
+                return false;
+            var def = _monster.Weapon.Def;
+            return _monster.Weapon is OldWoodBow || (def != null && def.ShootsArrow);
         }
 
         public void SetSelected(bool selected)
@@ -340,7 +786,7 @@ namespace ManagerOfDungeon
                 transform.localScale = Vector3.one;
                 _goblinView = useArcher
                     ? GoblinView.SpawnArcher(transform, transform.position)
-                    : GoblinView.Spawn(transform, transform.position);
+                    : GoblinView.SpawnMonster(transform, transform.position, SpeciesId);
                 if (_goblinView != null)
                 {
                     _body.enabled = false;
@@ -372,6 +818,11 @@ namespace ManagerOfDungeon
         {
             if (_monster != null)
             {
+                // 장비 HP · 공속 · 이속 보정 반영 (장착은 전투 전에만 바뀐다 → 체력도 가득 채운다)
+                MaxHealth = Mathf.Max(1f, _monster.MaxHealth);
+                Health = MaxHealth;
+                AttackSpeed = Mathf.Max(0.05f, _monster.AttackSpeed);
+                MoveSpeed = Mathf.Max(0f, _monster.MoveSpeed);
                 AttackPower = _monster.AttackPower;
                 AttackRange = _monster.AttackRange;
                 IsRanged = _monster.IsRanged;
@@ -383,6 +834,8 @@ namespace ManagerOfDungeon
                 AttackRange = _character.AttackRange;
                 IsRanged = _character.IsRanged;
             }
+
+            ResetEquipmentState();
         }
 
         CombatUnit ChooseTarget(CombatDirector combat)

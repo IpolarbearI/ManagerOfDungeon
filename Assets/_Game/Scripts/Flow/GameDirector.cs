@@ -46,6 +46,7 @@ namespace ManagerOfDungeon
         PlacementMode _placement = PlacementMode.None;
         string _selectedMonsterId = string.Empty;
         string _selectedTrapId = string.Empty;
+        string _placingTrapId = GameDefs.SpikeFloor;
         bool _paused;
         bool _popupOpen;
         readonly List<KeyValuePair<StrategyInfo, string>> _unlockQueue = new List<KeyValuePair<StrategyInfo, string>>();
@@ -54,7 +55,18 @@ namespace ManagerOfDungeon
         bool _leavingToLiving;
         bool _goingToBattle;
         bool _battleScene;
+        // 설계 씬(Design): 시간이 멈춘 채 함정 · 지형 설치와 몬스터 배치를 한다
+        bool _designScene;
+        bool _placingMonsters;
+        CombatUnit _dragUnit;
+        Vector3 _dragOffset;
+        /// <summary>평소 생활 씬(Living)인가: 하루 진행 · 몬스터 돌아다님 · 상인.</summary>
+        bool IsLivingScene => !_battleScene && !_designScene;
         readonly List<GoblinWander> _flock = new List<GoblinWander>();
+        MerchantWindow _merchantWindow;
+        MerchantShopView _merchantShop;
+        GoblinView _merchantNpc;
+        bool _dropLivingPositions;
 
         public GameState State => _state;
         public GamePhase Phase => _phase;
@@ -74,6 +86,7 @@ namespace ManagerOfDungeon
             _screen = screen;
             _combat = combat;
             _battleScene = SceneManager.GetActiveScene().name == GameSession.BattleScene;
+            _designScene = SceneManager.GetActiveScene().name == GameSession.DesignScene;
             if (_bound)
             {
                 Refresh();
@@ -107,6 +120,9 @@ namespace ManagerOfDungeon
 
             _phase = _state.gameOver ? GamePhase.GameOver : GamePhase.Daily;
             RebuildRoom();
+            // 전투로 넘어가다 검은 막이 남았으면(전투 씬이 아닌 곳에 도착) 걷어 낸다. 전투 씬은 입장 연출이 걷는다.
+            if (!_battleScene && ScreenFader.Alpha > 0f)
+                ScreenFader.FadeTo(0f, 0.4f);
             GameMusic.PlayDungeon();
             ApplyTimeScale();
             if (_phase == GamePhase.GameOver)
@@ -120,7 +136,7 @@ namespace ManagerOfDungeon
             GameSession.PendingLevelUps.Clear();
 
             // 생활 씬: 전투가 22:00을 넘겨 끝났으면 여기서 날짜를 넘긴다
-            if (!_battleScene && _phase == GamePhase.Daily && _state.clockMinutes >= BalanceConfig.DayEndMinute)
+            if (IsLivingScene && _phase == GamePhase.Daily && _state.clockMinutes >= BalanceConfig.DayEndMinute)
                 EndDay();
 
             // Dungeon은 전투 전용: 침입으로 넘어왔으면 바로 전투, 아니면 생활 씬으로 돌려보낸다
@@ -151,6 +167,7 @@ namespace ManagerOfDungeon
             _goingToBattle = true;
             SetStatus("용사 침입 중");   // 상단 배너도 이 문구 하나만
             yield return new WaitForSecondsRealtime(1.6f);
+            yield return ScreenFader.FadeTo(1f, BattleFadeOutSeconds);   // 검게 → 전투 씬에서 서서히 밝아진다
 
             GameSession.PendingInvasion = true;
             Time.timeScale = 1f;
@@ -175,7 +192,18 @@ namespace ManagerOfDungeon
                 return;
 
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-                TogglePause();
+            {
+                if (_merchantWindow != null && _merchantWindow.IsOpen)
+                    _merchantWindow.Close();
+                else if (_placingMonsters)
+                    CancelMonsterPlacement();
+                else if (_merchantShop != null && _merchantShop.IsOpen)
+                    _merchantShop.Close();
+                else
+                    TogglePause();
+            }
+
+            _merchantShop?.Tick();   // 남은 체류 · 솔 표시
 
             if (_paused || _popupOpen)
                 return;
@@ -185,8 +213,14 @@ namespace ManagerOfDungeon
             {
                 case GamePhase.Daily:
                     TickDaily(dt);
-                    if (_phase == GamePhase.Daily)
+                    if (_phase == GamePhase.Daily && !_goingToBattle)
+                    {
                         HandleClick();
+                        if (_designScene)
+                            HandleMonsterDrag();
+                        if (_phase == GamePhase.Daily)
+                            HandleRoomKeys();
+                    }
                     break;
                 case GamePhase.Battle:
                     TickBattle(dt);
@@ -201,7 +235,7 @@ namespace ManagerOfDungeon
         void BeginDay()
         {
             DayStartPipeline.Run(_state);
-            bool saved = SaveService.Save(_state, SaveService.AutoSlot);
+            bool saved = SaveService.Save(_state, GameSession.ActiveSlot);   // 자동저장 = 이 판의 슬롯
             SetStatus($"Day {_state.day} 시작" + (saved ? " · 자동저장 완료" : string.Empty));
 
             // 생활 씬: "DAY N" 화면을 잠깐 띄우고, 보이는 동안은 시간을 멈춘다
@@ -231,15 +265,189 @@ namespace ManagerOfDungeon
                 return;
             }
 
+            if (!_battleScene)
+                TickMerchant();
+
             if (tick.ReachedDayEnd)
                 EndDay();
+        }
+
+        // ───────────── 상인 (11.1) ─────────────
+
+        public bool MerchantPresent => IsLivingScene && MerchantService.IsPresent(_state);
+
+        void TickMerchant()
+        {
+            switch (MerchantService.Tick(_state))
+            {
+                case MerchantService.TickEvent.Arrived:
+                    if (_designScene)
+                    {
+                        // 설계 씬: 도착 알림만. 생활 화면으로 돌아가면 상인을 만날 수 있다
+                        _hud.Banner($"떠돌이 상인이 도착했습니다 · {GameClock.Format(_state.merchant.leaveMinute)}까지 (생활 화면에서 거래)");
+                        Refresh();
+                        break;
+                    }
+                    _hud.Banner($"떠돌이 상인이 도착했습니다 · {GameClock.Format(_state.merchant.leaveMinute)}까지");
+                    EnsureMerchantNpc();
+                    Refresh();
+                    // 용사 침입처럼 위에 도착 문구를 잠깐 보여 준 뒤 몬스터 구매창을 띄운다
+                    StartCoroutine(OpenMerchantAfter(1.2f));
+                    break;
+                case MerchantService.TickEvent.Left:
+                    CloseMerchant();
+                    _hud.Banner("상인이 떠났습니다");
+                    EnsureMerchantNpc();
+                    Refresh();
+                    break;
+            }
+        }
+
+        /// <summary>상인이 와 있으면 방 왼쪽 위에 상인을 세우고, 없으면 치운다.</summary>
+        void EnsureMerchantNpc()
+        {
+            bool show = MerchantPresent;
+            if (!show)
+            {
+                if (_merchantNpc != null)
+                    Destroy(_merchantNpc.gameObject);
+                _merchantNpc = null;
+                return;
+            }
+
+            if (_merchantNpc != null || _combat == null)
+                return;
+            _merchantNpc = GoblinView.SpawnMerchant(transform, _combat.ViewportToWorld(0.14f, 0.74f));
+        }
+
+        /// <summary>침입·해 질 녘에 상인을 보낸다(전투와 동시 체류 없음).</summary>
+        void SendMerchantAway(string reason)
+        {
+            if (!MerchantService.IsPresent(_state))
+                return;
+            CloseMerchant();
+            MerchantService.Leave(_state, reason);
+            EnsureMerchantNpc();
+        }
+
+        public void OnMerchantButton()
+        {
+            OpenMerchant();
+        }
+
+        System.Collections.IEnumerator OpenMerchantAfter(float realSeconds)
+        {
+            yield return new WaitForSecondsRealtime(realSeconds);
+            // 그사이 침입 · 일시정지 · 다른 창이 열렸으면 띄우지 않는다(상인 버튼 · NPC 클릭으로 열 수 있음)
+            if (!_leavingToLiving && !_goingToBattle)
+                OpenMerchant();
+        }
+
+        /// <summary>상인 몬스터 구매창(InternalAssets/merchant 아트)을 생활 화면 위에 띄운다. 열린 동안 시계는 멈춘다.</summary>
+        void OpenMerchant()
+        {
+            if (!CanEdit || !MerchantPresent || _hud == null || _hud.ModalRoot == null)
+                return;
+            if (_merchantShop != null && _merchantShop.IsOpen)
+                return;
+
+            CancelSpikePlacement();
+            ClearSelection();
+            _screen?.HideDesignMenus();
+            _popupOpen = BalanceConfig.MerchantWindowPausesClock;
+            ApplyTimeScale();
+            _merchantShop = MerchantShopView.Show(_hud.ModalRoot, _hud.UiFont, _state, Refresh, OnMerchantClosed, OpenMerchantSellWindow);
+        }
+
+        /// <summary>구매창의 '몬스터 판매': 기존 거래 창을 '팔기' 칸으로 띄운다(무기 칸도 여기 있음).</summary>
+        void OpenMerchantSellWindow()
+        {
+            if (_hud == null || _hud.ModalRoot == null || (_merchantWindow != null && _merchantWindow.IsOpen))
+                return;
+            _merchantWindow = MerchantWindow.ShowSell(_hud.ModalRoot, _hud.UiFont, _state, _ => Refresh(), OnMerchantSellClosed);
+        }
+
+        void OnMerchantSellClosed()
+        {
+            if (_merchantWindow != null && _merchantWindow.Changed)
+                _merchantShop?.MarkChanged();
+            _merchantWindow = null;
+            _merchantShop?.Refresh();
+            Refresh();
+        }
+
+        /// <summary>다른 씬(교감 · 상인)으로 갈 때 몬스터들이 서 있던 자리를 기억해 둔다. 돌아오면 그 자리에서 다시 돌아다닌다.</summary>
+        void RememberLivingPositions()
+        {
+            if (!IsLivingScene || _combat == null)
+                return;
+            GameSession.LivingPositions.Clear();
+            for (int i = 0; i < _combat.Units.Count; i++)
+            {
+                var u = _combat.Units[i];
+                if (u != null && u.Team == CombatTeam.Defender)
+                    GameSession.LivingPositions[u.ActorId] = u.transform.position;
+            }
+        }
+
+        void CloseMerchant()
+        {
+            if (_merchantWindow != null && _merchantWindow.IsOpen)
+                _merchantWindow.Close();
+            if (_merchantShop != null && _merchantShop.IsOpen)
+                _merchantShop.Close();
+        }
+
+        void OnMerchantClosed()
+        {
+            bool changed = (_merchantShop != null && _merchantShop.Changed)
+                || (_merchantWindow != null && _merchantWindow.Changed);
+            _merchantShop = null;
+            if (_merchantWindow != null && _merchantWindow.IsOpen)
+                _merchantWindow.Close();
+            _merchantWindow = null;
+            _popupOpen = false;
+            ApplyTimeScale();
+            if (changed)
+                RebuildRoom();   // 영입 · 판매 · 추방한 몬스터를 방에 반영
+            Refresh();
         }
 
         void TickBattle(float dt)
         {
             // 11-18: 전투 중에는 게임 시계가 멈춘다 (전투가 끝나면 침입 시각부터 다시 흐른다)
             if (_combat.ConsumeBattleEnd())
+            {
                 FinishBattle();
+                return;
+            }
+
+            if (_combat.RoomExitReady && !_changingRoom)
+                StartCoroutine(AdvanceBattleRoom());
+        }
+
+        /// <summary>
+        /// 연속 전투: 지금 방 수비대가 전멸했고 용사들이 오른쪽 출구로 나갔다 → 다음 방.
+        /// 화면을 잠깐 검게 → 다음 방 배경 · 배치 → 살아남은 용사가 왼쪽 입구로 들어오며 다시 싸운다.
+        /// </summary>
+        System.Collections.IEnumerator AdvanceBattleRoom()
+        {
+            _changingRoom = true;
+            yield return ScreenFader.FadeTo(1f, RoomFadeOutSeconds);
+
+            _battleRoomIndex = Mathf.Min(_battleRoomIndex + 1, _battleRooms.Count - 1);
+            int room = _battleRooms[_battleRoomIndex];
+            _state.activeRoom = room;
+            _screen?.RefreshRoomArt();
+            _combat.RoomsAhead = _battleRooms.Count - 1 - _battleRoomIndex;
+            _combat.EnterRoom(_state);
+            SetStatus(_combat.RoomsAhead > 0 ? $"용사가 방 {room + 1}(으)로 들어옵니다" : $"용사가 방 {room + 1}(코어)로 들어옵니다");
+            _state.AddLog($"용사가 방 {room + 1}(으)로 진입");
+
+            yield return null;
+            _combat.ResumeBattle();
+            ScreenFader.FadeTo(0f, RoomFadeInSeconds);
+            _changingRoom = false;
         }
 
         void OnGameHour()
@@ -258,6 +466,7 @@ namespace ManagerOfDungeon
         void EndDay()
         {
             CancelSpikePlacement();
+            SendMerchantAway("해가 져서 상인이 떠났습니다.");
             if (_state.day >= BalanceConfig.TargetDays && !_state.endless)
             {
                 _phase = GamePhase.Ending;
@@ -282,7 +491,11 @@ namespace ManagerOfDungeon
 
         void StartInvasion()
         {
+            if (_placingMonsters)
+                CancelMonsterPlacement();   // 설계 씬에서 저장 안 한 배치는 취소
+            EndDrag();
             CancelSpikePlacement();
+            SendMerchantAway("용사가 몰려오자 상인이 서둘러 떠났습니다.");
             ClearSelection();
             _screen?.HideDesignMenus();
 
@@ -300,12 +513,22 @@ namespace ManagerOfDungeon
             {
                 var h = party.heroes[i];
                 var def = GameDefs.GetHero(h.jobId);
+                int upgrades = h.hpLevel + h.atkLevel + h.asLevel;
                 names.Add((def != null ? def.DisplayName : h.jobId)
-                    + $"(AI{h.aiLevel} · HP{h.hpLevel}/공{h.atkLevel}/속{h.asLevel})");
+                    + (h.aiLevel >= 2 ? " ★" : string.Empty)
+                    + (upgrades > 0 ? $" (강화 {upgrades})" : string.Empty));
             }
 
-            _state.AddLog($"용사 침입! {string.Join(", ", names)} · 파티 가치 {party.totalValue} (목표 {party.targetValue})");
+            _state.AddLog($"용사 {party.heroes.Count}명 침입! {string.Join(", ", names)}");
+
+            // 연속 전투: 가진 방을 번호 순으로 지나간다(방1부터). 전투가 끝나면 보던 방으로 돌아간다.
+            _viewRoomBeforeBattle = _state.activeRoom;
+            _battleRooms = _state.OwnedRoomsInOrder();
+            _battleRoomIndex = 0;
+            _state.activeRoom = _battleRooms[0];
+            _screen?.RefreshRoomArt();
             _combat.BuildFromState(_state, party);
+            _combat.RoomsAhead = _battleRooms.Count - 1;
             _phase = GamePhase.Battle;
             // 상단에는 "용사 침입 중"만 (파티 구성 · AI 단계는 운영 기록에만 남긴다)
             SetStatus("용사 침입 중");
@@ -315,104 +538,33 @@ namespace ManagerOfDungeon
 
         // ───────────── 입장 연출 ─────────────
 
-        const float EntranceSpeed = 3.4f;     // 월드 유닛/초 (달리기)
-        const float EntranceStagger = 0.45f;  // 같은 편끼리 들어오는 간격(초)
-        const float EntranceTimeout = 9f;     // 혹시 막혀도 이 시간이 지나면 제자리로
+        const float BattleFadeOutSeconds = 0.45f;  // 생활 → 전투: 검게
+        const float BattleFadeInSeconds = 1.1f;    // 전투 씬에서 서서히 밝게
+        const float RoomFadeOutSeconds = 0.35f;    // 다음 방으로: 검게
+        const float RoomFadeInSeconds = 0.6f;      // 다음 방에서 밝게
 
-        sealed class EntranceWalker
-        {
-            public CombatUnit Unit;
-            public Vector3 Door;
-            public Vector3 Home;
-            public float Delay;
-            public int Stage; // 0: 문까지, 1: 자기 자리까지, 2: 도착
-        }
+        int _viewRoomBeforeBattle;
+        List<int> _battleRooms = new List<int> { 0 };
+        int _battleRoomIndex;
+        bool _changingRoom;
 
         /// <summary>
-        /// 용사 파티는 왼쪽 입구, 몬스터는 오른쪽 입구에서 달려 들어와 각자 자리에 선 뒤 전투를 시작한다.
-        /// (방 아트의 좌우 가운데가 입구)
+        /// 침입 연출 (2026-11-30): 검은 화면이 서서히 밝아지는 동안 바로 전투가 시작된다.
+        /// 몬스터는 배치한 자리에 그대로 서 있고, 용사 파티는 왼쪽 입구 밖에 한 줄로 서 있다가
+        /// 입구를 지나 들어오면서 곧장 싸운다(자기 자리로 걸어가 서는 단계 없음).
         /// </summary>
         System.Collections.IEnumerator PlayEntranceThenFight()
         {
             GameMusic.PlayBattle();
+            if (ScreenFader.Alpha < 0.99f)
+                ScreenFader.SetAlpha(1f);
 
-            var walkers = new List<EntranceWalker>();
-            int heroIndex = 0;
-            int monsterIndex = 0;
-            for (int i = 0; i < _combat.Units.Count; i++)
-            {
-                var unit = _combat.Units[i];
-                if (unit == null)
-                    continue;
+            _combat.StageHeroEntrance();   // 몬스터는 배치한 자리, 용사는 왼쪽 입구 밖에 한 줄로
 
-                bool hero = unit.Team == CombatTeam.Attacker;
-                int index = hero ? heroIndex++ : monsterIndex++;
-                float lane = 0.5f + ((index % 3) - 1) * 0.035f;   // 입구 폭 안에서 살짝 엇갈리게
-                Vector3 outside = _combat.ViewportToWorld(hero ? -0.06f : 1.06f, lane);
-                Vector3 door = _combat.ViewportToWorld(hero ? 0.08f : 0.92f, lane);
-
-                unit.transform.position = outside;
-                walkers.Add(new EntranceWalker
-                {
-                    Unit = unit,
-                    Door = door,
-                    Home = unit.HomePosition,
-                    Delay = 0.3f + index * EntranceStagger
-                });
-            }
-
-            float elapsed = 0f;
-            bool allArrived = false;
-            while (!allArrived && elapsed < EntranceTimeout)
-            {
-                float dt = Time.deltaTime;
-                elapsed += dt;
-                allArrived = true;
-
-                for (int i = 0; i < walkers.Count; i++)
-                {
-                    var w = walkers[i];
-                    if (w.Unit == null || w.Stage >= 2)
-                        continue;
-
-                    allArrived = false;
-                    if (elapsed < w.Delay)
-                        continue;
-
-                    Vector3 target = w.Stage == 0 ? w.Door : w.Home;
-                    Vector3 pos = w.Unit.transform.position;
-                    Vector3 to = target - pos;
-                    to.z = 0f;
-                    float step = EntranceSpeed * dt;
-
-                    if (to.magnitude <= step)
-                    {
-                        w.Unit.transform.position = new Vector3(target.x, target.y, pos.z);
-                        w.Stage++;
-                        if (w.Stage >= 2)
-                            w.Unit.EntranceArrive();
-                        continue;
-                    }
-
-                    w.Unit.transform.position = pos + to.normalized * step;
-                    w.Unit.EntranceMove(to);
-                }
-
-                yield return null;
-            }
-
-            // 시간 초과로 끝났으면 남은 유닛은 제자리로
-            for (int i = 0; i < walkers.Count; i++)
-            {
-                var w = walkers[i];
-                if (w.Unit == null || w.Stage >= 2)
-                    continue;
-                w.Unit.transform.position = w.Home;
-                w.Unit.EntranceArrive();
-            }
-
-            yield return new WaitForSeconds(0.4f);
+            // 한 프레임 쉬어 위치가 반영된 뒤 전투 시작 → 화면이 밝아지는 동안 이미 들어오고 있다
+            yield return null;
             _combat.StartBattle(false);
+            ScreenFader.FadeTo(0f, BattleFadeInSeconds);
         }
 
         void FinishBattle()
@@ -421,6 +573,8 @@ namespace ManagerOfDungeon
             _combat.StopBattle();
             var result = _combat.CollectResult();
             _lastReport = BattleSettlement.Apply(_state, result);
+            // 전투가 끝나면 전투 전에 보던 방으로 (배경은 결과 화면 뒤라 그대로 두고, 확인 후 다시 그린다)
+            _state.activeRoom = _state.OwnsRoom(_viewRoomBeforeBattle) ? _viewRoomBeforeBattle : 0;
             _phase = GamePhase.BattleResult;
             ApplyTimeScale();
             GameMusic.PlayDungeon();
@@ -446,6 +600,7 @@ namespace ManagerOfDungeon
             // 22:00이 지났다면 날짜 넘김/엔딩은 Living이 처리한다.
             _phase = GamePhase.Daily;
             ApplyTimeScale();
+            _screen?.RefreshRoomArt();
             RebuildRoom();
 
             if (_lastReport != null && _lastReport.TrapsReinstallFailed > 0)
@@ -507,7 +662,7 @@ namespace ManagerOfDungeon
         public void ChooseReturnToDemonRealm()
         {
             _state.AddLog("마계로 돌아갔다.");
-            SaveService.Save(_state, SaveService.ManualSlot);
+            SaveService.Save(_state, GameSession.ActiveSlot);
             ReturnToMenu();
         }
 
@@ -638,16 +793,33 @@ namespace ManagerOfDungeon
             Vector3 world = cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 10f));
             world.z = 0f;
 
-            // 우클릭: 선택한 몬스터의 전투 시작 위치 지정
+            // 몬스터 배치는 설계 씬의 '배치'에서만 (우클릭 배치는 쓰지 않는다)
             if (right)
-            {
-                MoveSelectedMonsterTo(world);
                 return;
-            }
+
 
             if (_placement == PlacementMode.Trap)
             {
                 PlaceTrapAt(world);
+                return;
+            }
+
+            // 배치 모드: 몬스터를 눌러서 끌어 옮긴다 (함정 · 지형은 위 설치 모드로 같이 놓을 수 있다)
+            if (_placingMonsters)
+            {
+                var picked = _combat.PickUnit(world, 0.95f);
+                if (picked != null && picked.Team == CombatTeam.Defender)
+                {
+                    _dragUnit = picked;
+                    _dragOffset = picked.transform.position - world;
+                    picked.SetSelected(true);
+                }
+                return;
+            }
+
+            if (_merchantNpc != null && Vector2.Distance(_merchantNpc.transform.position + new Vector3(0f, 0.4f, 0f), world) <= 0.9f)
+            {
+                OpenMerchant();
                 return;
             }
 
@@ -658,10 +830,10 @@ namespace ManagerOfDungeon
                 return;
             }
 
-            var spike = _combat.PickSpike(world, 0.8f);
-            if (spike != null && !string.IsNullOrEmpty(spike.TrapId))
+            string trapId = _combat.PickTrapId(world, 0.8f);
+            if (!string.IsNullOrEmpty(trapId))
             {
-                SelectTrap(spike.TrapId);
+                SelectTrap(trapId);
                 return;
             }
 
@@ -670,14 +842,22 @@ namespace ManagerOfDungeon
 
         void PlaceTrapAt(Vector3 world)
         {
-            if (!_combat.IsInTrapZone(world))
+            // 방 안 어디든 설치 가능: 벽(테두리) 밖으로 나가지 않게 안쪽으로 붙이고, 다른 함정과 겹치면 거절
+            if (!_combat.CanPlaceTrap(_state, _placingTrapId, world, out var placed, out var overlap))
             {
-                SetStatus("함정은 용사와 고블린 사이 중앙에만 설치할 수 있습니다.");
+                SetStatus(overlap);   // 설치 모드는 유지: 다른 자리를 고르면 된다
+                return;
+            }
+            world = placed;
+
+            if (_placingTrapId == GameDefs.Wall && !_combat.CanPlaceWall(world, out var blocked))
+            {
+                SetStatus(blocked);   // 설치 모드는 유지: 다른 자리를 고르면 된다
                 return;
             }
 
             var v = _combat.WorldToViewport(world);
-            TrapService.TryBuy(_state, GameDefs.SpikeFloor, v.x, v.y, out var message);
+            TrapService.TryBuy(_state, _placingTrapId, v.x, v.y, out var message);
             CancelSpikePlacement();
             RebuildRoom();
             SetStatus(message);
@@ -760,9 +940,20 @@ namespace ManagerOfDungeon
             if (_phase == GamePhase.Battle)
                 return string.Empty; // 전투 중에는 하단 안내 문구를 띄우지 않는다
             if (_placement == PlacementMode.Trap)
-                return "빨간 구역을 클릭해 가시 바닥을 설치하세요. (20솔)";
+            {
+                var placing = GameDefs.GetTrap(_placingTrapId);
+                return placing != null
+                    ? $"방 안 원하는 곳을 클릭해 {Josa.Eul(placing.DisplayName)} 설치하세요. ({placing.BuyPrice}솔) · 다른 함정과 겹칠 수 없습니다."
+                    : "방 안 원하는 곳을 클릭해 설치하세요.";
+            }
+            if (_placingMonsters)
+                return "몬스터를 끌어서 방 오른쪽에 놓고, 함정 · 지형도 같이 설치하세요. 다 놓았으면 '배치 완료' · ESC = 몬스터 배치 취소";
+            if (_designScene)
+                return "설계: 함정 · 지형을 설치하거나 '배치'로 몬스터 전투 시작 위치를 정합니다. '이전' = 생활 화면";
             if (SelectedMonster != null)
-                return "우클릭으로 전투 시작 위치를 정합니다. ♥로 교감 화면에 들어갑니다.";
+                return "♥로 교감 화면에 들어갑니다. 전투 시작 위치는 '설계 → 배치'에서 정합니다.";
+            if (MerchantPresent)
+                return $"떠돌이 상인이 와 있습니다 · {GameClock.Format(_state.merchant.leaveMinute)}까지 · 상인을 클릭하세요.";
             if (_state != null && _state.day >= BalanceConfig.TargetDays && !_state.endless)
                 return $"마지막 날입니다. 22:00까지 버티세요.";
             int defense = _state != null ? AssetCalculator.DefensePower(_state) : 0;
@@ -781,8 +972,8 @@ namespace ManagerOfDungeon
                 info.Sol = _state.sol;
                 info.Asset = AssetCalculator.Total(_state);
                 info.Coins = _state.coins;
-                info.CoinSlots = 3;
-                info.Room = "방 1/1";
+                info.CoinSlots = BalanceConfig.StartCoins;
+                info.Room = $"방 {Mathf.Clamp(_state.activeRoom, 0, RoomLayout.RoomCount - 1) + 1}";
                 return info;
             }
         }
@@ -836,25 +1027,46 @@ namespace ManagerOfDungeon
             card.Action = $"행동 : {(m.focusFire ? "점사 공격" : "기본 공격")} · 유대 Lv.{m.bondLevel}"
                 + (need > 0 ? $" ({m.bondExp}/{need})" : string.Empty)
                 + (m.hasWorry ? " · 고민 있음" : string.Empty);
+
+            // 설계 씬: 방이 둘 이상이면 ◀ 방 N ▶ 로 다른 방에 보낸다
+            var rooms = OwnedRoomsInOrder();
+            card.ShowRoom = _designScene && rooms.Count > 1;
+            if (card.ShowRoom)
+            {
+                int index = Mathf.Max(0, rooms.IndexOf(_state.RoomOf(m)));
+                card.RoomLabel = $"방 {rooms[index] + 1}";
+                card.RoomPrevEnabled = CanEdit && index > 0;
+                card.RoomNextEnabled = CanEdit && index < rooms.Count - 1;
+            }
             return card;
         }
 
         UnitCardView TrapCard(TrapState t)
         {
             var def = GameDefs.GetTrap(t.trapId);
-            int price = def != null ? def.BuyPrice : 0;
+            bool consumable = def != null && def.Consumable;
+            int refund = TrapService.RefundFor(t);
 
             var card = new UnitCardView();
-            card.Title = $"{(def != null ? def.DisplayName : t.trapId)} - 함정";
+            card.Title = $"{(def != null ? def.DisplayName : t.trapId)} - {(def != null && def.Terrain ? "지형" : "함정")}";
             card.ShowHp = false;
             int reinstall = def != null ? def.ReinstallPrice : 0;
-            card.PrimaryLabel = t.used ? $"재설치 ({reinstall}솔)" : $"철거 (+{price}솔)";
+            card.PrimaryLabel = t.used ? $"재설치 ({reinstall}솔)" : $"철거 (+{refund}솔)";
             card.PrimaryInteractable = CanEdit;
-            card.SlotSprite = PackAssets.Or(ItemDatabase.Icon(t.trapId), PackAssets.LoadSprite(PackAssets.SpikeIdle));
-            card.SlotFilled = t.autoReinstall;
-            card.SlotInteractable = CanEdit;
+            card.SlotSprite = PackAssets.Or(PackAssets.LoadSprite(PackAssets.TrapIconPath(t.trapId)), ItemDatabase.Icon(t.trapId));
+            card.SlotFilled = consumable && t.autoReinstall;
+            card.SlotInteractable = CanEdit && consumable;
             card.ShowBond = false;
-            card.Action = $"상태 : {(t.used ? "사용됨" : "작동 가능")} · 자동 재설치 {(t.autoReinstall ? "ON" : "OFF")} (칸 클릭)";
+            if (consumable)
+            {
+                // 재설치한 설치물은 철거해도 재설치비만 돌아온다 (Beta 결정 2026-11-27)
+                card.Action = $"상태 : {(t.used ? "사용됨" : "작동 가능")} · 자동 재설치 {(t.autoReinstall ? "ON" : "OFF")} (칸 클릭)";
+            }
+            else
+            {
+                card.Action = def != null ? def.Summary : string.Empty;
+            }
+
             return card;
         }
 
@@ -907,6 +1119,272 @@ namespace ManagerOfDungeon
             TogglePause();
         }
 
+        // ───────────── 설계 씬 · 몬스터 배치 ─────────────
+
+        public bool DesignInSeparateScene => true;
+        public bool InDesignScene => _designScene;
+        public bool PlacingMonsters => _placingMonsters;
+
+        /// <summary>생활 씬의 '설계': 설계 씬으로 넘어간다. 설계 중에도 게임 시간은 흐른다.</summary>
+        public void OnDesignButton()
+        {
+            if (!IsLivingScene || !CanEdit)
+                return;
+
+            CancelSpikePlacement();
+            ClearSelection();
+            RememberLivingPositions();   // 돌아오면 원래 자리에서 다시 돌아다닌다
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(GameSession.DesignScene);
+        }
+
+        /// <summary>설계 씬의 '이전': 생활 씬으로. '배치 완료'를 누르지 않은 배치는 취소된다.</summary>
+        public void OnDesignExit()
+        {
+            if (!_designScene)
+                return;
+            if (_placingMonsters)
+                CancelMonsterPlacement();
+            CancelSpikePlacement();
+            ClearSelection();
+            GoToLiving();
+        }
+
+        /// <summary>'배치' → 배치 모드 시작 / '배치 완료' → 지금 놓인 자리를 전투 시작 위치로 저장.</summary>
+        public void OnPlaceButton()
+        {
+            if (!_designScene || !CanEdit)
+                return;
+
+            if (!_placingMonsters)
+            {
+                CancelSpikePlacement();
+                ClearSelection();
+                _placingMonsters = true;
+                SetStatus("몬스터를 끌어서 놓고, 함정 · 지형도 설치할 수 있습니다.");
+                return;
+            }
+
+            EndDrag();
+            int saved = 0;
+            for (int i = 0; i < _combat.Units.Count; i++)
+            {
+                var u = _combat.Units[i];
+                if (u == null || u.Team != CombatTeam.Defender)
+                    continue;
+                var m = _state.FindMonster(u.ActorId);
+                if (m == null)
+                    continue;
+                var v = _combat.WorldToViewport(u.transform.position);
+                m.posX = v.x;
+                m.posY = v.y;
+                saved++;
+            }
+
+            _placingMonsters = false;
+            SetStatus($"배치를 저장했습니다. (몬스터 {saved}마리)");
+        }
+
+        /// <summary>
+        /// 설계 씬 지형 팔레트의 방 버튼 (room = 1 · 2 → _2 · _3 그림).
+        /// 안 산 방: 솔을 내고 사서 그 방으로 옮긴다. 산 방: 그 방으로 옮긴다.
+        /// 지금 쓰는 방을 다시 누르면 기본 방(_1)으로 돌아간다.
+        /// 몬스터 · 함정의 저장 위치는 방 기준 비율이라 그대로 따라오고, 새 방 바닥 밖이면 안쪽으로 붙인다.
+        /// </summary>
+        public void OnRoomButton(int room)
+        {
+            if (!_designScene || !CanEdit || _state == null)
+                return;
+            if (room < 1 || room >= RoomLayout.RoomCount)
+                return;
+
+            int price = BalanceConfig.RoomBuyPrices[Mathf.Clamp(room - 1, 0, BalanceConfig.RoomBuyPrices.Length - 1)];
+            string message;
+            if (!_state.OwnsRoom(room))
+            {
+                if (!BalanceConfig.RoomPurchaseEnabled)
+                {
+                    SetStatus($"{room}번째 방 구매({price}솔)는 아직 준비 중입니다.");
+                    return;
+                }
+                if (_state.sol < price)
+                {
+                    SetStatus($"솔이 부족합니다. (방 {room + 1} · {price}솔 필요)");
+                    return;
+                }
+
+                _state.sol -= price;
+                if (_state.ownedRooms == null)
+                    _state.ownedRooms = new List<int>();
+                _state.ownedRooms.Add(room);
+                message = $"방 {room + 1}을 샀습니다. (-{price}솔)";
+                _state.AddLog(message);
+                SwitchRoom(room);
+            }
+            else if (_state.activeRoom == room)
+            {
+                SwitchRoom(0);
+                message = "기본 방(방 1)으로 옮겼습니다.";
+            }
+            else
+            {
+                SwitchRoom(room);
+                message = $"방 {room + 1}(으)로 옮겼습니다.";
+            }
+
+            SetStatus(message);
+        }
+
+        /// <summary>
+        /// 방 이동 (12.3 '선형 방 이동'): A / ← = 이전 방, D / → = 다음 방.
+        /// 생활 · 설계 씬에서, 가진 방(기본 방 + 산 방)을 번호 순으로 오간다. 끝에서 더 가지는 않는다.
+        /// </summary>
+        void HandleRoomKeys()
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard == null || _battleScene || !CanEdit)
+                return;
+            if ((_merchantWindow != null && _merchantWindow.IsOpen) || (_merchantShop != null && _merchantShop.IsOpen))
+                return;
+            if (IsTypingInUi())
+                return;
+
+            int step = 0;
+            if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame)
+                step = -1;
+            else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame)
+                step = 1;
+            if (step == 0)
+                return;
+
+            var rooms = OwnedRoomsInOrder();
+            if (rooms.Count <= 1)
+            {
+                SetStatus("다른 방이 없습니다. 설계 메뉴의 지형에서 방을 살 수 있습니다.");
+                return;
+            }
+
+            int index = Mathf.Max(0, rooms.IndexOf(Mathf.Clamp(_state.activeRoom, 0, RoomLayout.RoomCount - 1)));
+            int next = Mathf.Clamp(index + step, 0, rooms.Count - 1);
+            if (next == index)
+            {
+                SetStatus(step < 0 ? "첫 번째 방입니다." : "마지막 방입니다.");
+                return;
+            }
+
+            SwitchRoom(rooms[next]);
+            SetStatus($"방 {rooms[next] + 1}(으)로 옮겼습니다.");
+        }
+
+        List<int> OwnedRoomsInOrder() => _state.OwnedRoomsInOrder();
+
+        /// <summary>
+        /// 설계 씬 정보 카드의 ◀ 방 ▶: 고른 몬스터를 이전 / 다음 방으로 보낸다.
+        /// 위치는 같은 비율로 두되 새 방 바닥 안으로 넣는다. 보고 있는 방은 그대로.
+        /// </summary>
+        public void OnCardRoom(int step)
+        {
+            var m = SelectedMonster;
+            if (!_designScene || !CanEdit || m == null || step == 0)
+                return;
+
+            var rooms = OwnedRoomsInOrder();
+            int index = Mathf.Max(0, rooms.IndexOf(_state.RoomOf(m)));
+            int next = Mathf.Clamp(index + step, 0, rooms.Count - 1);
+            if (next == index)
+                return;
+
+            if (_placingMonsters)
+            {
+                EndDrag();
+                _placingMonsters = false;
+            }
+
+            int room = rooms[next];
+            m.room = room;
+            var floor = RoomLayout.FloorFraction(room);
+            m.posX = Mathf.Clamp(m.posX, floor.xMin, floor.xMax);
+            m.posY = Mathf.Clamp(m.posY, floor.yMin, floor.yMax);
+            ClearSelection();
+            RebuildRoom();
+            SetStatus($"{Josa.Eul(m.name)} 방 {room + 1}(으)로 보냈습니다.");
+        }
+
+        /// <summary>글자 입력 칸에 커서가 있으면 A/D를 방 이동으로 쓰지 않는다.</summary>
+        static bool IsTypingInUi()
+        {
+            var system = UnityEngine.EventSystems.EventSystem.current;
+            var selected = system != null ? system.currentSelectedGameObject : null;
+            return selected != null && selected.GetComponent<UnityEngine.UI.InputField>() != null;
+        }
+
+        void SwitchRoom(int room)
+        {
+            if (_placingMonsters)
+            {
+                EndDrag();
+                _placingMonsters = false;
+            }
+            CancelSpikePlacement();
+            ClearSelection();
+
+            _state.activeRoom = room;   // 몬스터 · 함정은 방마다 따로라 위치는 건드리지 않는다
+            GameSession.LivingPositions.Clear();   // 예전 방에서 돌아다니던 자리는 버린다
+
+            if (_screen != null)
+                _screen.RefreshRoomArt();
+
+            // 생활 씬: 상인 NPC도 새 방 기준 자리로 다시 세운다
+            if (_merchantNpc != null)
+            {
+                Destroy(_merchantNpc.gameObject);
+                _merchantNpc = null;
+            }
+
+            _dropLivingPositions = true;
+            RebuildRoom();
+            _dropLivingPositions = false;
+        }
+
+        /// <summary>배치 취소: 저장된 전투 시작 위치로 되돌린다.</summary>
+        void CancelMonsterPlacement()
+        {
+            EndDrag();
+            _placingMonsters = false;
+            RebuildRoom();
+            SetStatus("배치를 취소했습니다.");
+        }
+
+        /// <summary>배치 모드: 누른 몬스터를 마우스를 따라 옮긴다. 방 오른쪽(방어 구역) 밖으로는 나가지 않는다.</summary>
+        void HandleMonsterDrag()
+        {
+            if (!_placingMonsters || _dragUnit == null)
+                return;
+
+            var mouse = Mouse.current;
+            var cam = Camera.main;
+            if (mouse == null || cam == null)
+                return;
+
+            Vector2 screen = mouse.position.ReadValue();
+            Vector3 world = cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 10f));
+            world.z = 0f;
+            Vector3 target = world + _dragOffset;
+            target.z = 0f;
+            if (_combat.IsInDefenderZone(target))
+                _dragUnit.SetHomePosition(target);
+
+            if (!mouse.leftButton.isPressed)
+                EndDrag();
+        }
+
+        void EndDrag()
+        {
+            if (_dragUnit != null)
+                _dragUnit.SetSelected(false);
+            _dragUnit = null;
+        }
+
         public bool CanOpenTrapPalette(out string reason)
         {
             reason = CanEdit ? string.Empty : "지금은 설계할 수 없습니다.";
@@ -915,18 +1393,25 @@ namespace ManagerOfDungeon
 
         public void BeginSpikePlacement()
         {
+            BeginTrapPlacement(GameDefs.SpikeFloor);
+        }
+
+        /// <summary>설계 메뉴에서 함정·지형을 고르면: 솔·방당 제한을 먼저 보고 설치 모드로.</summary>
+        public void BeginTrapPlacement(string trapId)
+        {
             if (!CanEdit)
                 return;
-            var def = GameDefs.GetTrap(GameDefs.SpikeFloor);
-            if (def != null && _state.sol < def.BuyPrice)
+            if (!TrapService.CanBuy(_state, trapId, out var reason))
             {
-                SetStatus($"솔이 부족합니다. (가시 바닥 {def.BuyPrice}솔)");
+                SetStatus(reason);
                 return;
             }
 
+            var def = GameDefs.GetTrap(trapId);
+            _placingTrapId = trapId;
             _placement = PlacementMode.Trap;
             _combat.SetTrapZoneHighlight(true);
-            SetStatus("용사와 고블린 사이 빨간 구역에 가시 바닥을 설치하세요.");
+            SetStatus($"방 안 원하는 곳에 {Josa.Eul(def.DisplayName)} 설치하세요. ({def.BuyPrice}솔) · {def.Summary}");
         }
 
         public void CancelSpikePlacement()
@@ -1010,16 +1495,7 @@ namespace ManagerOfDungeon
             GameSession.InteractionMonsterId = monsterId;
 
             // 돌아왔을 때 원래 자리에서 이어서 돌아다니도록 지금 위치를 기억해 둔다
-            GameSession.LivingPositions.Clear();
-            if (!_battleScene && _combat != null)
-            {
-                for (int i = 0; i < _combat.Units.Count; i++)
-                {
-                    var u = _combat.Units[i];
-                    if (u != null && u.Team == CombatTeam.Defender)
-                        GameSession.LivingPositions[u.ActorId] = u.transform.position;
-                }
-            }
+            RememberLivingPositions();
 
             Time.timeScale = 1f;
             SceneManager.LoadScene("Monster");
@@ -1040,7 +1516,16 @@ namespace ManagerOfDungeon
                 _hud.HideModal();
         }
 
+        /// <summary>이 판이 쓰는 저장 슬롯(1~3).</summary>
+        public int ActiveSlot => GameSession.ActiveSlot;
+
         public void SaveManual()
+        {
+            SaveToSlot(GameSession.ActiveSlot);
+        }
+
+        /// <summary>ESC → 저장하기 → 슬롯 선택. 다른 슬롯에 저장하면 이후 자동저장도 그 슬롯으로 옮겨 간다.</summary>
+        public void SaveToSlot(int slot)
         {
             if (!CanSave)
             {
@@ -1048,15 +1533,20 @@ namespace ManagerOfDungeon
                 return;
             }
 
-            bool ok = SaveService.Save(_state, SaveService.ManualSlot);
-            SetStatus(ok ? "저장했습니다." : "저장에 실패했습니다.");
+            bool ok = SaveService.Save(_state, slot);
+            SetStatus(ok ? $"슬롯 {slot}에 저장했습니다." : "저장에 실패했습니다.");
         }
 
         public void LoadManual()
         {
-            if (!GameSession.LoadSlot(SaveService.ManualSlot))
+            LoadFromSlot(GameSession.ActiveSlot);
+        }
+
+        public void LoadFromSlot(int slot)
+        {
+            if (!GameSession.LoadSlot(slot))
             {
-                SetStatus("수동 저장 파일이 없습니다.");
+                SetStatus($"슬롯 {slot}에 저장된 게임이 없습니다.");
                 return;
             }
 
@@ -1086,9 +1576,9 @@ namespace ManagerOfDungeon
         {
             string keep = _selectedMonsterId;
 
-            // 생활 씬: 다시 만들어도 돌아다니던 자리를 유지한다
+            // 생활 씬: 다시 만들어도 돌아다니던 자리를 유지한다 (방을 옮길 때는 버린다)
             Dictionary<string, Vector3> positions = null;
-            if (!_battleScene)
+            if (IsLivingScene && !_dropLivingPositions)
             {
                 positions = new Dictionary<string, Vector3>();
                 for (int i = 0; i < _combat.Units.Count; i++)
@@ -1100,15 +1590,39 @@ namespace ManagerOfDungeon
             }
 
             // 교감 화면에서 막 돌아왔다면 떠나기 전 자리를 쓴다
-            if (!_battleScene && GameSession.LivingPositions.Count > 0)
+            if (IsLivingScene && GameSession.LivingPositions.Count > 0)
             {
                 positions = new Dictionary<string, Vector3>(GameSession.LivingPositions);
                 GameSession.LivingPositions.Clear();
             }
 
-            _combat.BuildFromState(_state, null);
-            if (!_battleScene)
+            // 설계 씬 배치 중: 아직 '배치 완료' 전인 몬스터 자리를 기억해 두었다가 다시 놓는다
+            Dictionary<string, Vector3> pending = null;
+            if (_designScene && _placingMonsters)
+            {
+                EndDrag();
+                pending = new Dictionary<string, Vector3>();
+                for (int i = 0; i < _combat.Units.Count; i++)
+                {
+                    var u = _combat.Units[i];
+                    if (u != null && u.Team == CombatTeam.Defender)
+                        pending[u.ActorId] = u.transform.position;
+                }
+            }
+
+            _combat.BuildFromState(_state, null);   // 설계 씬은 저장된 전투 시작 위치 그대로
+            if (pending != null)
+            {
+                for (int i = 0; i < _combat.Units.Count; i++)
+                {
+                    var u = _combat.Units[i];
+                    if (u != null && u.Team == CombatTeam.Defender && pending.TryGetValue(u.ActorId, out var p))
+                        u.SetHomePosition(p);
+                }
+            }
+            if (IsLivingScene)
                 AttachWanderers(positions);
+            EnsureMerchantNpc();
 
             if (!string.IsNullOrEmpty(keep))
             {

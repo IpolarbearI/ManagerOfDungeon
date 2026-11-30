@@ -85,6 +85,20 @@ namespace ManagerOfDungeon.EditorTools
                 var value = field.GetRawConstantValue() as string;
                 if (string.IsNullOrEmpty(value) || !value.StartsWith("Assets/"))
                     continue;
+
+                // 폴더 경로(예: PackAssets.WerewolfArtFolder)면 안의 그림을 모두 넣는다
+                if (AssetDatabase.IsValidFolder(value))
+                {
+                    var guids = AssetDatabase.FindAssets("t:Texture2D", new[] { value });
+                    for (int g = 0; g < guids.Length; g++)
+                    {
+                        string texPath = AssetDatabase.GUIDToAssetPath(guids[g]);
+                        if (!string.IsNullOrEmpty(texPath) && !result.Contains(texPath))
+                            result.Add(texPath);
+                    }
+                    continue;
+                }
+
                 if (!result.Contains(value))
                     result.Add(value);
             }

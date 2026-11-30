@@ -29,6 +29,9 @@ namespace ManagerOfDungeon
                     state.invasion.party = new HeroPartyState();
             }
 
+            // 상인 (11.1): 오늘 올지 · 몇 시에 올지
+            MerchantService.RollToday(state);
+
             state.dayStarted = true;
             state.AddLog($"Day {state.day} 시작 · 총자산 {state.assetSnapshot} · 방어 전투력 {state.defenseSnapshot}");
         }

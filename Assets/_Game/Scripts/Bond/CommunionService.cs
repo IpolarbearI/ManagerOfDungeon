@@ -217,7 +217,7 @@ namespace ManagerOfDungeon
                     result = new CommunionResult(
                         true,
                         string.Empty,
-                        FallbackLines(request.TopicId, monsterName),
+                        FallbackLines(request.TopicId, monsterName, request.Profile.Species),
                         string.Empty,
                         0,
                         true,
@@ -235,9 +235,9 @@ namespace ManagerOfDungeon
             }
         }
 
-        static IReadOnlyList<DialogueLine> FallbackLines(string topicId, string monsterName)
+        static IReadOnlyList<DialogueLine> FallbackLines(string topicId, string monsterName, string species)
         {
-            var source = FakeLlmClient.LinesFor(topicId);
+            var source = FakeLlmClient.LinesFor(topicId, species);
             var lines = new DialogueLine[source.Count];
             for (int i = 0; i < source.Count; i++)
             {

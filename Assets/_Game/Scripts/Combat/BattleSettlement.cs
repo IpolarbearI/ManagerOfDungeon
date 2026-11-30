@@ -122,7 +122,7 @@ namespace ManagerOfDungeon
                     + deployed * BalanceConfig.RewardDeployedRate;
                 report.SolReward = (int)reward;
                 state.sol += report.SolReward;
-                report.Lines.Add($"보상 +{report.SolReward}솔 (소모 함정 {consumedValue}×10% + 배치 자산 {deployed}×15%)");
+                report.Lines.Add($"전리품 +{report.SolReward}솔");
             }
 
             // 5) 발동 함정 소모 → 실루엣, 자동 재설치

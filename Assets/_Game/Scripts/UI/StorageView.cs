@@ -432,7 +432,8 @@ namespace ManagerOfDungeon
             string kind = item != null ? CategoryLabel(item.category)
                 : equipment != null ? (equipment.Slot == EquipmentSlot.Weapon ? "무기" : "방어구")
                 : "기타";
-            string effect = item != null && !string.IsNullOrEmpty(item.effect) ? item.effect : string.Empty;
+            string effect = equipment != null ? equipment.Summary
+                : item != null && !string.IsNullOrEmpty(item.effect) ? item.effect : string.Empty;
             _detailInfo.text = $"상태: 보관 중 · 분류 - {kind}" + (effect.Length > 0 ? "\n" + effect : string.Empty);
         }
 

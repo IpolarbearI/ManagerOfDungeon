@@ -25,10 +25,11 @@ namespace ManagerOfDungeon
             "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Characters/mage/idle/down_0.png";
         public const string ArcherPrefab =
             "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Prefabs/Characters/Villager.prefab";
+        // 함정 그림: 팩 타일(Tiles/Traps)에서 바닥 타일을 지우고 함정 모양만 남긴 판 (InternalAssets/Traps)
         public const string SpikeIdle =
-            "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Tiles/Traps/spikes_0.png";
+            "Assets/_Game/InternalAssets/Traps/trap_spike.png";
         public const string SpikeActive =
-            "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Tiles/Traps/spikes_1.png";
+            "Assets/_Game/InternalAssets/Traps/trap_spike_active.png";
         public const string OldWoodBow =
             "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/UI/Icons/icons_ranged_1.png";
         /// <summary>활 장착 몬스터가 쏘는 화살 (32×32, 오른쪽 위 45°를 향한 그림).</summary>
@@ -38,6 +39,90 @@ namespace ManagerOfDungeon
             "Assets/_Game/ExternalAssets/Pixel Art Icon Pack - RPG/Texture/Weapon & Tool/Bow.png";
         public const string ScrapSwordIcon =
             "Assets/_Game/ExternalAssets/Pixel Art Icon Pack - RPG/Texture/Weapon & Tool/Iron Sword.png";
+        // Beta 몬스터. 오크 = Fantasy Mega Pack, 웨어울프 = Werewolf Berserker FREE (2026-11-30, 72×72 · 8방향 · Idle/Walk 9프레임)
+        public const string OrcPrefab =
+            "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Prefabs/Characters/Orc.prefab";
+        public const string OrcIdle =
+            "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Characters/orc/idle/down_0.png";
+        /// <summary>웨어울프는 프리팹이 없다(프레임 그림을 코드가 돌린다, WerewolfArt). 비워 두면 GoblinView가 전용 경로로 만든다.</summary>
+        public const string WerewolfPrefab = "";
+        /// <summary>정면 서 있는 그림 (상인 철창 등 한 장짜리). 임포트 때 자동으로 잘린 스프라이트 south_0.</summary>
+        public const string WerewolfIdle =
+            "Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Stand/south.png";
+        /// <summary>웨어울프 그림 폴더. ArtCatalogBuilder가 폴더 안 그림을 모두 빌드 목록에 넣는다.</summary>
+        public const string WerewolfArtFolder =
+            "Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0";
+
+        public const string MerchantPrefab =
+            "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Prefabs/Characters/Merchant.prefab";
+        public const string MerchantIdle =
+            "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Characters/merchant/idle/down_0.png";
+
+        // Beta 함정·지형 그림 [임시]: 팩에 있는 비슷한 타일을 쓴다.
+        public const string SpiritTrapArt =
+            "Assets/_Game/InternalAssets/Traps/trap_spirit.png";
+        public const string MineArt =
+            "Assets/_Game/InternalAssets/Traps/trap_mine.png";
+        public const string StickyArt =
+            "Assets/_Game/InternalAssets/Traps/trap_sticky.png";
+        // 아이콘 판: 같은 모양을 정사각형 칸 가운데에 여백을 두고 맞춘 것 (설치 메뉴 · 함정 카드 칸)
+        /// <summary>함정 · 지형 버튼 네모 칸: Frame 64(설계 아이콘)에서 안쪽 격자를 지운 빈 칸.</summary>
+        /// <summary>방 구매 버튼 (Frame 34에서 위쪽 "$100" 글자를 지운 판, 가격은 코드가 그린다).</summary>
+        public const string UiRoomBuy = "Assets/_Game/InternalAssets/Traps/room_buy.png";
+        public const string UiSlotBox = "Assets/_Game/InternalAssets/Traps/slot_box.png";
+        public const string SpikeIcon = "Assets/_Game/InternalAssets/Traps/trap_spike_icon.png";
+        public const string SpiritTrapIcon = "Assets/_Game/InternalAssets/Traps/trap_spirit_icon.png";
+        public const string MineIcon = "Assets/_Game/InternalAssets/Traps/trap_mine_icon.png";
+        public const string StickyIcon = "Assets/_Game/InternalAssets/Traps/trap_sticky_icon.png";
+        public const string WallArt =
+            "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Tiles/wall_pillar.png";
+
+        /// <summary>설치 메뉴 · 함정 카드 칸에 쓰는 아이콘 (바닥 없이 칸 안에 맞춘 판). 벽은 원래 그림.</summary>
+        public static string TrapIconPath(string trapId)
+        {
+            switch (trapId)
+            {
+                case GameDefs.SpiritTrap: return SpiritTrapIcon;
+                case GameDefs.Mine: return MineIcon;
+                case GameDefs.Sticky: return StickyIcon;
+                case GameDefs.Wall: return WallArt;
+                default: return SpikeIcon;
+            }
+        }
+
+        /// <summary>설치 메뉴·카드에 쓰는 함정 그림 경로.</summary>
+        public static string TrapArtPath(string trapId)
+        {
+            switch (trapId)
+            {
+                case GameDefs.SpiritTrap: return SpiritTrapArt;
+                case GameDefs.Mine: return MineArt;
+                case GameDefs.Sticky: return StickyArt;
+                case GameDefs.Wall: return WallArt;
+                default: return SpikeIdle;
+            }
+        }
+
+        /// <summary>종족 → (프리팹, 기본 그림). 모르는 종족은 고블린.</summary>
+        public static void MonsterArt(string speciesId, out string prefab, out string idle)
+        {
+            switch (speciesId)
+            {
+                case GameDefs.Orc:
+                    prefab = OrcPrefab;
+                    idle = OrcIdle;
+                    return;
+                case GameDefs.Werewolf:
+                    prefab = WerewolfPrefab;
+                    idle = WerewolfIdle;
+                    return;
+                default:
+                    prefab = GoblinPrefab;
+                    idle = GoblinIdle;
+                    return;
+            }
+        }
+
         public const string GoblinIdle =
             "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Characters/goblin/idle/down_0.png";
         public const string ArcherIdle =
@@ -177,17 +262,17 @@ namespace ManagerOfDungeon
         /// <summary>교감 씬 몬스터 정보 창(빈 아트 1170×1344).</summary>
         // 교감(상호작용) 화면 (InternalAssets/interact) — 글자는 지운 버전, 실제 값은 코드가 Galmuri로 쓴다
         public const string UiInteractInfo =
-            "Assets/_Game/InternalAssets/interact/Frame 107_clean.png";
+            "Assets/_Game/InternalAssets/Interaction/Frame 107_clean.png";
         public const string UiInteractTopBar =
-            "Assets/_Game/InternalAssets/interact/Frame 61_clean.png";
+            "Assets/_Game/InternalAssets/Interaction/Frame 61_clean.png";
         public const string UiInteractDialogue =
-            "Assets/_Game/InternalAssets/interact/image 32.png";
+            "Assets/_Game/InternalAssets/Interaction/image 32.png";
         public const string UiInteractObserve =
-            "Assets/_Game/InternalAssets/interact/Frame 108.png";
+            "Assets/_Game/InternalAssets/Interaction/Frame 108.png";
         public const string UiInteractGift =
-            "Assets/_Game/InternalAssets/interact/Frame 62.png";
+            "Assets/_Game/InternalAssets/Interaction/Frame 62.png";
         public const string UiInteractNext =
-            "Assets/_Game/InternalAssets/interact/Frame 28.png";
+            "Assets/_Game/InternalAssets/Interaction/Frame 28.png";
         /// <summary>전략 해금 팝업(Unlock.png에서 예시 글자를 지운 버전).</summary>
         public const string UiUnlockPanel =
             "Assets/_Game/InternalAssets/Unlock_clean.png";
@@ -199,13 +284,90 @@ namespace ManagerOfDungeon
         public const string UiInspectClose =
             "Assets/_Game/InternalAssets/inspect_close.png";
         public const string UiInteractPanel =
-            "Assets/_Game/InternalAssets/interact/interact.png";
-        public const string UiDungeonMap =
-            "Assets/_Game/InternalAssets/dungeon_1920x1080.png";
+            "Assets/_Game/InternalAssets/Interaction/interact.png";
+        // ── 장비 아이콘 19종 (InternalAssets/equipicon, 2026-11-30) ── 경로는 GameDefs 장비 정의가 쓴다
+        public const string EquipThiefDagger = "Assets/_Game/InternalAssets/equipicon/equip/weapons/Thief_s_Dagger.png";
+        public const string EquipPoisonArrow = "Assets/_Game/InternalAssets/equipicon/equip/weapons/Poison_Arrow.png";
+        public const string EquipMoltenSword = "Assets/_Game/InternalAssets/equipicon/equip/weapons/Molten_Iron_Sword.png";
+        public const string EquipFirePotion = "Assets/_Game/InternalAssets/equipicon/equip/weapons/Fire_Potion.png";
+        public const string EquipShortMorningstar = "Assets/_Game/InternalAssets/equipicon/equip/weapons/Short_Handled_Morningstar.png";
+        public const string EquipScrapSword = "Assets/_Game/InternalAssets/equipicon/equip/weapons/Scrap_Iron_Sword.png";
+        public const string EquipOldWoodBow = "Assets/_Game/InternalAssets/equipicon/equip/weapons/Oldwood_Bow.png";
+        public const string EquipHeroSword = "Assets/_Game/InternalAssets/equipicon/equip/weapons/Hero_s_Sword.png";
+        public const string EquipCrossbow = "Assets/_Game/InternalAssets/equipicon/equip/weapons/Crossbow.png";
+        public const string EquipArcherBow = "Assets/_Game/InternalAssets/equipicon/equip/weapons/Archer_s_Bow.png";
+        public const string EquipWoodenClub = "Assets/_Game/InternalAssets/equipicon/equip/weapons/Wooden_Club.png";
+        public const string EquipInvertedCross = "Assets/_Game/InternalAssets/equipicon/equip/armors/Inverted_Cross.png";
+        public const string EquipBerserkerHelm = "Assets/_Game/InternalAssets/equipicon/equip/armors/Berserker_s_Helm.png";
+        public const string EquipScrapHeavyArmor = "Assets/_Game/InternalAssets/equipicon/equip/armors/Scrap_Iron_Heavy_Armor.png";
+        public const string EquipWornLeatherArmor = "Assets/_Game/InternalAssets/equipicon/equip/armors/Worn_Leather_Armor.png";
+        public const string EquipSteelHeavyArmor = "Assets/_Game/InternalAssets/equipicon/equip/armors/Steel_Heavy_Armor.png";
+        public const string EquipLeatherArmor = "Assets/_Game/InternalAssets/equipicon/equip/armors/Leather_Armor.png";
+        public const string EquipHeroHeavyArmor = "Assets/_Game/InternalAssets/equipicon/equip/armors/Hero_s_Heavy_Armor.png";
+        public const string EquipArcherLeatherArmor = "Assets/_Game/InternalAssets/equipicon/equip/armors/Archer_s_Leather_Armor.png";
+
+        /// <summary>장비 아이콘 (equipicon). 정의에 경로가 없으면 null.</summary>
+        public static Sprite EquipIcon(string equipmentId)
+        {
+            var def = GameDefs.GetEquipment(equipmentId);
+            if (def == null || string.IsNullOrEmpty(def.IconPath))
+                return null;
+            return TitleSprite(def.IconPath);
+        }
+
+        // ── 던전 방 배경 (InternalAssets/dungeon, 2026-11-30) ──
+        // _1 = 기본 방 · _2 / _3 = 설계에서 사는 방. Daily = 일상(생활) · battle = 전투 · normal = 설계.
+        // (파일 이름의 .png.png는 원본 그대로)
+        public const string RoomDaily1 = "Assets/_Game/InternalAssets/dungeon/Daily_background_1.png";
+        public const string RoomDaily2 = "Assets/_Game/InternalAssets/dungeon/Daily_background_2.png";
+        public const string RoomDaily3 = "Assets/_Game/InternalAssets/dungeon/Daily_background_3.png";
+        public const string RoomBattle1 = "Assets/_Game/InternalAssets/dungeon/Dungeon_battle_background_1.png";
+        public const string RoomBattle2 = "Assets/_Game/InternalAssets/dungeon/Dungeon_battle_background_2.png.png";
+        public const string RoomBattle3 = "Assets/_Game/InternalAssets/dungeon/Dungeon_battle_background_3.png.png";
+        public const string RoomDesign1 = "Assets/_Game/InternalAssets/dungeon/Dungeon_normal_background_1.png.png";
+        public const string RoomDesign2 = "Assets/_Game/InternalAssets/dungeon/Dungeon_normal_background_2.png.png";
+        public const string RoomDesign3 = "Assets/_Game/InternalAssets/dungeon/Dungeon_normal_background_3.png.png";
+
+        static readonly string[] RoomDailyPaths = { RoomDaily1, RoomDaily2, RoomDaily3 };
+        static readonly string[] RoomBattlePaths = { RoomBattle1, RoomBattle2, RoomBattle3 };
+        static readonly string[] RoomDesignPaths = { RoomDesign1, RoomDesign2, RoomDesign3 };
+
+        /// <summary>씬 종류 · 방 번호(0 = 기본 방)에 맞는 배경 그림.</summary>
+        public static Sprite RoomBackground(RoomLayout.SceneKind kind, int room)
+        {
+            string[] paths;
+            switch (kind)
+            {
+                case RoomLayout.SceneKind.Daily: paths = RoomDailyPaths; break;
+                case RoomLayout.SceneKind.Design: paths = RoomDesignPaths; break;
+                default: paths = RoomBattlePaths; break;
+            }
+
+            room = Mathf.Clamp(room, 0, paths.Length - 1);
+            return TitleSprite(paths[room]);
+        }
         public const string UiGoblinFront =
-            "Assets/_Game/InternalAssets/goblin_front.png";
+            "Assets/_Game/InternalAssets/Interaction/goblin_front.png";
+        /// <summary>교감 화면 오크 흉상: Fantasy Mega Pack Portraits/orc.png에서 배경을 지우고 4배 확대한 그림.</summary>
+        public const string UiOrcFront =
+            "Assets/_Game/InternalAssets/Interaction/orc_front.png";
+        // ── 상인 몬스터 구매창 (InternalAssets/merchant, Figma 2191×1232 기준 조각) ──
+        public const string ShopBackground = "Assets/_Game/InternalAssets/merchant/image 194.png";
+        /// <summary>상단 바(남은 체류 · 솔 · 돌아가기)에서 숫자를 지운 판. 숫자는 코드가 그린다.</summary>
+        public const string ShopTopBar = "Assets/_Game/InternalAssets/merchant/merchant_bar_clean.png";
+        public const string ShopChain = "Assets/_Game/InternalAssets/merchant/image 173.png";
+        public const string ShopShortChain = "Assets/_Game/InternalAssets/merchant/image 195.png";
+        public const string ShopCageFloor = "Assets/_Game/InternalAssets/merchant/image 167.png";
+        public const string ShopCage = "Assets/_Game/InternalAssets/merchant/image 168.png";
+        public const string ShopCageOpen = "Assets/_Game/InternalAssets/merchant/image 184.png";
+        public const string ShopLock = "Assets/_Game/InternalAssets/merchant/image 110.png";
+        public const string ShopTagGoblin = "Assets/_Game/InternalAssets/merchant/Frame 131.png";
+        public const string ShopTagOrc = "Assets/_Game/InternalAssets/merchant/Frame 130.png";
+        public const string ShopTagWerewolf = "Assets/_Game/InternalAssets/merchant/Frame 129.png";
+        public const string ShopTagUnknown = "Assets/_Game/InternalAssets/merchant/Frame 133.png";
+        public const string ShopSellButton = "Assets/_Game/InternalAssets/merchant/Frame 135.png";
         public const string UiDesk =
-            "Assets/_Game/InternalAssets/desk.png";
+            "Assets/_Game/InternalAssets/Interaction/desk.png";
         public const string UiInteractionBackground =
             "Assets/_Game/InternalAssets/interaction_background_1920x1080.png";
         public const string AudioDungeon =
@@ -248,8 +410,8 @@ namespace ManagerOfDungeon
         static Sprite _logIcon;
         static Sprite _logClose;
         static Sprite _lobbyLogo;
-        static Sprite _dungeonMap;
         static Sprite _goblinFront;
+        static Sprite _orcFront;
         static Sprite _desk;
         static Sprite _interactionBackground;
 
@@ -357,8 +519,13 @@ namespace ManagerOfDungeon
         public static Sprite LogIcon() => CacheFull(ref _logIcon, UiLogIcon);
         public static Sprite LogClose() => CacheFull(ref _logClose, UiLogClose);
         public static Sprite LobbyLogo() => CacheFull(ref _lobbyLogo, UiLobbyLogo);
-        public static Sprite DungeonMap() => CacheFull(ref _dungeonMap, UiDungeonMap);
+        /// <summary>지금 씬 · 지금 방의 배경 (RoomBackground).</summary>
+        public static Sprite DungeonMap() => RoomBackground(RoomLayout.CurrentKind, RoomLayout.ActiveRoom);
         public static Sprite GoblinFront() => CacheFull(ref _goblinFront, UiGoblinFront);
+        public static Sprite OrcFront() => CacheFull(ref _orcFront, UiOrcFront);
+        static Sprite _slotBox;
+        /// <summary>격자 없는 빈 네모 칸 (없으면 기존 버튼 틀).</summary>
+        public static Sprite SlotBox() => Or(CacheFull(ref _slotBox, UiSlotBox), UiButtonBox());
         public static Sprite Desk() => CacheFull(ref _desk, UiDesk);
         public static Sprite InteractionBackground() => CacheFull(ref _interactionBackground, UiInteractionBackground);
 

@@ -65,6 +65,10 @@ namespace ManagerOfDungeon
         Text _endingStory;
         Text _endingStats;
 
+        /// <summary>팝업 캔버스(상인 창 등 다른 창을 이 위에 띄운다).</summary>
+        public Transform ModalRoot => transform.Find(CanvasName);
+        public Font UiFont => _font;
+
         public void Bind(IGameFlowHost director)
         {
             _director = director;
@@ -191,9 +195,10 @@ namespace ManagerOfDungeon
 
             var unit = view.Unit;
             float max = Mathf.Max(1f, unit.MaxHealth);
+            // 마나는 용사 스킬이 들어오면 함께 보여 준다(지금은 쓰는 곳이 없어 숨김)
             view.Hp.text = $"{unit.DisplayHealth} / {unit.DisplayMaxHealth}";
             view.Fill.anchorMax = new Vector2(Mathf.Clamp01(unit.Health / max), 1f);
-            view.Action.text = "행동 : " + unit.ActionText;
+            view.Action.text = "행동 : " + unit.ActionText + (unit.IsSlowed ? " · 끈끈이" : string.Empty);
         }
 
         // ───────────── 배너 ─────────────

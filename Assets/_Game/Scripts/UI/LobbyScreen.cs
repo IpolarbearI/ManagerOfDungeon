@@ -254,8 +254,8 @@ namespace ManagerOfDungeon
         {
             // TODO: 기획서의 별도 튜토리얼 씬(고블린1 vs 전사1)이 생기기 전까지 A1 쇼케이스를 연결
             Bind("튜토리얼", StartShowcase);
-            Bind("새 게임", StartNewGame);
-            Bind("이어하기", ContinueGame);
+            Bind("새 게임", OpenNewGameSlots);
+            Bind("이어하기", OpenContinueSlots);
             Bind("환경설정", OpenSettings);
             Bind("종료", Quit);
         }
@@ -432,9 +432,57 @@ namespace ManagerOfDungeon
             LoadDungeon();
         }
 
-        static void StartNewGame()
+        SaveSlotPicker _slots;
+
+        /// <summary>새 게임: 슬롯 1~3 중 하나를 고른다(점유 슬롯은 덮어쓰기 확인). 그 판은 계속 그 슬롯에 저장된다.</summary>
+        void OpenNewGameSlots()
         {
-            GameSession.StartNewGame(System.Environment.TickCount);
+            if (!Application.isPlaying || (_slots != null && _slots.IsOpen))
+                return;
+            var canvas = transform.Find(CanvasName);
+            if (canvas == null)
+            {
+                StartNewGame(SaveService.FirstSlot);
+                return;
+            }
+
+            _slots = SaveSlotPicker.Show(canvas, _font, SaveSlotPicker.Mode.NewGame, 0, StartNewGame);
+        }
+
+        /// <summary>이어하기: 저장이 있는 슬롯만 고를 수 있다. 저장이 하나도 없으면 안내만.</summary>
+        void OpenContinueSlots()
+        {
+            if (!Application.isPlaying || (_slots != null && _slots.IsOpen))
+                return;
+            if (!SaveService.HasAnySave())
+            {
+                Debug.Log("[Lobby] Beta 저장 파일이 없습니다. 새 게임을 시작하세요.");
+            }
+
+            var canvas = transform.Find(CanvasName);
+            if (canvas == null)
+            {
+                ContinueGame();
+                return;
+            }
+
+            _slots = SaveSlotPicker.Show(canvas, _font, SaveSlotPicker.Mode.Continue, SaveService.LatestSlot(), ContinueSlot);
+        }
+
+        static void StartNewGame(int slot)
+        {
+            GameSession.StartNewGame(System.Environment.TickCount, slot);
+            LoadScene(GameSession.LivingScene);
+        }
+
+        static void ContinueSlot(int slot)
+        {
+            if (!GameSession.LoadSlot(slot))
+            {
+                Debug.Log($"[Lobby] 슬롯 {slot}을(를) 불러오지 못했습니다.");
+                return;
+            }
+
             LoadScene(GameSession.LivingScene);
         }
 

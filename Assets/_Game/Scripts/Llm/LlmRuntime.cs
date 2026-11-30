@@ -155,14 +155,22 @@ namespace ManagerOfDungeon
 
                 string exe = Settings.ResolvePath(Settings.serverExecutable);
                 string model = Settings.ResolvePath(Settings.modelFile);
+                // 설정 경로에 없으면 StreamingAssets 아래를 뒤져 본다
+                // (llama.cpp 압축을 하위 폴더째 풀었거나 LLM/bin에 넣은 경우)
+                if (!File.Exists(exe))
+                    exe = FindUnderStreamingAssets(Path.GetFileName(exe), "llama-server.exe") ?? exe;
+                if (!File.Exists(model))
+                    model = FindUnderStreamingAssets(Path.GetFileName(model), "*.gguf") ?? model;
                 if (!File.Exists(exe))
                 {
-                    Finish(false, LlmStatus.Failed, "llama-server 실행 파일이 없습니다: " + exe);
+                    Finish(false, LlmStatus.Failed, "llama-server 실행 파일이 없습니다: " + exe
+                        + " · llama.cpp Windows 릴리스(zip)를 StreamingAssets/bin/에 풀어 주세요 (git에는 올라가지 않습니다. StreamingAssets/LLM/README.txt 참고)");
                     return;
                 }
                 if (!File.Exists(model))
                 {
-                    Finish(false, LlmStatus.Failed, "모델 파일이 없습니다: " + model);
+                    Finish(false, LlmStatus.Failed, "모델 파일이 없습니다: " + model
+                        + " · GGUF 모델을 StreamingAssets/models/에 넣어 주세요 (git에는 올라가지 않습니다. StreamingAssets/LLM/README.txt 참고)");
                     return;
                 }
 
@@ -189,6 +197,40 @@ namespace ManagerOfDungeon
                 StopServer();
                 Finish(false, LlmStatus.Failed, "LLM 서버 시작 오류: " + e.Message);
             }
+        }
+
+        /// <summary>StreamingAssets 아래에서 파일을 찾는다: 정확한 이름 우선, 없으면 fallbackPattern. 못 찾으면 null.</summary>
+        static string FindUnderStreamingAssets(string exactName, string fallbackPattern)
+        {
+            try
+            {
+                string root = Application.streamingAssetsPath;
+                if (!Directory.Exists(root))
+                    return null;
+
+                if (!string.IsNullOrEmpty(exactName))
+                {
+                    var exact = Directory.GetFiles(root, exactName, SearchOption.AllDirectories);
+                    if (exact.Length > 0)
+                    {
+                        UnityEngine.Debug.Log("[LLM] 설정 경로 대신 찾은 파일을 씁니다: " + exact[0]);
+                        return exact[0];
+                    }
+                }
+
+                var any = Directory.GetFiles(root, fallbackPattern, SearchOption.AllDirectories);
+                if (any.Length > 0)
+                {
+                    UnityEngine.Debug.Log("[LLM] 설정 경로 대신 찾은 파일을 씁니다: " + any[0]);
+                    return any[0];
+                }
+            }
+            catch (Exception e)
+            {
+                UnityEngine.Debug.LogWarning("[LLM] 파일 찾기 실패: " + e.Message);
+            }
+
+            return null;
         }
 
         string BuildArgs(string model, int port)

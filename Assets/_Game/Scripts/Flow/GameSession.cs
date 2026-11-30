@@ -21,6 +21,8 @@ namespace ManagerOfDungeon
 
         /// <summary>평소 생활 씬(본 게임 기본 씬).</summary>
         public const string LivingScene = "Living";
+        /// <summary>설계 씬: 생활 씬에서 '설계'를 누르면 넘어온다. 함정 · 지형 설치와 몬스터 배치를 한다.</summary>
+        public const string DesignScene = "Design";
         /// <summary>용사 침입 전투 씬.</summary>
         public const string BattleScene = "Dungeon";
 
@@ -55,22 +57,22 @@ namespace ManagerOfDungeon
             DemoSession.ResetCurrent();
         }
 
-        public static void StartNewGame(int seed)
+        /// <summary>새 게임을 slot(1~3)에 시작한다. 그 슬롯의 이전 저장은 첫 자동저장(Day 1 06:00) 때 덮어쓴다.</summary>
+        public static void StartNewGame(int seed, int slot = SaveService.FirstSlot)
         {
             Mode = SessionMode.Game;
             Current = CreateNewState(seed);
+            Current.slotId = SaveService.IsValidSlot(slot) ? slot : SaveService.FirstSlot;
             AudioPrefs.ResetAll();   // 새 게임: 사운드 설정 기본값(60 / 60 / 60)
         }
 
+        /// <summary>현재 판이 쓰는 저장 슬롯(1~3).</summary>
+        public static int ActiveSlot => Current != null && SaveService.IsValidSlot(Current.slotId) ? Current.slotId : SaveService.FirstSlot;
+
         public static bool Continue()
         {
-            var state = SaveService.LoadLatest();
-            if (state == null)
-                return false;
-            Mode = SessionMode.Game;
-            Current = state;
-            ApplySavedSound(state);
-            return true;
+            int slot = SaveService.LatestSlot();
+            return slot > 0 && LoadSlot(slot);
         }
 
         public static bool LoadSlot(int slot)
@@ -94,8 +96,8 @@ namespace ManagerOfDungeon
         }
 
         /// <summary>
-        /// A2 시작 상태 (06-1): 20솔, 코인 1, 코어·방 1개, 고블린 2(고철 검 / 고목 활).
-        /// 시작 자산 420.
+        /// Beta 1.01 시작 상태: 20솔, 코인 3, 코어·방 1개, 고블린 2(고철 검 장착 / 고목 활은 보관함).
+        /// 총자산 350 · 방어 전투가치 110 (활을 장착하면 130, 10.3).
         /// </summary>
         public static GameState CreateNewState(int seed)
         {
@@ -128,8 +130,26 @@ namespace ManagerOfDungeon
             // 보관함 시작 아이템: 고목 활 1개 (교감 화면 무기 칸에서 장착하면 원거리로 바뀐다)
             state.inventory.Add(GameDefs.OldWoodBow);
 
-            state.AddLog("새 게임 시작 · 7일을 버티세요.");
+            if (BalanceConfig.BetaQaStarterRoster)
+            {
+                AddStarter(state, GameDefs.Orc, "오크 A", 0.70f, 0.66f);
+                AddStarter(state, GameDefs.Werewolf, "웨어울프 A", 0.70f, 0.28f);
+            }
+
+            state.AddLog($"던전에서의 첫날이 밝았다. {BalanceConfig.TargetDays}일 동안 던전을 지켜야 한다. (남은 코인 {state.coins}개)");
             return state;
+        }
+
+        static void AddStarter(GameState state, string speciesId, string name, float x, float y)
+        {
+            var m = new MonsterState();
+            m.id = state.NewId("mon");
+            m.speciesId = speciesId;
+            m.name = name;
+            m.weaponId = string.Empty;
+            m.posX = x;
+            m.posY = y;
+            state.monsters.Add(m);
         }
     }
 }

@@ -140,6 +140,11 @@ namespace ManagerOfDungeon
             var weapon = weaponDef != null ? weaponDef.CreateWeapon() : null;
             if (weapon != null)
                 monster.EquipWeapon(weapon);
+            var armorDef = GameDefs.GetEquipment(m.armorId);
+            var armor = armorDef != null ? armorDef.CreateArmor() : null;
+            if (armor != null)
+                monster.EquipArmor(armor);
+            monster.RestoreHealth();
 
             _name.text = m.name;
             _day.text = state != null ? $"Day {state.day}" : string.Empty;
@@ -348,7 +353,11 @@ namespace ManagerOfDungeon
                 var name = Label(Rect("Name", row, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(108f, -6f), new Vector2(-120f, 44f)), 32, TextAnchor.MiddleLeft, Cream, true);
                 name.text = def != null ? def.DisplayName : key;
                 var effect = Label(Rect("Effect", row, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(108f, 6f), new Vector2(-120f, 38f)), 24, TextAnchor.MiddleLeft, Soft);
-                effect.text = item != null ? item.effect : string.Empty;
+                effect.text = def != null ? def.Summary : item != null ? item.effect : string.Empty;
+                effect.verticalOverflow = VerticalWrapMode.Truncate;   // 긴 효과는 칸에 맞게 줄인다
+                effect.resizeTextForBestFit = true;
+                effect.resizeTextMinSize = 14;
+                effect.resizeTextMaxSize = 24;
             }
 
             _popup = blocker.gameObject;

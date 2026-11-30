@@ -54,8 +54,12 @@ namespace ManagerOfDungeon
             return db._byId.TryGetValue(id, out var def) ? def : null;
         }
 
+        /// <summary>아이콘: 장비는 equipicon 그림이 먼저(2026-11-30), 없으면 아이템 에셋의 아이콘.</summary>
         public static Sprite Icon(string id)
         {
+            var equip = PackAssets.EquipIcon(id);
+            if (equip != null)
+                return equip;
             var def = Get(id);
             return def != null ? def.icon : null;
         }

@@ -272,8 +272,8 @@ namespace ManagerOfDungeon
             CreateRow(panel.transform, "공격속도", monster.AttackSpeed.ToString("0.##"), -250f);
             CreateRow(panel.transform, "이동속도", monster.MoveSpeed.ToString("0.##"), -310f);
             CreateBond(panel.transform, -390f);
-            CreateRow(panel.transform, "전략", "기본 전투", -500f);
-            SetChildName(panel.transform, "전략", "StrategyValue", "기본 전투");
+            CreateRow(panel.transform, "전략", "기본 공격", -500f);
+            SetChildName(panel.transform, "전략", "StrategyValue", "기본 공격");
         }
 
         void CreateHeader(Transform parent, string title)
@@ -358,6 +358,75 @@ namespace ManagerOfDungeon
             ApplyUiArt("Field", PackAssets.InteractionBackground(), false);
             ApplyUiArt("Portrait", PackAssets.GoblinFront(), true);
             ApplyUiArt("Desk", PackAssets.Desk(), true);
+        }
+
+        // 교감 화면 그림 위치 (1920×1080 기준). 책상 윗면은 y≈338.
+        static readonly Vector2 GoblinPortraitPos = new Vector2(0f, 170f);
+        static readonly Vector2 GoblinPortraitSize = new Vector2(820f, 1020f);
+        // 오크는 흉상 그림(748×548)이라 더 크게, 아래 끝이 책상 뒤로 살짝 들어가게 둔다.
+        static readonly Vector2 OrcPortraitPos = new Vector2(0f, 300f);
+        static readonly Vector2 OrcPortraitSize = new Vector2(1000f, 733f);
+        // 웨어울프: 픽셀 전신(32×30 틀)을 크게. 발은 책상(윗면 y≈338) 뒤로 들어가고 머리는 상단 바 아래.
+        static readonly Vector2 WerewolfPortraitPos = new Vector2(0f, 250f);
+        static readonly Vector2 WerewolfPortraitSize = new Vector2(720f, 675f);
+
+        /// <summary>
+        /// 종족별 교감 화면 그림. 고블린 = 전용 전신 그림, 오크 = 팩 초상화 흉상,
+        /// 웨어울프 = Werewolf Berserker 정면 숨쉬기 프레임(10fps).
+        /// 매번 위치까지 다시 잡으므로 다른 종족을 본 뒤에도 그림이 남지 않는다.
+        /// </summary>
+        void ApplySpeciesPortrait(string speciesId)
+        {
+            Sprite sprite;
+            Vector2 pos = GoblinPortraitPos;
+            Vector2 size = GoblinPortraitSize;
+            Sprite[] frames = null;
+
+            if (string.IsNullOrEmpty(speciesId) || speciesId == GameDefs.Goblin)
+            {
+                sprite = PackAssets.GoblinFront();
+            }
+            else if (speciesId == GameDefs.Orc && PackAssets.OrcFront() != null)
+            {
+                sprite = PackAssets.OrcFront();
+                pos = OrcPortraitPos;
+                size = OrcPortraitSize;
+            }
+            else if (speciesId == GameDefs.Werewolf && (frames = WerewolfArt.PortraitFrames()) != null)
+            {
+                sprite = frames[0];
+                pos = WerewolfPortraitPos;
+                size = WerewolfPortraitSize;
+            }
+            else
+            {
+                PackAssets.MonsterArt(speciesId, out _, out var idle);
+                sprite = PackAssets.LoadSprite(idle);
+            }
+
+            ApplyUiArt("Portrait", sprite, true);
+
+            var node = FindUi("Portrait");
+            if (node != null)
+            {
+                var anim = node.GetComponent<PortraitFrames>();
+                if (frames != null)
+                {
+                    if (anim == null)
+                        anim = node.gameObject.AddComponent<PortraitFrames>();
+                    anim.Play(frames, WerewolfArt.Fps);
+                }
+                else if (anim != null)
+                {
+                    anim.Stop();
+                }
+            }
+            var rect = node != null ? node.GetComponent<RectTransform>() : null;
+            if (rect != null)
+            {
+                rect.anchoredPosition = pos;
+                rect.sizeDelta = size;
+            }
         }
 
         void ApplyUiArt(string path, Sprite sprite, bool preserveAspect)
@@ -529,7 +598,7 @@ namespace ManagerOfDungeon
             SetText("StatPanel/Header", session.WorryMonsterName);
             SetText("WorryFive", $"{session.WorryMonsterName}의 고민");
             SetText("StatPanel/Bond/BondValue", $"Lv.{session.BondLevel} EXP {session.BondExp}");
-            SetText("StatPanel/전략/StrategyValue", session.FocusFire ? "점사" : "기본 전투");
+            SetText("StatPanel/전략/StrategyValue", session.FocusFire ? "점사" : "기본 공격");
 
             var fill = FindUi("StatPanel/Bond/Track/Fill");
             if (fill != null)
@@ -691,7 +760,7 @@ namespace ManagerOfDungeon
                 }
 
                 string message = !applied
-                    ? $"{_gameMonster.name}와(과)의 대화가 잘 이어지지 않았어요 · 유대감 변화 없음 (다시 말을 걸 수 있어요)"
+                    ? $"{Josa.Wa(_gameMonster.name)}의 대화가 잘 이어지지 않았어요. 다시 말을 걸어 보세요."
                     : _gameMonster.bondLevel > levelBefore
                         ? $"{_gameMonster.name} 유대감 Lv.{_gameMonster.bondLevel} 달성!"
                         : $"{_gameMonster.name} 유대감 EXP +{_gameExp}";
@@ -739,6 +808,12 @@ namespace ManagerOfDungeon
             var weapon = weaponDef != null ? weaponDef.CreateWeapon() : null;
             if (weapon != null)
                 monster.EquipWeapon(weapon);
+            var armorDef = GameDefs.GetEquipment(m.armorId);
+            var armor = armorDef != null ? armorDef.CreateArmor() : null;
+            if (armor != null)
+                monster.EquipArmor(armor);
+
+            ApplySpeciesPortrait(m.speciesId);
 
             SetText("TimeBar", GameClock.Format(state.clockMinutes));
             SetText("StatPanel/Header", m.name);
@@ -844,6 +919,7 @@ namespace ManagerOfDungeon
                     // 이름 칸 = 위 테두리(~85)와 구분선(114) 사이, 대사 칸 = 구분선 아래
                     SkinChild(dialogue, "Speaker", bold, 20, TextAnchor.MiddleLeft, new Vector2(38f, -86f), new Vector2(560f, 28f), false);
                     SkinChild(dialogue, "Body", _font, 20, TextAnchor.UpperLeft, new Vector2(38f, -134f), new Vector2(540f, 100f), true);
+                    FitBodyText(dialogue.Find("Body"));
 
                     var next = dialogue.Find("NextLine") as RectTransform;
                     if (next != null)
@@ -934,6 +1010,22 @@ namespace ManagerOfDungeon
             var outline = node.GetComponent<Outline>();
             if (outline != null)
                 outline.enabled = false;
+        }
+
+        /// <summary>
+        /// 대사 칸: 3줄(20pt)을 넘는 긴 대사는 칸 밖으로 넘치지 않게 글자를 줄인다(최소 14pt).
+        /// Best Fit은 세로 넘침이 Truncate일 때만 동작한다.
+        /// </summary>
+        static void FitBodyText(Transform body)
+        {
+            var text = body != null ? body.GetComponent<Text>() : null;
+            if (text == null)
+                return;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 14;
+            text.resizeTextMaxSize = 20;
         }
 
         void SkinChild(RectTransform parent, string name, Font font, int size, TextAnchor anchor, Vector2 position, Vector2 sizeDelta, bool wrap)

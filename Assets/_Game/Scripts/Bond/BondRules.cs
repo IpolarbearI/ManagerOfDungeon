@@ -3,7 +3,7 @@ namespace ManagerOfDungeon
     /// <summary>
     /// 유대감 규칙 (2026-11-10 개정).
     /// - 최대 레벨 제한 없음. 필요 EXP 70 / 80 / 100 / 160 / 210 / 280 / 370 / 480 / 610 …
-    /// - 레벨이 오를 때마다 HP·공격력 보너스 (BalanceConfig.BondHpBonusPerLevel / BondAtkBonusPerLevel)
+    /// - HP·공격력 누적 보너스 (7.2): HP 12% · ATK 6%에 점근, Lv.2 = HP +1% · ATK +0.5%
     /// - 전투 사망 −10 (레벨 하락 없음, 현재 레벨 EXP 최소 0)
     /// - 방어 성공 시 전투 참여 몬스터 각각 +30
     /// - 교감하지 않은 날 감소 없음
@@ -24,7 +24,27 @@ namespace ManagerOfDungeon
         public const int MemoryKeepCount = 8;
         public const int MeleeFocusFireLevel = 2;
 
-        /// <summary>Lv.1→2부터 Lv.10→11까지 확정값.</summary>
+        /// <summary>HP_bonus(L) = 0.12 × [1 − (11/12)^(L−1)] (7.2).</summary>
+        public static float HpBonus(int level)
+        {
+            return Bonus(BalanceConfig.BondHpBonusMax, level);
+        }
+
+        /// <summary>ATK_bonus(L) = 0.06 × [1 − (11/12)^(L−1)] (7.2).</summary>
+        public static float AtkBonus(int level)
+        {
+            return Bonus(BalanceConfig.BondAtkBonusMax, level);
+        }
+
+        static float Bonus(float max, int level)
+        {
+            int steps = level - MinLevel;
+            if (steps <= 0)
+                return 0f;
+            return max * (1f - (float)System.Math.Pow(BalanceConfig.BondBonusRatio, steps));
+        }
+
+        /// <summary>Lv.1→2부터 Lv.9→10까지 확정값.</summary>
         static readonly int[] ExpTable = { 70, 80, 100, 160, 210, 280, 370, 480, 610 };
 
         /// <summary>

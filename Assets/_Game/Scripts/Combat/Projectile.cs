@@ -36,14 +36,25 @@ namespace ManagerOfDungeon
             float step = _speed * Time.deltaTime;
             if (toTarget.magnitude <= CombatRanges.ProjectileHitRadius || toTarget.magnitude <= step)
             {
-                _target.TakeHit(_damage);
+                // 기본공격 판정: 공격 무시(가죽 갑옷류) → 맞으면 무기 상태이상(독화살 · 화염포션 · 궁수의 활)
+                if (_target.ReceiveAttack(_owner, _damage))
+                    _owner.OnAttackLanded(_target);
+                Destroy(gameObject);
+                return;
+            }
+
+            // 벽/지형이 경로를 막으면 최초 충돌한 장애물에 맞고 사라진다 (8.7)
+            Vector3 next = transform.position + toTarget.normalized * step;
+            var nav = _combat.Nav;
+            if (nav != null && nav.HasWalls && nav.FirstWallHit(transform.position, next, out _))
+            {
                 Destroy(gameObject);
                 return;
             }
 
             float angle = Mathf.Atan2(toTarget.y, toTarget.x) * Mathf.Rad2Deg;
             transform.rotation = Quaternion.Euler(0f, 0f, angle);
-            transform.position += toTarget.normalized * step;
+            transform.position = next;
         }
     }
 }

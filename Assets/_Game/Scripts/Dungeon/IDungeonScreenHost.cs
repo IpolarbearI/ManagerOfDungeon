@@ -28,6 +28,11 @@ namespace ManagerOfDungeon
         public bool SlotInteractable;
         public bool ShowBond = true;
         public string Action = string.Empty;
+        /// <summary>설계 씬: 몬스터를 다른 방으로 보내는 ◀ 방 N ▶ (방이 둘 이상일 때)</summary>
+        public bool ShowRoom;
+        public string RoomLabel = string.Empty;
+        public bool RoomPrevEnabled;
+        public bool RoomNextEnabled;
     }
 
     /// <summary>
@@ -54,8 +59,27 @@ namespace ManagerOfDungeon
         // 설계 메뉴
         bool CanOpenTrapPalette(out string reason);
         void BeginSpikePlacement();
+        /// <summary>함정·지형 설치 시작 (Beta). 시연은 가시 바닥만.</summary>
+        void BeginTrapPlacement(string trapId);
         void CancelSpikePlacement();
         void ClearSelection();
+
+        // 설계 씬 (일상 · 설계 분리)
+        /// <summary>true면 '설계' 버튼이 메뉴를 펼치지 않고 OnDesignButton을 부른다(본 게임 생활 씬 → 설계 씬).</summary>
+        bool DesignInSeparateScene { get; }
+        /// <summary>지금 설계 씬인가. 설계 메뉴가 항상 펼쳐지고 '배치' 버튼이 보인다.</summary>
+        bool InDesignScene { get; }
+        void OnDesignButton();
+        /// <summary>설계 씬의 '이전': 생활 씬으로 돌아간다(저장하지 않은 배치는 취소).</summary>
+        void OnDesignExit();
+        /// <summary>배치 모드인가 (몬스터를 끌어서 전투 시작 위치에 놓는 중).</summary>
+        bool PlacingMonsters { get; }
+        /// <summary>'배치' → 배치 모드 시작, '배치 완료' → 위치 저장.</summary>
+        void OnPlaceButton();
+
+        // 상인 (Beta): 와 있을 때만 버튼이 보인다
+        bool MerchantPresent { get; }
+        void OnMerchantButton();
 
         // 유닛 카드
         UnitCardView Card { get; }

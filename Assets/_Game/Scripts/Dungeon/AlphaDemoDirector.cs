@@ -88,6 +88,41 @@ namespace ManagerOfDungeon
             return true;
         }
 
+        // 시연은 예전처럼 '설계'가 같은 화면에서 메뉴를 펼친다
+        public bool DesignInSeparateScene => false;
+        public bool InDesignScene => false;
+        public void OnDesignButton()
+        {
+        }
+
+        public void OnDesignExit()
+        {
+        }
+
+        public bool PlacingMonsters => false;
+        public void OnPlaceButton()
+        {
+        }
+
+        public bool MerchantPresent => false;
+
+        public void OnMerchantButton()
+        {
+        }
+
+        /// <summary>A1 시연은 가시 바닥만 설치한다.</summary>
+        public void BeginTrapPlacement(string trapId)
+        {
+            if (trapId == GameDefs.SpikeFloor)
+            {
+                BeginSpikePlacement();
+                return;
+            }
+
+            _status = "시연에서는 가시 바닥만 설치할 수 있습니다.";
+            _hud?.RefreshDemoUi();
+        }
+
         public void BeginSpikePlacement()
         {
             if (_combat != null && _combat.InBattle)
@@ -104,7 +139,7 @@ namespace ManagerOfDungeon
 
             _placingSpike = true;
             _combat?.SetTrapZoneHighlight(true);
-            _status = "용사와 고블린 사이 빨간 구역에 가시 바닥을 설치하세요.";
+            _status = "방 안 원하는 곳에 가시 바닥을 설치하세요.";
             _hud?.RefreshDemoUi();
         }
 

@@ -67,10 +67,14 @@ namespace ManagerOfDungeon
         /// <summary>패널 테두리 색. 로비 모드(Setting 씬)에서는 반투명 패널 뒤를 이 색으로 채워 불투명하게 보이게 한다.</summary>
         static readonly Color BorderColor = new Color(187f / 255f, 125f / 255f, 72f / 255f, 1f);
 
+        Transform _canvasRoot;
+        SaveSlotPicker _slots;
+
         public void Build(Transform canvasRoot, IGameFlowHost director, Font font, Color dim)
         {
             _director = director;
             _font = font;
+            _canvasRoot = canvasRoot;
 
             var root = Rect("Pause", canvasRoot, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             root.gameObject.AddComponent<Image>().color = dim;
@@ -97,8 +101,8 @@ namespace ManagerOfDungeon
             });
             AddHit(Place("TabSound", _window, 324f, 56f, 404f, 112f), () => ShowTab(TabSound));
             AddHit(Place("TabGraphic", _window, 414f, 56f, 564f, 112f), () => ShowTab(TabGraphic));
-            AddHit(Place("TabControl", _window, 576f, 76f, 726f, 112f), () => SetStatus("조작 · 단축키 설정은 준비 중입니다."));
-            AddHit(Place("TabGameplay", _window, 739f, 76f, 861f, 112f), () => SetStatus("게임플레이 설정은 준비 중입니다."));
+            AddHit(Place("TabControl", _window, 576f, 76f, 726f, 112f), () => SetStatus("조작 설정은 곧 추가될 예정입니다."));
+            AddHit(Place("TabGameplay", _window, 739f, 76f, 861f, 112f), () => SetStatus("게임플레이 설정은 곧 추가될 예정입니다."));
 
             _soundPage = Page("SoundPage");
             BuildSoundPage(_soundPage.transform);
@@ -116,12 +120,8 @@ namespace ManagerOfDungeon
             });
             if (!LobbyMode)
             {
-                AddArtButton("Save", 356f, rowY, "저장하기", PackAssets.UiPauseButton, () =>
-                {
-                    _director.SaveManual();
-                    SetStatus(_director.Status);
-                });
-                AddArtButton("Load", 602f, rowY, "불러오기", PackAssets.UiPauseButton, () => _director.LoadManual());
+                AddArtButton("Save", 356f, rowY, "저장하기", PackAssets.UiPauseButton, OpenSaveSlots);
+                AddArtButton("Load", 602f, rowY, "불러오기", PackAssets.UiPauseButton, OpenLoadSlots);
                 AddArtButton("MainMenu", 848f, rowY, "메인 메뉴로", PackAssets.UiPauseButton, () => _director.ReturnToMenu());
             }
 
@@ -130,6 +130,36 @@ namespace ManagerOfDungeon
             _root = root.gameObject;
             _root.SetActive(false);
             ShowTab(TabSound);
+        }
+
+        // ───────── 저장 슬롯 (17장): 저장하기 · 불러오기 모두 슬롯 1~3 선택 ─────────
+
+        void OpenSaveSlots()
+        {
+            if (_director == null || (_slots != null && _slots.IsOpen))
+                return;
+            if (!_director.CanSave)
+            {
+                SetStatus("전투 중에는 저장할 수 없습니다.");
+                return;
+            }
+
+            _slots = SaveSlotPicker.Show(_canvasRoot, _font, SaveSlotPicker.Mode.Save, _director.ActiveSlot, slot =>
+            {
+                _director.SaveToSlot(slot);
+                SetStatus(_director.Status);
+            });
+        }
+
+        void OpenLoadSlots()
+        {
+            if (_director == null || (_slots != null && _slots.IsOpen))
+                return;
+            _slots = SaveSlotPicker.Show(_canvasRoot, _font, SaveSlotPicker.Mode.Load, _director.ActiveSlot, slot =>
+            {
+                _director.LoadFromSlot(slot);
+                SetStatus(_director.Status);
+            });
         }
 
         public void Show()
@@ -151,6 +181,8 @@ namespace ManagerOfDungeon
                 return;
 
             CloseDropdown();
+            if (_slots != null)
+                _slots.Close();
             _root.SetActive(false);
             AudioPrefs.Save();
             GraphicsPrefs.Save();

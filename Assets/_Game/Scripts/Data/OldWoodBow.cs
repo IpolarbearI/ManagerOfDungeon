@@ -5,7 +5,7 @@ namespace ManagerOfDungeon
         public OldWoodBow()
             : base(
                 "old_wood_bow",
-                "고목활",
+                "고목 활",
                 fixedValue: 20,
                 merchantBuyPrice: 60,
                 merchantSellPrice: 30,

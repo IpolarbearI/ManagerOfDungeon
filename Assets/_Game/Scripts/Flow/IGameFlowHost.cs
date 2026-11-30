@@ -12,6 +12,12 @@ namespace ManagerOfDungeon
         void TogglePause();
         void SaveManual();
         void LoadManual();
+
+        /// <summary>이 판의 저장 슬롯(1~3). 자동저장도 여기에 쓴다.</summary>
+        int ActiveSlot { get; }
+        bool CanSave { get; }
+        void SaveToSlot(int slot);
+        void LoadFromSlot(int slot);
         void ReturnToMenu();
 
         void ConfirmResult();

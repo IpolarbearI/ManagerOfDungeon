@@ -23,7 +23,20 @@ namespace ManagerOfDungeon
 
         static readonly string[] SpeciesIds = { GameDefs.Goblin, GameDefs.Orc, GameDefs.Werewolf };
         static readonly string[] HeroJobIds = { GameDefs.Warrior, GameDefs.Archer, GameDefs.Mage };
-        static readonly string[] WeaponIds = { string.Empty, GameDefs.ScrapSword, GameDefs.OldWoodBow };
+        // 장비 19종 (장비_수정.xlsx): 맨손 / 무기 11종, 맨몸 / 방어구 8종
+        static readonly string[] WeaponIds = EquipIds(EquipmentSlot.Weapon);
+        static readonly string[] ArmorIds = EquipIds(EquipmentSlot.Armor);
+
+        static string[] EquipIds(EquipmentSlot slot)
+        {
+            var list = new System.Collections.Generic.List<string> { string.Empty };
+            foreach (var def in GameDefs.AllEquipment)
+            {
+                if (def.Slot == slot)
+                    list.Add(def.Id);
+            }
+            return list.ToArray();
+        }
         static readonly float[] Speeds = { 1f, 2f, 4f, 8f };
 
         CombatDirector _combat;
@@ -113,6 +126,7 @@ namespace ManagerOfDungeon
                 m.speciesId = src.speciesId;
                 m.name = (def != null ? def.DisplayName : src.speciesId) + " " + (i + 1);
                 m.weaponId = src.weaponId;
+                m.armorId = src.armorId;
                 m.bondLevel = src.bondLevel;
                 m.focusFire = src.focusFire;
                 m.posX = i % 2 == 0 ? 0.78f : 0.84f;
@@ -347,8 +361,11 @@ namespace ManagerOfDungeon
                 if (GUILayout.Button(def != null ? def.DisplayName : m.speciesId, GUILayout.Width(80f)))
                     m.speciesId = Cycle(SpeciesIds, m.speciesId);
                 var weapon = GameDefs.GetEquipment(m.weaponId);
-                if (GUILayout.Button(weapon != null ? weapon.DisplayName : "맨손", GUILayout.Width(80f)))
+                if (GUILayout.Button(weapon != null ? weapon.DisplayName : "맨손", GUILayout.Width(130f)))
                     m.weaponId = Cycle(WeaponIds, m.weaponId ?? string.Empty);
+                var armor = GameDefs.GetEquipment(m.armorId);
+                if (GUILayout.Button(armor != null ? armor.DisplayName : "방어구 없음", GUILayout.Width(110f)))
+                    m.armorId = Cycle(ArmorIds, m.armorId ?? string.Empty);
                 GUILayout.Label($"유대 Lv.{m.bondLevel}", GUILayout.Width(70f));
                 if (GUILayout.Button("-", GUILayout.Width(26f)))
                     m.bondLevel = Mathf.Max(1, m.bondLevel - 1);
@@ -459,18 +476,25 @@ namespace ManagerOfDungeon
             }
 
             GUILayout.Space(8f);
-            GUILayout.Label("용사 강화 누적치 (Lv.0~4, 쉼표로 구분)");
-            ArrayField("HP", "up_hp", GameDefs.HeroHpBonus);
-            ArrayField("공격력", "up_atk", GameDefs.HeroAtkBonus);
-            ArrayField("공격속도", "up_as", GameDefs.HeroAsBonus);
-
-            GUILayout.Space(8f);
-            GUILayout.Label("유대감 레벨당 보너스 (0.05 = 5%)");
+            GUILayout.Label("용사 강화 (9.2 가산식, 1회당 비율) · 스탯 1회 가치 · AI 비용 50+25(k-1)");
             GUILayout.BeginHorizontal();
             GUILayout.Label("HP", GUILayout.Width(40f));
-            BalanceConfig.BondHpBonusPerLevel = FloatField("bond_hp", BalanceConfig.BondHpBonusPerLevel, 70f);
+            BalanceConfig.HeroHpStepRate = FloatField("up_hp", BalanceConfig.HeroHpStepRate, 60f);
             GUILayout.Label("공격력", GUILayout.Width(56f));
-            BalanceConfig.BondAtkBonusPerLevel = FloatField("bond_atk", BalanceConfig.BondAtkBonusPerLevel, 70f);
+            BalanceConfig.HeroAtkStepRate = FloatField("up_atk", BalanceConfig.HeroAtkStepRate, 60f);
+            GUILayout.Label("공속", GUILayout.Width(40f));
+            BalanceConfig.HeroAsStepRate = FloatField("up_as", BalanceConfig.HeroAsStepRate, 60f);
+            GUILayout.Label("가치", GUILayout.Width(40f));
+            BalanceConfig.HeroStatStepValue = IntField("up_val", BalanceConfig.HeroStatStepValue, 60f);
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(8f);
+            GUILayout.Label("유대감 보너스 상한 (7.2: max × [1 − (11/12)^(L−1)])");
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("HP", GUILayout.Width(40f));
+            BalanceConfig.BondHpBonusMax = FloatField("bond_hp", BalanceConfig.BondHpBonusMax, 70f);
+            GUILayout.Label("공격력", GUILayout.Width(56f));
+            BalanceConfig.BondAtkBonusMax = FloatField("bond_atk", BalanceConfig.BondAtkBonusMax, 70f);
             GUILayout.EndHorizontal();
 
             GUILayout.Space(12f);
@@ -605,14 +629,10 @@ namespace ManagerOfDungeon
                     sb.AppendLine(string.Format(ci, "{0}: {1} / {2} / {3} / {4} / {5}", d.DisplayName, d.MaxHealth, d.AttackPower, d.AttackSpeed, d.MoveSpeed, d.BaseValue));
             }
 
-            sb.AppendLine("// 용사 강화 누적치");
-            sb.AppendLine("HP: " + string.Join(", ", GameDefs.HeroHpBonus));
-            sb.AppendLine("공격력: " + string.Join(", ", GameDefs.HeroAtkBonus));
-            var asItems = new string[GameDefs.HeroAsBonus.Length];
-            for (int i = 0; i < asItems.Length; i++)
-                asItems[i] = GameDefs.HeroAsBonus[i].ToString("0.###", ci);
-            sb.AppendLine("공격속도: " + string.Join(", ", asItems));
-            sb.AppendLine(string.Format(ci, "유대 보너스/레벨: HP {0} · 공격력 {1}", BalanceConfig.BondHpBonusPerLevel, BalanceConfig.BondAtkBonusPerLevel));
+            sb.AppendLine("// 용사 강화 (1회당)");
+            sb.AppendLine(string.Format(ci, "HP {0} · 공격력 {1} · 공속 {2} · 가치 {3}",
+                BalanceConfig.HeroHpStepRate, BalanceConfig.HeroAtkStepRate, BalanceConfig.HeroAsStepRate, BalanceConfig.HeroStatStepValue));
+            sb.AppendLine(string.Format(ci, "유대 보너스 상한: HP {0} · 공격력 {1}", BalanceConfig.BondHpBonusMax, BalanceConfig.BondAtkBonusMax));
             return sb.ToString();
         }
 

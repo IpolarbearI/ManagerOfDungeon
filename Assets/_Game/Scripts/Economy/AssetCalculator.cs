@@ -14,10 +14,16 @@ namespace ManagerOfDungeon
             if (state == null)
                 return 0;
 
-            int total = BalanceConfig.CoreValue + BalanceConfig.RoomValue + DefensePower(state) + state.sol;
+            int total = BalanceConfig.CoreValue + RoomsValue(state) + DefensePower(state) + state.sol;
             if (BalanceConfig.InventoryCountsAsAsset)
                 total += InventoryValue(state);
             return total;
+        }
+
+        /// <summary>방 가치 = 기본 방 100 + 산 방마다 100 (10.2).</summary>
+        public static int RoomsValue(GameState state)
+        {
+            return BalanceConfig.RoomValue * (state != null ? state.RoomCount : 1);
         }
 
         /// <summary>방어 전투력 가치: 실제 침입 강도에 반영되는 값.</summary>
@@ -51,7 +57,7 @@ namespace ManagerOfDungeon
         {
             if (state == null)
                 return 0;
-            return BalanceConfig.CoreValue + BalanceConfig.RoomValue + DefensePower(state);
+            return BalanceConfig.CoreValue + RoomsValue(state) + DefensePower(state);
         }
 
         /// <summary>몬스터 1마리 = 종족 가치 + 장착 장비 가치.</summary>

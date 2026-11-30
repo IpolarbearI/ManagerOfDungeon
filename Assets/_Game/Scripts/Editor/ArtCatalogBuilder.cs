@@ -86,7 +86,7 @@ namespace ManagerOfDungeon.EditorTools
                 if (string.IsNullOrEmpty(value) || !value.StartsWith("Assets/"))
                     continue;
 
-                // 폴더 경로(예: PackAssets.WerewolfArtFolder)면 안의 그림을 모두 넣는다
+                // 폴더 경로(예: PackAssets.WerewolfArtShadowFolder)면 안의 그림을 모두 넣는다
                 if (AssetDatabase.IsValidFolder(value))
                 {
                     var guids = AssetDatabase.FindAssets("t:Texture2D", new[] { value });

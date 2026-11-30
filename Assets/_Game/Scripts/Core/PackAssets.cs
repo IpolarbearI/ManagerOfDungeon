@@ -39,7 +39,7 @@ namespace ManagerOfDungeon
             "Assets/_Game/ExternalAssets/Pixel Art Icon Pack - RPG/Texture/Weapon & Tool/Bow.png";
         public const string ScrapSwordIcon =
             "Assets/_Game/ExternalAssets/Pixel Art Icon Pack - RPG/Texture/Weapon & Tool/Iron Sword.png";
-        // Beta 몬스터. 오크 = Fantasy Mega Pack, 웨어울프 = Werewolf Berserker FREE (2026-11-30, 72×72 · 8방향 · Idle/Walk 9프레임)
+        // Beta 몬스터. 오크 = Fantasy Mega Pack, 웨어울프 = Werewolf Berserker FULL (2026-12-01, 72×72 · 8방향 · 동작 7종 × 9프레임)
         public const string OrcPrefab =
             "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Prefabs/Characters/Orc.prefab";
         public const string OrcIdle =
@@ -48,10 +48,19 @@ namespace ManagerOfDungeon
         public const string WerewolfPrefab = "";
         /// <summary>정면 서 있는 그림 (상인 철창 등 한 장짜리). 임포트 때 자동으로 잘린 스프라이트 south_0.</summary>
         public const string WerewolfIdle =
-            "Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0/Stand/south.png";
-        /// <summary>웨어울프 그림 폴더. ArtCatalogBuilder가 폴더 안 그림을 모두 빌드 목록에 넣는다.</summary>
-        public const string WerewolfArtFolder =
-            "Assets/_Game/ExternalAssets/Werewolf_Berserker_FREE_v1.0/Werewolf_Berserker_FREE_v1.0";
+            "Assets/_Game/ExternalAssets/Werewolf_Berserker_FULL_v1.0/Werewolf_Berserker_FULL_v1.0/Stand/south.png";
+        /// <summary>
+        /// 웨어울프 그림 폴더 (읽기용, const 아님). 풀 버전은 색 9종이 들어 있어 폴더 전체를 빌드에 넣지 않고,
+        /// 실제로 쓰는 두 폴더만 아래 const로 ArtCatalogBuilder에 알린다.
+        /// </summary>
+        public static readonly string WerewolfArtFolder =
+            "Assets/_Game/ExternalAssets/Werewolf_Berserker_FULL_v1.0/Werewolf_Berserker_FULL_v1.0";
+        /// <summary>던전 동작 7종(그림자 포함판) — 빌드 목록용 폴더</summary>
+        public const string WerewolfArtShadowFolder =
+            "Assets/_Game/ExternalAssets/Werewolf_Berserker_FULL_v1.0/Werewolf_Berserker_FULL_v1.0/WithShadow";
+        /// <summary>교감 화면 정면 숨쉬기(그림자 없음) — 빌드 목록용 폴더</summary>
+        public const string WerewolfArtPortraitFolder =
+            "Assets/_Game/ExternalAssets/Werewolf_Berserker_FULL_v1.0/Werewolf_Berserker_FULL_v1.0/Idle/south";
 
         public const string MerchantPrefab =
             "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Prefabs/Characters/Merchant.prefab";
@@ -366,6 +375,14 @@ namespace ManagerOfDungeon
         public const string ShopTagWerewolf = "Assets/_Game/InternalAssets/merchant/Frame 129.png";
         public const string ShopTagUnknown = "Assets/_Game/InternalAssets/merchant/Frame 133.png";
         public const string ShopSellButton = "Assets/_Game/InternalAssets/merchant/Frame 135.png";
+        // 상인 창 개편 (2026-11-30): 시안(감옥-구입 *.png)에서 글자 · 아이콘을 지운 판 (merchant/ui)
+        public const string ShopListBackground = "Assets/_Game/InternalAssets/merchant/ui/shop_list_bg.png";
+        public const string ShopEquipBackground = "Assets/_Game/InternalAssets/merchant/ui/shop_equip_bg.png";
+        public const string ShopToast = "Assets/_Game/InternalAssets/merchant/ui/shop_toast.png";
+        public const string ShopButtonBlank = "Assets/_Game/InternalAssets/merchant/ui/shop_button.png";
+        public const string ShopScrollKnob = "Assets/_Game/InternalAssets/merchant/ui/shop_scroll_knob.png";
+        /// <summary>구매 · 판매 확인 상자</summary>
+        public const string ShopConfirm = "Assets/_Game/InternalAssets/merchant/image 32.png";
         public const string UiDesk =
             "Assets/_Game/InternalAssets/Interaction/desk.png";
         public const string UiInteractionBackground =

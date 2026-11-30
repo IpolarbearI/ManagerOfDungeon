@@ -22,6 +22,16 @@ namespace ManagerOfDungeon
         Vector3 _lungeBase;
         const float AttackLunge = 0.22f;
         const float HurtFlash = 0.15f;
+        // 풀 버전 동작 (2026-12-01): 공격 Bite · Bash 번갈아, 피격 Hurt, 죽음 Death (9프레임씩)
+        bool _oneShotOn;
+        WerewolfArt.Anim _oneShot;
+        float _oneShotClock;
+        float _oneShotFps;
+        float _deathClock;
+        bool _bashNext;
+        const float AttackFps = 15f;   // 9프레임 = 0.6초 (공속 1.0보다 짧게)
+        const float HurtFps = 18f;     // 0.5초
+        const float DeathFps = 10f;
 
         // 크기 (11-18): 고블린 0.725 → 0.6525, 용사 0.825 → 0.7425 (각각 0.9배)
         public static GoblinView Spawn(Transform parent, Vector3 worldPosition)
@@ -136,9 +146,41 @@ namespace ManagerOfDungeon
 
             if (_dead)
             {
-                _spriteRenderer.color = new Color(0.35f, 0.35f, 0.38f, 0.75f);
                 EndLunge();
+                if (WerewolfArt.Has(WerewolfArt.Anim.Death))
+                {
+                    // 쓰러지는 9프레임을 한 번 보여 주고 마지막 프레임에서 멈춘다
+                    _deathClock += dt;
+                    int deathFrame = Mathf.Min(WerewolfArt.FrameCount - 1, Mathf.FloorToInt(_deathClock * DeathFps));
+                    var deathSprite = WerewolfArt.Frame(WerewolfArt.Anim.Death, _dir, deathFrame);
+                    if (deathSprite != null)
+                        _spriteRenderer.sprite = deathSprite;
+                    _spriteRenderer.color = Color.white;
+                }
+                else
+                {
+                    _spriteRenderer.color = new Color(0.35f, 0.35f, 0.38f, 0.75f);
+                }
                 return;
+            }
+
+            // 공격 · 피격 한 번 재생 → 끝나면 Idle/Walk 반복으로
+            if (_oneShotOn)
+            {
+                _oneShotClock += dt;
+                int shotFrame = Mathf.FloorToInt(_oneShotClock * _oneShotFps);
+                if (shotFrame >= WerewolfArt.FrameCount)
+                {
+                    _oneShotOn = false;
+                }
+                else
+                {
+                    var shotSprite = WerewolfArt.Frame(_oneShot, _dir, shotFrame);
+                    if (shotSprite != null)
+                        _spriteRenderer.sprite = shotSprite;
+                    _spriteRenderer.color = Color.white;
+                    return;
+                }
             }
 
             int frame = Mathf.FloorToInt(_frameClock * WerewolfArt.Fps);
@@ -146,7 +188,7 @@ namespace ManagerOfDungeon
             if (sprite != null)
                 _spriteRenderer.sprite = sprite;
 
-            // 공격: 바라보는 쪽으로 짧게 덤벼들었다 돌아온다 (무료판에 공격 그림이 없어서)
+            // (그림이 없을 때만) 공격: 바라보는 쪽으로 짧게 덤벼들었다 돌아온다
             if (_attackTime > 0f && _lunging)
             {
                 float t = 1f - _attackTime / AttackLunge;
@@ -157,8 +199,16 @@ namespace ManagerOfDungeon
                 EndLunge();
             }
 
-            // 피격: 붉게 번쩍
+            // (그림이 없을 때만) 피격: 붉게 번쩍
             _spriteRenderer.color = _hurtTime > 0f ? new Color(1f, 0.45f, 0.45f, 1f) : Color.white;
+        }
+
+        void PlayOnce(WerewolfArt.Anim anim, float fps)
+        {
+            _oneShot = anim;
+            _oneShotFps = fps;
+            _oneShotClock = 0f;
+            _oneShotOn = true;
         }
 
         void EndLunge()
@@ -231,6 +281,8 @@ namespace ManagerOfDungeon
                 _walking = false;
                 _attackTime = 0f;
                 _hurtTime = 0f;
+                _oneShotOn = false;
+                _deathClock = 0f;
                 if (_spriteRenderer != null)
                     _spriteRenderer.color = Color.white;
                 EndLunge();
@@ -325,6 +377,14 @@ namespace ManagerOfDungeon
         {
             if (_frameMode)
             {
+                if (WerewolfArt.Has(WerewolfArt.Anim.Bite))
+                {
+                    // 물기 · 후려치기를 번갈아 (Bash가 없으면 물기만)
+                    var anim = _bashNext && WerewolfArt.Has(WerewolfArt.Anim.Bash) ? WerewolfArt.Anim.Bash : WerewolfArt.Anim.Bite;
+                    _bashNext = !_bashNext;
+                    PlayOnce(anim, AttackFps);
+                    return;
+                }
                 if (!_lunging)
                 {
                     _lunging = true;
@@ -340,6 +400,13 @@ namespace ManagerOfDungeon
         {
             if (_frameMode)
             {
+                if (WerewolfArt.Has(WerewolfArt.Anim.Hurt))
+                {
+                    // 공격 동작 중에는 끊지 않는다 (자주 맞아서 공격이 안 보이게 되므로)
+                    if (!_oneShotOn || _oneShot == WerewolfArt.Anim.Hurt)
+                        PlayOnce(WerewolfArt.Anim.Hurt, HurtFps);
+                    return;
+                }
                 _hurtTime = HurtFlash;
                 return;
             }
@@ -352,6 +419,8 @@ namespace ManagerOfDungeon
             {
                 _dead = true;
                 _walking = false;
+                _oneShotOn = false;
+                _deathClock = 0f;
                 return;
             }
             SetTriggerIfExists("Die");

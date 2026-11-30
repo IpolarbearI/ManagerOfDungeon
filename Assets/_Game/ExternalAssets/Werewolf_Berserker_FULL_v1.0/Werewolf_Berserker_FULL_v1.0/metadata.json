@@ -1,0 +1,41 @@
+{
+  "name": "Werewolf Berserker (FULL)",
+  "version": "1.0",
+  "canvas": [
+    72,
+    72
+  ],
+  "ground_y": 60,
+  "center_x": 36,
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "states": [
+    "Stand",
+    "Idle",
+    "Walk",
+    "Bite",
+    "Bash",
+    "Hurt",
+    "Death"
+  ],
+  "colors": [
+    "Charcoal",
+    "Arctic",
+    "Timber",
+    "Blood",
+    "Shadow",
+    "Black",
+    "White",
+    "Red",
+    "Green"
+  ],
+  "fps": 10
+}

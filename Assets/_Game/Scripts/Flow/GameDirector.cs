@@ -198,7 +198,7 @@ namespace ManagerOfDungeon
                 else if (_placingMonsters)
                     CancelMonsterPlacement();
                 else if (_merchantShop != null && _merchantShop.IsOpen)
-                    _merchantShop.Close();
+                    _merchantShop.HandleEscape();   // 확인 상자가 떠 있으면 그것만 닫는다
                 else
                     TogglePause();
             }
@@ -356,7 +356,8 @@ namespace ManagerOfDungeon
             _screen?.HideDesignMenus();
             _popupOpen = BalanceConfig.MerchantWindowPausesClock;
             ApplyTimeScale();
-            _merchantShop = MerchantShopView.Show(_hud.ModalRoot, _hud.UiFont, _state, Refresh, OnMerchantClosed, OpenMerchantSellWindow);
+            // 몬스터 구매 · 판매 · 장비 구매 · 판매가 모두 이 창 안의 탭이다 (2026-11-30)
+            _merchantShop = MerchantShopView.Show(_hud.ModalRoot, _hud.UiFont, _state, Refresh, OnMerchantClosed);
         }
 
         /// <summary>구매창의 '몬스터 판매': 기존 거래 창을 '팔기' 칸으로 띄운다(무기 칸도 여기 있음).</summary>

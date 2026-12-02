@@ -65,7 +65,12 @@ namespace ManagerOfDungeon
             report.DeployedValue = deployed;
 
             // 1) 패배: 코인 먼저
-            if (!result.DefendersWon)
+            if (!result.DefendersWon && GameSession.TestMode)
+            {
+                // 던전 테스트: 목숨(코인) 무한
+                report.Lines.Add($"방어 실패 · 테스트 중이라 코인은 그대로 (남은 코인 {state.coins})");
+            }
+            else if (!result.DefendersWon)
             {
                 state.coins--;
                 report.CoinLost = true;

@@ -18,7 +18,7 @@ namespace ManagerOfDungeon
         public const float DayStartMinute = 6 * 60f;
         public const float DayEndMinute = 22 * 60f;
         public const float NoonMinute = 12 * 60f;
-        public const float RealSecondsPerDay = 60f;
+        public const float RealSecondsPerDay = 120f;   // 2026-12-02: 하루 2분 (QA용 1분에서 늘림, 명세는 5분)
         public static float GameMinutesPerRealSecond => (DayEndMinute - DayStartMinute) / RealSecondsPerDay;
 
         // 침입 (3.2): 이틀 연속 전투 금지가 우선 → 마지막 침입 다음 날 0%, 2일 뒤 66%, 3일 뒤 99%, 4일 뒤 100%
@@ -90,7 +90,7 @@ namespace ManagerOfDungeon
         public const bool MerchantWindowPausesClock = true;
 
         // 방 구매 (4.1 · 10.2): 첫 번째 · 두 번째 추가 방 가격. v3.2 검토 숫자 120 / 160 (2026-11-29 사용자 선택).
-        // 2026-11-30: 구매 열림. 산 방(_2 · _3 그림)은 기본 방을 '바꿔 쓰는' 방이다(방 하나씩 사용, 연속 전투는 아직 없음).
+        // 2026-11-30: 구매 열림. 산 방(_2 · _3 그림)은 방마다 몬스터 · 함정이 따로이고, 침입하면 가진 방을 1번부터 차례로 지나가는 연속 전투.
         public static readonly int[] RoomBuyPrices = { 120, 160 };
         public static readonly bool RoomPurchaseEnabled = true;
 

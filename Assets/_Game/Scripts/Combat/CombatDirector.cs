@@ -629,11 +629,19 @@ namespace ManagerOfDungeon
             return Viewport(Camera.main, x, y);
         }
 
-        /// <summary>몬스터 전투 시작 위치로 쓸 수 있는 영역(방 오른쪽, 코어 쪽).</summary>
+        /// <summary>
+        /// 몬스터 전투 시작 위치로 쓸 수 있는 영역 = 지금 방의 바닥 전체 (방 기준 0~1 비율).
+        /// 2026-12-02: 예전에는 방 오른쪽(코어 쪽, x 0.55~0.95)만 허용했다.
+        /// </summary>
+        public static Rect DefenderZoneFraction()
+        {
+            return RoomLayout.FloorFraction(RoomLayout.ActiveRoom);
+        }
+
         public bool IsInDefenderZone(Vector3 world)
         {
             var v = WorldToViewport(world);
-            return v.x >= 0.55f && v.x <= 0.95f && v.y >= 0.15f && v.y <= 0.85f;
+            return DefenderZoneFraction().Contains(v);
         }
 
         public SpikeFloor PickSpike(Vector3 worldPoint, float radius)

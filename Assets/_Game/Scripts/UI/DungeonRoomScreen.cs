@@ -573,6 +573,7 @@ namespace ManagerOfDungeon
             PlaceTopHudHit("TopBar/Report", 305f, 26f, 74f, 71f);
             EnsureWorryBlink();
             EnsureMailBadge();
+            EnsureRoomNav();
             ApplyDesignIcon("DesignDock/Design/Icon", 0);
             ApplyDesignIcon("DesignDock/DesignMenu/Trap/Icon", 1);
             ApplyDesignIcon("DesignDock/DesignMenu/Terrain/Icon", 2);
@@ -912,7 +913,96 @@ namespace ManagerOfDungeon
 
             RefreshWorryBlink();
             RefreshMailBadge();
+            RefreshRoomNav();
             RefreshTopHud();
+        }
+
+        // ───────── 화면 양옆 방 이동 화살표 (생활 · 설계 씬) ─────────
+
+        const float RoomNavArtScale = 3f;   // 13×15 픽셀 그림을 3배
+
+        void EnsureRoomNav()
+        {
+            if (!Application.isPlaying)
+                return;
+            var canvas = FindUi(null);
+            if (canvas == null)
+                return;
+            RoomNavButton(canvas, "RoomNavLeft", PackAssets.UiRoomArrowLeft, new Vector2(0f, 0.44f), new Vector2(44f, 0f), -1);
+            RoomNavButton(canvas, "RoomNavRight", PackAssets.UiRoomArrowRight, new Vector2(1f, 0.44f), new Vector2(-44f, 0f), 1);
+        }
+
+        void RoomNavButton(Transform canvas, string name, string spritePath, Vector2 anchor, Vector2 offset, int step)
+        {
+            var node = canvas.Find(name) as RectTransform;
+            if (node == null)
+            {
+                var go = new GameObject(name, typeof(RectTransform));
+                go.transform.SetParent(canvas, false);
+                node = (RectTransform)go.transform;
+                var image = go.AddComponent<Image>();
+                image.preserveAspect = true;
+                go.AddComponent<Button>();
+            }
+
+            node.anchorMin = node.anchorMax = anchor;
+            node.pivot = new Vector2(0.5f, 0.5f);
+            node.anchoredPosition = offset;
+            node.sizeDelta = new Vector2(13f * RoomNavArtScale, 15f * RoomNavArtScale);
+
+            var img = node.GetComponent<Image>();
+            var sprite = PackAssets.LoadFullSprite(spritePath);
+            if (sprite != null)
+            {
+                img.sprite = sprite;
+                img.color = Color.white;
+            }
+            else
+            {
+                img.sprite = null;
+                img.color = new Color(1f, 0.878f, 0.588f, 1f);   // 그림이 없으면 네모라도
+            }
+
+            var button = node.GetComponent<Button>();
+            if (button == null)
+                button = node.gameObject.AddComponent<Button>();
+            button.targetGraphic = img;
+            var colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.25f, 1.25f, 1.25f, 1f);
+            colors.pressedColor = new Color(0.75f, 0.75f, 0.75f, 1f);
+            colors.selectedColor = Color.white;
+            button.colors = colors;
+            var nav = button.navigation;
+            nav.mode = Navigation.Mode.None;
+            button.navigation = nav;
+            button.onClick.RemoveAllListeners();
+            button.onClick.AddListener(() => (_host as GameDirector)?.StepRoom(step));
+            node.gameObject.SetActive(false);
+        }
+
+        void RefreshRoomNav()
+        {
+            var game = _host as GameDirector;
+            bool show = game != null && game.RoomNavVisible && !_storageOpen && !_logOpen;
+            RefreshRoomNavSide("RoomNavLeft", show, game, -1);
+            RefreshRoomNavSide("RoomNavRight", show, game, 1);
+        }
+
+        void RefreshRoomNavSide(string name, bool show, GameDirector game, int step)
+        {
+            var node = FindUi(name);
+            if (node == null)
+                return;
+            if (node.gameObject.activeSelf != show)
+                node.gameObject.SetActive(show);
+            if (!show)
+                return;
+            // 그쪽에 방이 없으면 흐리게 (눌러도 "첫 번째 방입니다" 등 안내만)
+            var img = node.GetComponent<Image>();
+            float alpha = game.HasRoomStep(step) ? 1f : 0.35f;
+            if (img != null && !Mathf.Approximately(img.color.a, alpha))
+                img.color = new Color(img.color.r, img.color.g, img.color.b, alpha);
         }
 
         // ───────── 편지 아이콘: 읽지 않은 편지 수 ─────────
@@ -1487,6 +1577,7 @@ namespace ManagerOfDungeon
         static readonly Color CardMuted = new Color(0.69f, 0.6f, 0.42f, 1f);
         static readonly Color CardTrack = new Color(47f / 255f, 36f / 255f, 32f / 255f, 1f);
         bool _cardSkinned;
+        bool _cardWide;
 
         /// <summary>
         /// 몬스터(함정)를 클릭하면 뜨는 카드를 inspect.png 모양으로 바꾼다. 처음 한 번만.
@@ -1497,9 +1588,17 @@ namespace ManagerOfDungeon
             if (_cardSkinned || !Application.isPlaying)
                 return;
             var card = FindUi("UnitCard") as RectTransform;
-            var panel = PackAssets.TitleSprite(PackAssets.UiInspectPanel);
+            // 2026-12-02: 글자가 칸 밖으로 삐져나와 넓힌 판(736×411)을 쓴다. 없으면 예전 판(576×387)
+            var panel = PackAssets.TitleSprite(PackAssets.UiInspectPanelWide);
+            _cardWide = panel != null;
+            if (panel == null)
+                panel = PackAssets.TitleSprite(PackAssets.UiInspectPanel);
             if (card == null || panel == null)
                 return;
+            // 넓힌 판: 글자 칸 오른쪽 끝 +160, 패널 아래 요소(HP · 하트 · X)는 가운데 맞춰 +80 · 아래로 +24
+            float textRight = _cardWide ? 720f : 560f;
+            float dx = _cardWide ? 80f : 0f;
+            float dy = _cardWide ? 24f : 0f;
             _cardSkinned = true;
 
             var cardImage = card.GetComponent<Image>();
@@ -1510,21 +1609,22 @@ namespace ManagerOfDungeon
                 cardImage.type = Image.Type.Simple;
             }
             HideOutline(card);
-            card.sizeDelta = new Vector2(576f, 387f);
+            card.sizeDelta = _cardWide ? new Vector2(736f, 411f) : new Vector2(576f, 387f);
             card.localScale = new Vector3(CardArtScale, CardArtScale, 1f);
 
             var bold = PackAssets.BoldFont();
 
             // 제목 "고블린 B - 고블린"
-            var title = CardPlace(card, "Title", 47f, 78f, 560f, 106f);
+            var title = CardPlace(card, "Title", 47f, 78f, textRight, 106f);
             CardText(title, bold, 20, TextAnchor.MiddleLeft, CardCream);
+            FitCardText(title, 20);
 
             // 무기 · 함정 칸: 아트 네모의 안쪽(x 48~141, y 131~214) 정중앙에 맞춘다
             var slot = CardPlace(card, "EquipSlot", 53f, 134f, 136f, 211f);
             HideOutline(slot);
 
             // "고목 활 착용 중" (누르면 무기 바꾸기 — 예전 버튼 그대로)
-            var toggle = CardPlace(card, "EquipToggle", 178f, 136f, 560f, 170f);
+            var toggle = CardPlace(card, "EquipToggle", 178f, 136f, textRight, 170f);
             HideOutline(toggle);
             var toggleImage = toggle != null ? toggle.GetComponent<Image>() : null;
             if (toggleImage != null)
@@ -1534,14 +1634,16 @@ namespace ManagerOfDungeon
             {
                 Stretch(toggleLabel);
                 CardText(toggleLabel, _font, 18, TextAnchor.MiddleLeft, CardCream);
+                FitCardText(toggleLabel, 18);
             }
 
             // "행동 : 기본 공격 · 유대 Lv.1 (0/70)"
-            var action = CardPlace(card, "Action", 178f, 178f, 560f, 208f);
+            var action = CardPlace(card, "Action", 178f, 178f, textRight, 208f);
             CardText(action, _font, 18, TextAnchor.MiddleLeft, CardCream);
+            FitCardText(action, 18);
 
             // HP 바 (패널 아래)
-            var hp = CardPlace(card, "HpTrack", 163f, 282f, 415f, 301f);
+            var hp = CardPlace(card, "HpTrack", 163f + dx, 282f + dy, 415f + dx, 301f + dy);
             if (hp != null)
             {
                 HideOutline(hp);
@@ -1561,8 +1663,21 @@ namespace ManagerOfDungeon
             }
 
             // 하트(교감) · X(닫기)
-            CardIconButton(card, "CardBond", PackAssets.UiInspectHeart, 243f, 342f, 281f, 374f);
-            CardIconButton(card, "CardClose", PackAssets.UiInspectClose, 314f, 343f, 346f, 373f);
+            CardIconButton(card, "CardBond", PackAssets.UiInspectHeart, 243f + dx, 342f + dy, 281f + dx, 374f + dy);
+            CardIconButton(card, "CardClose", PackAssets.UiInspectClose, 314f + dx, 343f + dy, 346f + dx, 373f + dy);
+        }
+
+        /// <summary>한 줄 글자가 칸보다 길면 칸 안에 들어가게 글자를 줄인다(최소 12).</summary>
+        static void FitCardText(RectTransform rt, int maxSize)
+        {
+            var text = rt != null ? rt.GetComponent<Text>() : null;
+            if (text == null)
+                return;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 12;
+            text.resizeTextMaxSize = maxSize;
         }
 
         RectTransform CardPlace(RectTransform card, string child, float x0, float y0, float x1, float y1)

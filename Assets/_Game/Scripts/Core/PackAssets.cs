@@ -288,6 +288,12 @@ namespace ManagerOfDungeon
         // 몬스터 클릭 정보 카드 (InternalAssets/inspect.png에서 글자 · HP 바 · 하트 · X를 뺀 판 + 아이콘 조각)
         public const string UiInspectPanel =
             "Assets/_Game/InternalAssets/inspect_clean.png";
+        /// <summary>정보 카드 넓힌 판 (inspect_clean을 가로 +160 · 세로 +24, 장식은 가운데 그대로). 736×411.</summary>
+        public const string UiInspectPanelWide =
+            "Assets/_Game/InternalAssets/inspect_clean_wide.png";
+        /// <summary>화면 양옆 방 이동 화살표 (13×15 픽셀, 2026-12-02)</summary>
+        public const string UiRoomArrowLeft = "Assets/_Game/InternalAssets/room_arrow_left.png";
+        public const string UiRoomArrowRight = "Assets/_Game/InternalAssets/room_arrow_right.png";
         public const string UiInspectHeart =
             "Assets/_Game/InternalAssets/inspect_heart.png";
         public const string UiInspectClose =

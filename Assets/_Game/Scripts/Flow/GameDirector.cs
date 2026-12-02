@@ -60,6 +60,10 @@ namespace ManagerOfDungeon
         bool _placingMonsters;
         CombatUnit _dragUnit;
         Vector3 _dragOffset;
+        // 설계 씬: 몬스터를 바로 끌어서 전투 시작 위치를 바꾼다 (2026-12-02). 끌지 않고 떼면 선택.
+        Vector2 _dragStartScreen;
+        bool _dragMoved;
+        const float DragThresholdPixels = 8f;
         /// <summary>평소 생활 씬(Living)인가: 하루 진행 · 몬스터 돌아다님 · 상인.</summary>
         bool IsLivingScene => !_battleScene && !_designScene;
         readonly List<GoblinWander> _flock = new List<GoblinWander>();
@@ -81,7 +85,7 @@ namespace ManagerOfDungeon
         public MonsterState SelectedMonster => _state != null ? _state.FindMonster(_selectedMonsterId) : null;
         public TrapState SelectedTrap => _state != null ? _state.FindTrap(_selectedTrapId) : null;
         public bool CanEdit => _bound && _phase == GamePhase.Daily && !_paused && !_popupOpen;
-        public bool CanSave => _phase == GamePhase.Daily;
+        public bool CanSave => _phase == GamePhase.Daily && !GameSession.TestMode;
 
         // ───────────── 시작 ─────────────
 
@@ -216,6 +220,9 @@ namespace ManagerOfDungeon
                     TogglePause();
             }
 
+            if (GameSession.TestMode && _state.sol < GameSession.TestSol)
+                _state.sol = GameSession.TestSol;   // 던전 테스트: 솔 무한
+
             _merchantShop?.Tick();   // 남은 체류 · 솔 표시
             _merchantArrival?.Tick();
 
@@ -313,7 +320,6 @@ namespace ManagerOfDungeon
                     break;
                 case MerchantService.TickEvent.Left:
                     CloseMerchant();
-                    GameEventLog.Add(_state, GameEventLog.KindMerchantLeft, "떠돌이 상인이 떠났습니다");
                     _hud.Banner("상인이 떠났습니다");
                     EnsureMerchantNpc();
                     Refresh();
@@ -345,7 +351,6 @@ namespace ManagerOfDungeon
                 return;
             CloseMerchant();
             MerchantService.Leave(_state, reason);
-            GameEventLog.Add(_state, GameEventLog.KindMerchantLeft, reason);
             EnsureMerchantNpc();
         }
 
@@ -520,7 +525,8 @@ namespace ManagerOfDungeon
             {
                 _hud.Banner($"{m.name}에게 고민이 생겼습니다");
                 GameEventLog.Add(_state, GameEventLog.KindWorry, $"{m.name}에게 고민이 생겼습니다", m.id);
-                var unit = _phase == GamePhase.Daily ? _combat.FindUnit(m.id) : null;
+                // 설계 씬에서는 머리 위 ? 를 띄우지 않는다 (생활 화면으로 돌아가면 보인다)
+                var unit = _phase == GamePhase.Daily && !_designScene ? _combat.FindUnit(m.id) : null;
                 if (unit != null)
                     unit.SetWorryIcon(true);
             });
@@ -585,7 +591,6 @@ namespace ManagerOfDungeon
             }
 
             _state.AddLog($"용사 {party.heroes.Count}명 침입! {string.Join(", ", names)}");
-            GameEventLog.Add(_state, GameEventLog.KindInvasion, $"용사 {party.heroes.Count}명 침입! {string.Join(", ", names)}");
 
             // 연속 전투: 가진 방을 번호 순으로 지나간다(방1부터). 전투가 끝나면 보던 방으로 돌아간다.
             _viewRoomBeforeBattle = _state.activeRoom;
@@ -870,6 +875,23 @@ namespace ManagerOfDungeon
                 return;
             }
 
+            // 설계 씬: 몬스터를 누르면 바로 끌어 옮길 수 있다. 놓으면 그 자리가 전투 시작 위치로 저장된다.
+            // (끌지 않고 떼면 그 몬스터를 선택 → 정보 카드)
+            if (_designScene && !_placingMonsters)
+            {
+                var grab = _combat.PickUnit(world, 0.95f);
+                if (grab != null && grab.Team == CombatTeam.Defender)
+                {
+                    ClearSelection();
+                    _dragUnit = grab;
+                    _dragOffset = grab.transform.position - world;
+                    _dragStartScreen = screen;
+                    _dragMoved = false;
+                    grab.SetSelected(true);
+                    return;
+                }
+            }
+
             // 배치 모드: 몬스터를 눌러서 끌어 옮긴다 (함정 · 지형은 위 설치 모드로 같이 놓을 수 있다)
             if (_placingMonsters)
             {
@@ -931,7 +953,7 @@ namespace ManagerOfDungeon
 
             if (!_combat.IsInDefenderZone(world))
             {
-                SetStatus("전투 시작 위치는 방 오른쪽(코어 쪽)에만 둘 수 있습니다.");
+                SetStatus("전투 시작 위치는 방 바닥 안에만 둘 수 있습니다.");
                 return;
             }
 
@@ -1009,9 +1031,9 @@ namespace ManagerOfDungeon
             if (_placingMonsters)
                 return "몬스터를 끌어서 방 오른쪽에 놓고, 함정 · 지형도 같이 설치하세요. 다 놓았으면 '배치 완료' · ESC = 몬스터 배치 취소";
             if (_designScene)
-                return "설계: 함정 · 지형을 설치하거나 '배치'로 몬스터 전투 시작 위치를 정합니다. '이전' = 생활 화면";
+                return "설계: 몬스터를 끌어서 전투 시작 위치를 옮기고(방 어디든), 함정 · 지형을 설치합니다. '이전' = 생활 화면";
             if (SelectedMonster != null)
-                return "♥로 교감 화면에 들어갑니다. 전투 시작 위치는 '설계 → 배치'에서 정합니다.";
+                return "♥로 교감 화면에 들어갑니다. 전투 시작 위치는 설계 화면에서 몬스터를 끌어서 정합니다.";
             if (MerchantPresent)
                 return $"떠돌이 상인이 와 있습니다 · {GameClock.Format(_state.merchant.leaveMinute)}까지 · 편지함(편지 아이콘)에서 만날 수 있습니다.";
             if (_state != null && _state.day >= BalanceConfig.TargetDays && !_state.endless)
@@ -1155,7 +1177,14 @@ namespace ManagerOfDungeon
         // ───────────── 편지함 (상단 편지 아이콘) ─────────────
 
         /// <summary>읽지 않은 편지 수 (편지 아이콘 위 숫자).</summary>
-        public int UnreadEvents => GameEventLog.UnreadCount(_state);
+        public int UnreadEvents
+        {
+            get
+            {
+                GameEventLog.PruneResolved(_state);   // 해결된 편지는 지운다 (배지 숫자도 같이 줄어든다)
+                return GameEventLog.UnreadCount(_state);
+            }
+        }
 
         /// <summary>편지 아이콘: 이벤트 목록을 펼친다 / 닫는다.</summary>
         public void OnAlertButton()
@@ -1172,6 +1201,7 @@ namespace ManagerOfDungeon
                 return;
 
             CancelSpikePlacement();
+            GameEventLog.PruneResolved(_state);
             _popupOpen = true;
             ApplyTimeScale();
             // 편지 아이콘(상단 바 왼쪽) 바로 아래
@@ -1379,6 +1409,31 @@ namespace ManagerOfDungeon
             if (step == 0)
                 return;
 
+            StepRoom(step);
+        }
+
+        /// <summary>화면 양옆 방 이동 화살표를 보일까: 생활 · 설계 씬의 평소 상태.</summary>
+        public bool RoomNavVisible => _bound && !_battleScene && _phase == GamePhase.Daily && !_goingToBattle;
+
+        /// <summary>그 방향(-1 왼쪽 / +1 오른쪽)에 가진 방이 있는가. 화면 양옆 화살표를 흐리게 할지 정한다.</summary>
+        public bool HasRoomStep(int step)
+        {
+            if (_state == null || _battleScene || step == 0)
+                return false;
+            var rooms = OwnedRoomsInOrder();
+            int index = Mathf.Max(0, rooms.IndexOf(Mathf.Clamp(_state.activeRoom, 0, RoomLayout.RoomCount - 1)));
+            int next = index + step;
+            return next >= 0 && next < rooms.Count;
+        }
+
+        /// <summary>화면 양옆 ◀ ▶ 버튼 · A/D: 이전 / 다음 방으로 (생활 · 설계 씬).</summary>
+        public void StepRoom(int step)
+        {
+            if (_battleScene || !CanEdit || step == 0)
+                return;
+            if (_dragUnit != null)
+                return;
+
             var rooms = OwnedRoomsInOrder();
             if (rooms.Count <= 1)
             {
@@ -1480,7 +1535,7 @@ namespace ManagerOfDungeon
         /// <summary>배치 모드: 누른 몬스터를 마우스를 따라 옮긴다. 방 오른쪽(방어 구역) 밖으로는 나가지 않는다.</summary>
         void HandleMonsterDrag()
         {
-            if (!_placingMonsters || _dragUnit == null)
+            if (_dragUnit == null || (!_placingMonsters && !_designScene))
                 return;
 
             var mouse = Mouse.current;
@@ -1489,15 +1544,61 @@ namespace ManagerOfDungeon
                 return;
 
             Vector2 screen = mouse.position.ReadValue();
-            Vector3 world = cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 10f));
-            world.z = 0f;
-            Vector3 target = world + _dragOffset;
-            target.z = 0f;
-            if (_combat.IsInDefenderZone(target))
-                _dragUnit.SetHomePosition(target);
+            if (!_dragMoved && (screen - _dragStartScreen).sqrMagnitude >= DragThresholdPixels * DragThresholdPixels)
+                _dragMoved = true;
 
-            if (!mouse.leftButton.isPressed)
+            if (_placingMonsters || _dragMoved)
+            {
+                Vector3 world = cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 10f));
+                world.z = 0f;
+                Vector3 target = world + _dragOffset;
+                target.z = 0f;
+                // 바닥 밖(벽 쪽)으로 끌면 바닥 가장자리에 붙인다
+                _dragUnit.SetHomePosition(ClampToDefenderZone(target));
+            }
+
+            if (mouse.leftButton.isPressed)
+                return;
+
+            // 마우스를 뗐다
+            if (_placingMonsters)
+            {
                 EndDrag();
+                return;
+            }
+
+            var unit = _dragUnit;
+            bool moved = _dragMoved;
+            EndDrag();
+            var m = _state.FindMonster(unit.ActorId);
+            if (m == null)
+                return;
+            if (!moved)
+            {
+                SelectMonster(m.id);   // 그냥 눌렀다 뗐다 = 선택
+                return;
+            }
+
+            // 바로 저장: 전투는 이 자리(방 기준 비율)에서 시작한다
+            var v = _combat.WorldToViewport(unit.transform.position);
+            m.posX = v.x;
+            m.posY = v.y;
+            m.room = _state.activeRoom;
+            SetStatus($"{m.name}의 전투 시작 위치를 옮겼습니다.");
+        }
+
+        /// <summary>전투 시작 위치로 쓸 수 있는 영역(CombatDirector.IsInDefenderZone)의 가장 가까운 점.</summary>
+        Vector3 ClampToDefenderZone(Vector3 world)
+        {
+            if (_combat.IsInDefenderZone(world))
+                return world;
+            var v = _combat.WorldToViewport(world);
+            var zone = CombatDirector.DefenderZoneFraction();
+            v.x = Mathf.Clamp(v.x, zone.xMin, zone.xMax);
+            v.y = Mathf.Clamp(v.y, zone.yMin, zone.yMax);
+            var p = _combat.ViewportToWorld(v.x, v.y);
+            p.z = 0f;
+            return p;
         }
 
         void EndDrag()
@@ -1505,6 +1606,7 @@ namespace ManagerOfDungeon
             if (_dragUnit != null)
                 _dragUnit.SetSelected(false);
             _dragUnit = null;
+            _dragMoved = false;
         }
 
         public bool CanOpenTrapPalette(out string reason)
@@ -1733,6 +1835,16 @@ namespace ManagerOfDungeon
             }
 
             _combat.BuildFromState(_state, null);   // 설계 씬은 저장된 전투 시작 위치 그대로
+            if (_designScene)
+            {
+                // 설계 씬: 고민 ? 표시 숨김
+                for (int i = 0; i < _combat.Units.Count; i++)
+                {
+                    var u = _combat.Units[i];
+                    if (u != null && u.Team == CombatTeam.Defender)
+                        u.SetWorryIcon(false);
+                }
+            }
             if (pending != null)
             {
                 for (int i = 0; i < _combat.Units.Count; i++)

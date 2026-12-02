@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace ManagerOfDungeon
@@ -8,6 +9,7 @@ namespace ManagerOfDungeon
     /// <summary>
     /// 교감(Monster) 씬의 몬스터 정보 창 — interact.png 아트(1170×1344) 위에 실제 몬스터 정보를 쓴다.
     /// 이름 · Day · 종족 · HP · 공격력 · 공격속도 · 이동속도 · 무기/방어구 칸 · 유대감 · 전략.
+    /// 이름(또는 왼쪽 위 '이름 변경')을 누르면 이름을 바꿀 수 있다: 공백 포함 최대 8글자, 다른 몬스터와 같은 이름 허용 (2026-12-02).
     /// 무기 · 방어구 칸을 누르면 보관함(GameState.inventory)의 장비 목록이 떠서 바로 바꿔 낄 수 있다.
     /// 좌표는 모두 아트 좌상단 기준 픽셀이고, 창 전체를 Scale배로 줄여 표시한다.
     /// </summary>
@@ -32,6 +34,9 @@ namespace ManagerOfDungeon
         static readonly float[] StatRowTop = { 268f, 371f, 465f, 560f };
         static readonly float[] StatRowBottom = { 371f, 465f, 560f, 668f };
         static readonly string[] StatNames = { "HP", "공격력", "공격속도", "이동속도" };
+
+        /// <summary>몬스터 이름 최대 글자 수 (공백 포함).</summary>
+        public const int MaxNameLength = 8;
 
         Font _font;
         System.Func<MonsterState> _monster;
@@ -79,6 +84,16 @@ namespace ManagerOfDungeon
             // 머리: 이름 · Day
             _name = Label(Place("Name", 51f, 48f, 1118f, 170f), 50, TextAnchor.MiddleCenter, Cream, true);
             _day = Label(Place("Day", 860f, 60f, 1100f, 104f), 28, TextAnchor.UpperRight, Soft);
+            // 이름을 눌러도, 왼쪽 위 '이름 변경'을 눌러도 이름 바꾸기 창이 뜬다
+            AddHit(Place("NameHit", 51f, 48f, 1118f, 170f).gameObject, OpenRename);
+            var rename = Place("Rename", 70f, 62f, 260f, 116f);
+            AddHit(rename.gameObject, OpenRename);
+            var renameLabel = Label(Rect("Label", rename, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero), 28, TextAnchor.MiddleLeft, Soft);
+            renameLabel.text = "이름 변경";
+            var underline = Rect("Underline", rename, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 6f), new Vector2(118f, 3f));
+            var underlineImage = underline.gameObject.AddComponent<Image>();
+            underlineImage.color = Soft;
+            underlineImage.raycastTarget = false;
 
             // 종족
             Label(Place("SpeciesLabel", 90f, 173f, 330f, 266f), 34, TextAnchor.MiddleLeft, Soft).text = "종족";
@@ -194,6 +209,145 @@ namespace ManagerOfDungeon
                 GameSession.PendingStatus = message;
             Refresh();
             _onChanged?.Invoke();
+        }
+
+        // ───────────── 이름 바꾸기 ─────────────
+
+        InputField _nameInput;
+        Text _nameHint;
+
+        void OpenRename()
+        {
+            var m = _monster != null ? _monster() : null;
+            if (m == null)
+                return;
+            ClosePopup();
+
+            // 창 바깥 아무 데나 누르면 취소
+            var blocker = Rect("Popup", _root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            blocker.offsetMin = new Vector2(-6000f, -6000f);
+            blocker.offsetMax = new Vector2(6000f, 6000f);
+            AddHit(blocker.gameObject, ClosePopup);
+            _popup = blocker.gameObject;
+
+            const float width = 900f;
+            const float height = 380f;
+            var box = Rect("Box", blocker, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(width, height));
+            box.anchoredPosition = new Vector2((ArtSize.x - width) * 0.5f + 6000f, -(150f + 6000f));
+            var back = box.gameObject.AddComponent<Image>();
+            back.color = PopupBack;   // 창 안을 눌러도 닫히지 않게 막는다
+            var outline = box.gameObject.AddComponent<Outline>();
+            outline.effectColor = Cream;
+            outline.effectDistance = new Vector2(3f, -3f);
+
+            var title = Label(Rect("Title", box, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -14f), new Vector2(-60f, 60f)), 36, TextAnchor.MiddleLeft, Soft, true);
+            title.text = "이름 변경";
+
+            // 입력 칸
+            var field = Rect("Input", box, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -92f), new Vector2(-60f, 96f));
+            var fieldImage = field.gameObject.AddComponent<Image>();
+            fieldImage.color = new Color(0f, 0f, 0f, 0.45f);
+            var fieldOutline = field.gameObject.AddComponent<Outline>();
+            fieldOutline.effectColor = Faint;
+            fieldOutline.effectDistance = new Vector2(2f, -2f);
+
+            var text = Label(Rect("Text", field, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-40f, 0f)), 44, TextAnchor.MiddleLeft, Cream, true);
+            text.supportRichText = false;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var placeholder = Label(Rect("Placeholder", field, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-40f, 0f)), 40, TextAnchor.MiddleLeft, Faint);
+            placeholder.text = "새 이름";
+
+            _nameInput = field.gameObject.AddComponent<InputField>();
+            _nameInput.targetGraphic = fieldImage;
+            _nameInput.textComponent = text;
+            _nameInput.placeholder = placeholder;
+            _nameInput.characterLimit = MaxNameLength;   // 공백 포함
+            _nameInput.lineType = InputField.LineType.SingleLine;
+            _nameInput.caretColor = Cream;
+            _nameInput.customCaretColor = true;
+            _nameInput.caretWidth = 3;
+            _nameInput.selectionColor = new Color(Cream.r, Cream.g, Cream.b, 0.35f);
+            _nameInput.text = m.name.Length > MaxNameLength ? m.name.Substring(0, MaxNameLength) : m.name;
+            _nameInput.onValueChanged.AddListener(_ => RefreshRenameHint());
+            _nameInput.onEndEdit.AddListener(_ =>
+            {
+                var kb = Keyboard.current;
+                if (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))
+                    ConfirmRename();
+            });
+
+            _nameHint = Label(Rect("Hint", box, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -196f), new Vector2(-60f, 50f)), 28, TextAnchor.MiddleLeft, Soft);
+            RefreshRenameHint();
+
+            PopupButton(box, "Ok", "확인", new Vector2(width * 0.5f - 230f, -290f), ConfirmRename);
+            PopupButton(box, "Cancel", "취소", new Vector2(width * 0.5f + 30f, -290f), ClosePopup);
+
+            _nameInput.Select();
+            _nameInput.ActivateInputField();
+        }
+
+        void RefreshRenameHint()
+        {
+            if (_nameHint == null || _nameInput == null)
+                return;
+            int length = _nameInput.text.Length;
+            _nameHint.text = $"공백 포함 최대 {MaxNameLength}글자 ({length}/{MaxNameLength})";
+        }
+
+        void ConfirmRename()
+        {
+            var m = _monster != null ? _monster() : null;
+            if (m == null || _nameInput == null)
+            {
+                ClosePopup();
+                return;
+            }
+
+            // 앞뒤 공백만 떼고, 가운데 공백은 그대로. 같은 이름(다른 몬스터와 중복)도 허용
+            string name = (_nameInput.text ?? string.Empty).Trim();
+            if (name.Length > MaxNameLength)
+                name = name.Substring(0, MaxNameLength);
+            if (name.Length == 0)
+            {
+                if (_nameHint != null)
+                    _nameHint.text = "이름을 한 글자 이상 입력하세요.";
+                _nameInput.ActivateInputField();
+                return;
+            }
+
+            string before = m.name;
+            ClosePopup();
+            if (name == before)
+                return;
+
+            m.name = name;   // 저장 데이터의 이름 → 생활 · 전투 · 편지 · 대화 모두 이 이름을 쓴다
+            GameSession.Current?.AddLog($"{before}의 이름을 '{name}'(으)로 바꿨다.");
+            Changed($"이름을 '{name}'(으)로 바꿨습니다.");
+        }
+
+        void PopupButton(RectTransform box, string name, string label, Vector2 position, UnityAction onClick)
+        {
+            var rt = Rect(name, box, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), position, new Vector2(200f, 70f));
+            var image = rt.gameObject.AddComponent<Image>();
+            image.color = Color.white;
+            var button = rt.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            var colors = button.colors;
+            colors.normalColor = new Color(1f, 0.878f, 0.588f, 0.12f);
+            colors.highlightedColor = RowHover;
+            colors.pressedColor = new Color(1f, 0.878f, 0.588f, 0.3f);
+            colors.selectedColor = new Color(1f, 0.878f, 0.588f, 0.12f);
+            colors.colorMultiplier = 1f;
+            button.colors = colors;
+            var nav = button.navigation;
+            nav.mode = Navigation.Mode.None;
+            button.navigation = nav;
+            button.onClick.AddListener(onClick);
+            var outline = rt.gameObject.AddComponent<Outline>();
+            outline.effectColor = Cream;
+            outline.effectDistance = new Vector2(2f, -2f);
+            var t = Label(Rect("Label", rt, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero), 34, TextAnchor.MiddleCenter, Cream, true);
+            t.text = label;
         }
 
         // ───────────── 장비 선택 ─────────────
@@ -369,6 +523,8 @@ namespace ManagerOfDungeon
                 return;
             Object.Destroy(_popup);
             _popup = null;
+            _nameInput = null;
+            _nameHint = null;
         }
 
         // ───────────── 구성 도우미 ─────────────

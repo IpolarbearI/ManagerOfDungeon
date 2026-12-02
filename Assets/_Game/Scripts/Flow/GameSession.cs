@@ -19,6 +19,31 @@ namespace ManagerOfDungeon
 
         public static bool IsGame => Mode == SessionMode.Game && Current != null;
 
+        /// <summary>
+        /// 던전 테스트 (Scenes/Test/DungeonTest, 2026-12-02): 솔 무한 · 코인(목숨) 무한 · 저장하지 않음.
+        /// 기능 확인용. 새 게임 · 불러오기 · 메뉴로 나가면 꺼진다.
+        /// </summary>
+        public static bool TestMode { get; private set; }
+        /// <summary>테스트 중 솔이 이 값 아래로 내려가면 다시 채운다.</summary>
+        public const int TestSol = 99999;
+        /// <summary>테스트: 상인이 매일 온다.</summary>
+        public static bool TestMerchantEveryDay { get; private set; }
+
+        /// <summary>던전 테스트 판을 시작한다 (저장 슬롯은 쓰지 않는다).</summary>
+        public static void StartTestGame(int seed, bool merchantEveryDay)
+        {
+            Mode = SessionMode.Game;
+            Current = CreateNewState(seed);
+            Current.slotId = SaveService.FirstSlot;
+            Current.sol = TestSol;
+            TestMode = true;
+            TestMerchantEveryDay = merchantEveryDay;
+            PendingLevelUps.Clear();
+            LivingPositions.Clear();
+            PendingInvasion = false;
+            Current.AddLog("던전 테스트: 솔 무한 · 코인 무한 · 저장하지 않음");
+        }
+
         /// <summary>평소 생활 씬(본 게임 기본 씬).</summary>
         public const string LivingScene = "Living";
         /// <summary>설계 씬: 생활 씬에서 '설계'를 누르면 넘어온다. 함정 · 지형 설치와 몬스터 배치를 한다.</summary>
@@ -61,6 +86,7 @@ namespace ManagerOfDungeon
         public static void StartNewGame(int seed, int slot = SaveService.FirstSlot)
         {
             Mode = SessionMode.Game;
+            TestMode = false;
             Current = CreateNewState(seed);
             Current.slotId = SaveService.IsValidSlot(slot) ? slot : SaveService.FirstSlot;
             AudioPrefs.ResetAll();   // 새 게임: 사운드 설정 기본값(60 / 60 / 60)
@@ -81,6 +107,7 @@ namespace ManagerOfDungeon
             if (state == null)
                 return false;
             Mode = SessionMode.Game;
+            TestMode = false;
             Current = state;
             ApplySavedSound(state);
             return true;
@@ -91,6 +118,7 @@ namespace ManagerOfDungeon
             PendingLevelUps.Clear();
             LivingPositions.Clear();
             PendingInvasion = false;
+            TestMode = false;
             Mode = SessionMode.None;
             Current = null;
         }

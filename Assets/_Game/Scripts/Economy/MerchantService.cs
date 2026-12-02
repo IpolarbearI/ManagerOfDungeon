@@ -39,6 +39,8 @@ namespace ManagerOfDungeon
 
         public static int ChanceForToday(GameState state)
         {
+            if (GameSession.TestMode && GameSession.TestMerchantEveryDay)
+                return 100;   // 던전 테스트: 매일 온다
             int daysSince = state.day - M(state).lastVisitDay;
             if (daysSince < 1)
                 return 0;

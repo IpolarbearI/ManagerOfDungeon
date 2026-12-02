@@ -382,6 +382,9 @@ namespace ManagerOfDungeon
         public const string MerchantCartMonster = "Assets/_Game/InternalAssets/Manager of Dungeon (5)/Frame 165.png";
         public const string MerchantArrowLeft = "Assets/_Game/InternalAssets/Manager of Dungeon (5)/Union.png";
         public const string MerchantArrowRight = "Assets/_Game/InternalAssets/Manager of Dungeon (5)/Union-1.png";
+        /// <summary>상인 도착 화면의 마차 (InternalAssets/carriage, 1312×1199). 가운데 검은 칸에 수레 이름 · 물건 수를 쓴다.</summary>
+        public const string MerchantCarriageMonster = "Assets/_Game/InternalAssets/carriage/정갈한 보랏빛 대형 마차-1.png";
+        public const string MerchantCarriageEquipment = "Assets/_Game/InternalAssets/carriage/정갈한 숲빛 대형 덮개 마차-2.png";
         /// <summary>'던전으로 돌아가기' 버튼</summary>
         public const string MerchantReturnButton = "Assets/_Game/InternalAssets/Manager of Dungeon (5)/Frame 103.png";
         public const string UiDesk =

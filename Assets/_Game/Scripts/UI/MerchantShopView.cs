@@ -30,6 +30,8 @@ namespace ManagerOfDungeon
         static readonly Color SoldTint = new Color(0.55f, 0.55f, 0.55f, 1f);
         static readonly Color RowPick = new Color(1f, 224f / 255f, 150f / 255f, 0.14f);
         static readonly Color RowLine = new Color(0.69f, 0.6f, 0.42f, 0.28f);
+        /// <summary>장비 구매 쪽 오른쪽 상세 패널 바탕색 (shop_equip_bg 49,35,29)</summary>
+        static readonly Color DetailPanelFill = new Color(49f / 255f, 35f / 255f, 29f / 255f, 1f);
 
         // ── 몬스터 구매(철창) ──
         static readonly float[] SlotCenters = { FrameW * 0.2f, FrameW * 0.4f, FrameW * 0.6f, FrameW * 0.8f };
@@ -693,9 +695,24 @@ namespace ManagerOfDungeon
 
             if (stock == null || def == null)
             {
-                var hint = Label(_pageRoot, "DetailHint", _bold, 24, Muted, TextAnchor.MiddleCenter, 1385f, 470f, 300f, 60f);
+                // 아무것도 안 골랐을 때: 배경 그림에 박힌 솔 동전(가격 줄 자리)을 가리고, 안내를 패널 가운데에 (2026-12-02)
+                var cover = SpriteImage(_pageRoot, "DetailCoinCover", null, 1472f, 505f, 26f, 24f);
+                cover.enabled = true;
+                cover.color = DetailPanelFill;
+
+                var hint = Label(_pageRoot, "DetailHint", _bold, 26, Ink, TextAnchor.MiddleCenter, 1365f, 470f, 330f, 36f);
                 hint.text = "물건을 고르세요";
-                Label(_pageRoot, "DetailButton", _bold, 24, new Color(Muted.r, Muted.g, Muted.b, 0.5f), TextAnchor.MiddleCenter, 1415f, 663f, 230f, 42f).text = "구매";
+                AddShadow(hint);
+                var sub = Label(_pageRoot, "DetailHintSub", _regular, 19, Muted, TextAnchor.UpperCenter, 1365f, 516f, 330f, 64f);
+                sub.horizontalOverflow = HorizontalWrapMode.Wrap;
+                sub.lineSpacing = 1.15f;
+                sub.text = "왼쪽 칸에서 장비를 누르면\n이름 · 효과 · 가격이 여기에 나옵니다";
+
+                // 구매 버튼: 아직 누를 수 없음 (버튼 틀째로 어둡게)
+                var shade = SpriteImage(_pageRoot, "DetailButtonShade", null, 1414f, 662f, 230f, 46f);
+                shade.enabled = true;
+                shade.color = new Color(0f, 0f, 0f, 0.45f);
+                Label(_pageRoot, "DetailButton", _bold, 24, new Color(Muted.r, Muted.g, Muted.b, 0.6f), TextAnchor.MiddleCenter, 1415f, 663f, 230f, 42f).text = "구매";
                 return;
             }
 

@@ -38,6 +38,8 @@ namespace ManagerOfDungeon
         public InvasionState invasion = new InvasionState();
         public MerchantState merchant = new MerchantState();
         public List<string> log = new List<string>();
+        /// <summary>편지함(상단 편지 아이콘)에 뜨는 이벤트. GameEventLog로만 넣는다.</summary>
+        public List<GameEventEntry> events = new List<GameEventEntry>();
         /// <summary>지금 쓰는 방: 0 = 기본 방(_1) · 1 = _2 방 · 2 = _3 방 (RoomLayout).</summary>
         public int activeRoom;
         /// <summary>설계에서 산 방 번호(1 · 2). 기본 방 0은 늘 가지고 있어 넣지 않는다.</summary>
@@ -203,7 +205,22 @@ namespace ManagerOfDungeon
         public bool doneToday;
         /// <summary>이번 방문에서 몬스터를 이미 팔았다(방문당 1마리).</summary>
         public bool soldMonster;
+        /// <summary>이번 방문에서 도착 화면(수레 고르기)을 이미 띄웠다. 설계 씬에서 도착했으면 생활 화면으로 돌아올 때 띄운다.</summary>
+        public bool greeted;
         public List<MerchantSlot> stock = new List<MerchantSlot>();
+    }
+
+    /// <summary>편지함 한 줄 (GameEventLog).</summary>
+    [Serializable]
+    public sealed class GameEventEntry
+    {
+        public string kind;
+        public int day;
+        public float minute;
+        public string text;
+        /// <summary>고민: 몬스터 id</summary>
+        public string targetId;
+        public bool read;
     }
 
     [Serializable]

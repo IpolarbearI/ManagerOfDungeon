@@ -52,6 +52,7 @@ namespace ManagerOfDungeon
         // 상단 바
         DungeonHudInfo HudInfo { get; }
         bool WorryPending { get; }
+        /// <summary>상단 편지 아이콘: 편지함(이벤트 목록). 상인은 여기서 만난다.</summary>
         void OnAlertButton();
         void OnReportButton();
         void OnMenuButton();
@@ -76,10 +77,6 @@ namespace ManagerOfDungeon
         bool PlacingMonsters { get; }
         /// <summary>'배치' → 배치 모드 시작, '배치 완료' → 위치 저장.</summary>
         void OnPlaceButton();
-
-        // 상인 (Beta): 와 있을 때만 버튼이 보인다
-        bool MerchantPresent { get; }
-        void OnMerchantButton();
 
         // 유닛 카드
         UnitCardView Card { get; }

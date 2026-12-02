@@ -96,8 +96,8 @@ namespace ManagerOfDungeon
         }
 
         /// <summary>
-        /// Beta 1.01 시작 상태: 20솔, 코인 3, 코어·방 1개, 고블린 2(고철 검 장착 / 고목 활은 보관함).
-        /// 총자산 350 · 방어 전투가치 110 (활을 장착하면 130, 10.3).
+        /// 시작 상태 (2026-12-02): 20솔, 코인 3, 코어·방 1개, 고블린 1마리 · 장비 없음 · 보관함 비어 있음.
+        /// (예전 Beta 1.01: 고블린 2 · 고철 검 장착 · 고목 활 보관함)
         /// </summary>
         public static GameState CreateNewState(int seed)
         {
@@ -109,26 +109,16 @@ namespace ManagerOfDungeon
             state.sol = BalanceConfig.StartSol;
             state.coins = BalanceConfig.StartCoins;
 
+            // 고블린 1마리, 무기 · 방어구 없이 시작
             var a = new MonsterState();
             a.id = state.NewId("mon");
             a.speciesId = GameDefs.Goblin;
             a.name = "고블린 A";
-            a.weaponId = GameDefs.ScrapSword;
+            a.weaponId = string.Empty;
+            a.armorId = string.Empty;
             a.posX = 0.78f;
-            a.posY = 0.56f;
+            a.posY = 0.5f;
             state.monsters.Add(a);
-
-            var b = new MonsterState();
-            b.id = state.NewId("mon");
-            b.speciesId = GameDefs.Goblin;
-            b.name = "고블린 B";
-            b.weaponId = string.Empty;   // 11-18: 활은 장착하지 않고 보관함에서 시작
-            b.posX = 0.80f;
-            b.posY = 0.38f;
-            state.monsters.Add(b);
-
-            // 보관함 시작 아이템: 고목 활 1개 (교감 화면 무기 칸에서 장착하면 원거리로 바뀐다)
-            state.inventory.Add(GameDefs.OldWoodBow);
 
             if (BalanceConfig.BetaQaStarterRoster)
             {

@@ -383,6 +383,17 @@ namespace ManagerOfDungeon
         public const string ShopScrollKnob = "Assets/_Game/InternalAssets/merchant/ui/shop_scroll_knob.png";
         /// <summary>구매 · 판매 확인 상자</summary>
         public const string ShopConfirm = "Assets/_Game/InternalAssets/merchant/image 32.png";
+        // ── 상인 도착 화면 = 수레 고르기 (InternalAssets/Manager of Dungeon (5), 2026-12-02) ──
+        public const string MerchantArrivalPortrait = "Assets/_Game/InternalAssets/Manager of Dungeon (5)/image 215.png";
+        public const string MerchantArrivalBubble = "Assets/_Game/InternalAssets/Manager of Dungeon (5)/image 81.png";
+        /// <summary>몬스터 장비 수레 (무기 5 · 방어구 5 · 음식 12)</summary>
+        public const string MerchantCartEquipment = "Assets/_Game/InternalAssets/Manager of Dungeon (5)/Frame 164.png";
+        /// <summary>몬스터 수레 (구매 철창 4 · 판매 슬롯 1)</summary>
+        public const string MerchantCartMonster = "Assets/_Game/InternalAssets/Manager of Dungeon (5)/Frame 165.png";
+        public const string MerchantArrowLeft = "Assets/_Game/InternalAssets/Manager of Dungeon (5)/Union.png";
+        public const string MerchantArrowRight = "Assets/_Game/InternalAssets/Manager of Dungeon (5)/Union-1.png";
+        /// <summary>'던전으로 돌아가기' 버튼</summary>
+        public const string MerchantReturnButton = "Assets/_Game/InternalAssets/Manager of Dungeon (5)/Frame 103.png";
         public const string UiDesk =
             "Assets/_Game/InternalAssets/Interaction/desk.png";
         public const string UiInteractionBackground =

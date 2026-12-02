@@ -11,7 +11,7 @@ namespace ManagerOfDungeon
         const string CanvasName = "DungeonCanvas";
         // 설계 씬 '배치' 버튼: 일단 숨김 (다시 쓰려면 true)
         const bool ShowPlaceButton = false;
-        const int UiVersion = 27;   // 27: 함정·지형 버튼도 방 구매처럼 위 가격 · 아래 이름 · 26: 지형 팔레트에 방 구매 버튼 2개   // 22: 함정·지형 팔레트 · 23: 상인 버튼 · 24: 코어 강화 버튼 숨김 · 25: 설계 씬 배치 버튼
+        const int UiVersion = 28;   // 28: 상인 버튼 삭제(상인은 편지함 · 첫 도착으로만) · 27: 함정·지형 버튼도 방 구매처럼 위 가격 · 아래 이름 · 26: 지형 팔레트에 방 구매 버튼 2개   // 22: 함정·지형 팔레트 · 23: 상인 버튼 · 24: 코어 강화 버튼 숨김 · 25: 설계 씬 배치 버튼
         const float Frame61Width = 2191f;
         const float Frame61Height = 124f;
 
@@ -182,11 +182,7 @@ namespace ManagerOfDungeon
             CreateToolButton(menu.transform, "Back", "이전", "◀", 460f);
             menu.SetActive(false);
 
-            // 상인 (Beta): 설계 버튼 바로 위. 상인이 와 있을 때만 보인다.
-            CreateToolButton(dock.transform, "Merchant", "상인", "$", 0f);
-            var merchantRect = dock.transform.Find("Merchant") as RectTransform;
-            if (merchantRect != null)
-                merchantRect.anchoredPosition = new Vector2(0f, 146f);
+            // 상인 버튼은 없다 (2026-12-02): 상인은 처음 왔을 때 자동으로, 그 뒤로는 상단 편지함에서 만난다.
 
             CreatePalette(dock.transform, "TrapPalette", 96f, GameDefs.TrapPalette);
             CreatePalette(dock.transform, "TerrainPalette", 188f, GameDefs.TerrainPalette);
@@ -510,7 +506,6 @@ namespace ManagerOfDungeon
 
             BindButton("DesignDock/Design/Icon", ToggleDesignMenu);
             BindButton("DesignDock/DesignMenu/Trap/Icon", OpenTrapPalette);
-            BindButton("DesignDock/Merchant/Icon", () => _host.OnMerchantButton());
             BindButton("DesignDock/DesignMenu/Terrain/Icon", OpenTerrainPalette);
             for (int i = 0; i < BalanceConfig.RoomBuyPrices.Length; i++)
             {
@@ -577,13 +572,13 @@ namespace ManagerOfDungeon
             PlaceTopHudHit("TopBar/Alert", 215f, 26f, 74f, 71f);
             PlaceTopHudHit("TopBar/Report", 305f, 26f, 74f, 71f);
             EnsureWorryBlink();
+            EnsureMailBadge();
             ApplyDesignIcon("DesignDock/Design/Icon", 0);
             ApplyDesignIcon("DesignDock/DesignMenu/Trap/Icon", 1);
             ApplyDesignIcon("DesignDock/DesignMenu/Terrain/Icon", 2);
             ApplyDesignIcon("DesignDock/DesignMenu/Storage/Icon", 3);
             ApplyDesignIcon("DesignDock/DesignMenu/Log/Icon", 5);
             ApplyDesignIcon("DesignDock/DesignMenu/Back/Icon", 6);
-            ApplyButtonFrame("DesignDock/Merchant/Icon", PackAssets.UiButtonBox(), true);
             ApplyButtonFrame("DesignDock/DesignMenu/Place/Icon", PackAssets.UiButtonBox(), true);
             // 함정 · 지형 팔레트: 격자 없는 빈 네모 칸 안에 함정 아이콘
             for (int i = 0; i < GameDefs.TrapPalette.Length; i++)
@@ -837,7 +832,6 @@ namespace ManagerOfDungeon
             for (int i = 0; i < GameDefs.TerrainPalette.Length; i++)
                 ApplyPaletteIcon("TerrainPalette", GameDefs.TerrainPalette[i]);
             ApplyRoomBuyArt();
-            ApplyIconArt("DesignDock/Merchant/Icon", PackAssets.LoadSprite(PackAssets.MerchantIdle));
             ApplyIconArt("DesignDock/DesignMenu/Place/Icon", PackAssets.LoadSprite(PackAssets.GoblinIdle));
         }
 
@@ -917,7 +911,64 @@ namespace ManagerOfDungeon
                 return;
 
             RefreshWorryBlink();
+            RefreshMailBadge();
             RefreshTopHud();
+        }
+
+        // ───────── 편지 아이콘: 읽지 않은 편지 수 ─────────
+
+        void EnsureMailBadge()
+        {
+            var alert = FindUi("TopBar/Alert");
+            if (alert == null)
+                return;
+
+            var badge = alert.Find("Badge");
+            if (badge == null)
+            {
+                var go = new GameObject("Badge");
+                go.transform.SetParent(alert, false);
+                go.AddComponent<RectTransform>();
+                var image = go.AddComponent<Image>();
+                image.sprite = _circleSprite;
+                image.color = new Color(0.86f, 0.27f, 0.2f, 1f);
+                image.raycastTarget = false;
+
+                var label = new GameObject("Count");
+                label.transform.SetParent(go.transform, false);
+                Stretch(label.AddComponent<RectTransform>());
+                var text = label.AddComponent<Text>();
+                ConfigureText(text, string.Empty, 16, TextAnchor.MiddleCenter, Color.white);
+                text.raycastTarget = false;
+                badge = go.transform;
+            }
+
+            // 아이콘 오른쪽 위 모서리에 걸친 작은 원
+            var rect = badge.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(0.9f, 0.88f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(26f, 26f);
+            badge.gameObject.SetActive(false);
+        }
+
+        void RefreshMailBadge()
+        {
+            var badge = FindUi("TopBar/Alert/Badge");
+            if (badge == null)
+                return;
+
+            int unread = _host is GameDirector game ? game.UnreadEvents : 0;
+            bool show = unread > 0;
+            if (badge.gameObject.activeSelf != show)
+                badge.gameObject.SetActive(show);
+            if (!show)
+                return;
+
+            var text = badge.GetComponentInChildren<Text>(true);
+            string label = unread > 9 ? "9+" : unread.ToString();
+            if (text != null && text.text != label)
+                text.text = label;
         }
 
         void RefreshWorryBlink()
@@ -1228,7 +1279,6 @@ namespace ManagerOfDungeon
             SetText("DesignDock/DesignMenu/Place/Caption", placing ? "배치 완료" : "배치");
 
             SetActive("DesignDock", !inBattle);
-            SetActive("DesignDock/Merchant", _host != null && _host.MerchantPresent && !inBattle && !overlay && !_designMenuOpen);
             SetActive("DesignDock/DesignMenu", _designMenuOpen && !inBattle && !overlay);
             SetActive("DesignDock/TrapPalette", _designMenuOpen && _trapPaletteOpen && !inBattle && !overlay);
             SetActive("DesignDock/TerrainPalette", _designMenuOpen && _terrainPaletteOpen && !inBattle && !overlay);

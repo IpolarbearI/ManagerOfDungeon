@@ -12,7 +12,7 @@ namespace ManagerOfDungeon
     /// - 몬스터 판매: 목록(이름 · 종족 · 유대감 · 판매가), 방문당 1마리 · 마지막 1마리 불가.
     /// - 장비 구매: 무기 5 · 방어구 5 · 음식 칸. 칸을 누르면 오른쪽 상세, '구매' → 확인 → 품절.
     /// - 장비 판매: 보관함 장비 목록(이름 · 효과 · 보유 · 매입가), 수량 ◀ n ▶ 조절.
-    /// 위쪽 가운데 탭으로 네 쪽을 자유롭게 오간다. 상단 ◀ = 상인 창 닫기.
+    /// 위쪽 가운데 탭으로 네 쪽을 자유롭게 오간다. 상단 ◀ = 수레 고르기(상인 도착 화면)로 돌아가기.
     /// 열려 있는 동안 GameDirector가 게임 시간을 멈춘다(BalanceConfig.MerchantWindowPausesClock).
     /// </summary>
     public sealed class MerchantShopView
@@ -92,11 +92,15 @@ namespace ManagerOfDungeon
         /// <summary>몬스터를 사거나 팔았는가(닫을 때 방을 다시 만든다).</summary>
         public bool Changed => _changed;
 
-        /// <summary>onSell은 예전 거래 창용 (이제 판매 쪽이 이 창 안에 있어 쓰지 않는다).</summary>
+        /// <summary>
+        /// onSell은 예전 거래 창용 (이제 판매 쪽이 이 창 안에 있어 쓰지 않는다).
+        /// equipmentCart: 상인 도착 화면에서 '몬스터 장비 수레'를 골랐으면 장비 구매 쪽부터 연다.
+        /// </summary>
         public static MerchantShopView Show(Transform canvasRoot, Font font, GameState state,
-            System.Action onChanged, System.Action onClose, System.Action onSell = null)
+            System.Action onChanged, System.Action onClose, System.Action onSell = null, bool equipmentCart = false)
         {
             var v = new MerchantShopView();
+            v._page = equipmentCart ? Page.EquipBuy : Page.MonsterBuy;
             v.Build(canvasRoot, font, state, onChanged, onClose);
             return v;
         }

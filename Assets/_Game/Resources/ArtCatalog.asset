@@ -2747,6 +2747,93 @@ MonoBehaviour:
     subAssets:
     - {fileID: -5704526582806562202, guid: 125f9168a0fcc284ebb71c4bd42e72dc, type: 3}
     - {fileID: 1489102535297523735, guid: 125f9168a0fcc284ebb71c4bd42e72dc, type: 3}
+  - path: Assets/_Game/InternalAssets/Manager of Dungeon (5)/image 215.png
+    main: {fileID: 2800000, guid: 8cf9ae8a4adf6c747b78299b5e034859, type: 3}
+    subAssets:
+    - {fileID: 5200662761576607440, guid: 8cf9ae8a4adf6c747b78299b5e034859, type: 3}
+  - path: Assets/_Game/InternalAssets/Manager of Dungeon (5)/image 81.png
+    main: {fileID: 2800000, guid: 0aaa7166cf7a25f4eb5bd86e6f980ed2, type: 3}
+    subAssets:
+    - {fileID: -6130709645149498718, guid: 0aaa7166cf7a25f4eb5bd86e6f980ed2, type: 3}
+  - path: Assets/_Game/InternalAssets/Manager of Dungeon (5)/Frame 164.png
+    main: {fileID: 2800000, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    subAssets:
+    - {fileID: -2474006554952019554, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 6072083813346966622, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: -1897948015372593728, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: -9069890647424231980, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: -4409492557088044519, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: -6745874577864965791, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 1279604951429754982, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 2314266757324531650, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: -1042445648683091888, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 3006314618911725956, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: -4746709092934597305, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 9159999472871242652, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 8864962645590359841, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: -6931485099816523114, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 6639401000223915467, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 7159739717457020232, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 5470662078767158388, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 2340219041354666000, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 7287659165300987199, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 5109115762905678091, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: -6798200066174381061, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: -555063772387671778, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 8361085510479926849, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 3347369833285870280, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: -659115196442883866, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: -5346154588719895491, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 1382224535186456279, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: -652195061454282182, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 2947655552824255565, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: 7619144103841528900, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: -8346030334316471300, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+    - {fileID: -7138863600931263251, guid: 7cf69c074cea06d42923efcfa9e047a4, type: 3}
+  - path: Assets/_Game/InternalAssets/Manager of Dungeon (5)/Frame 165.png
+    main: {fileID: 2800000, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    subAssets:
+    - {fileID: -3996507528419638425, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 6648838554745520325, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 8097179214851026970, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 5831922640234402311, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 1182942047371100162, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 8015973079193027025, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: -1600251205305604183, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: -9038831497017883172, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: -313869661511855375, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 5789075613165809566, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: -3806458021491828967, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 8241033104112781056, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 5584266875895146495, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 6698151085544795091, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: -1366344299756889833, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 6736958302284129513, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: -9017518921139087922, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: -5976814316469903882, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: -7455763233230567401, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: -6077364328511334187, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 3184461038221214119, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: -5880746136892866590, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 6822595489902635929, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 8716546355256304665, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: -3427818757410044412, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 4749363390170428331, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 8234102019559750852, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 7559168216758221617, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+    - {fileID: 2252890332108459863, guid: 790057de5f75c5c4dbb8dc374f49ba5b, type: 3}
+  - path: Assets/_Game/InternalAssets/Manager of Dungeon (5)/Union.png
+    main: {fileID: 2800000, guid: 2ef90cb0ff39a804ea39f458e5543aa6, type: 3}
+    subAssets:
+    - {fileID: 4287576010021037850, guid: 2ef90cb0ff39a804ea39f458e5543aa6, type: 3}
+  - path: Assets/_Game/InternalAssets/Manager of Dungeon (5)/Union-1.png
+    main: {fileID: 2800000, guid: 240f0c6a8a89797448f28f1fa6866c92, type: 3}
+    subAssets:
+    - {fileID: 4325122780023628033, guid: 240f0c6a8a89797448f28f1fa6866c92, type: 3}
+  - path: Assets/_Game/InternalAssets/Manager of Dungeon (5)/Frame 103.png
+    main: {fileID: 2800000, guid: ea1781882cc7d5143b75a58eb20e0c5f, type: 3}
+    subAssets:
+    - {fileID: 807032458584147804, guid: ea1781882cc7d5143b75a58eb20e0c5f, type: 3}
   - path: Assets/_Game/InternalAssets/Interaction/desk.png
     main: {fileID: 2800000, guid: f76f1bfd527162443b1a857fd21fb691, type: 3}
     subAssets:

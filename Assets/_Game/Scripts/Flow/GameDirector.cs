@@ -65,6 +65,11 @@ namespace ManagerOfDungeon
         readonly List<GoblinWander> _flock = new List<GoblinWander>();
         MerchantWindow _merchantWindow;
         MerchantShopView _merchantShop;
+        // 상인 씬 입구(수레 고르기). 상인이 처음 왔을 때와 편지함에서만 연다 (2026-12-02)
+        MerchantArrivalView _merchantArrival;
+        bool _merchantChanged;
+        bool _merchantClosingAll;
+        EventMailView _mail;
         GoblinView _merchantNpc;
         bool _dropLivingPositions;
 
@@ -152,6 +157,10 @@ namespace ManagerOfDungeon
                     GoToLiving();
                 }
             }
+
+            // 상인이 설계 씬에 있을 때 도착했으면 생활 화면으로 돌아온 지금 수레 고르기를 띄운다
+            if (IsLivingScene && _phase == GamePhase.Daily && MerchantPresent && !_state.merchant.greeted)
+                StartCoroutine(OpenMerchantAfter(0.8f));
         }
 
         void GoToLiving()
@@ -198,12 +207,17 @@ namespace ManagerOfDungeon
                 else if (_placingMonsters)
                     CancelMonsterPlacement();
                 else if (_merchantShop != null && _merchantShop.IsOpen)
-                    _merchantShop.HandleEscape();   // 확인 상자가 떠 있으면 그것만 닫는다
+                    _merchantShop.HandleEscape();   // 확인 상자가 떠 있으면 그것만 닫는다(아니면 수레 고르기로)
+                else if (_merchantArrival != null && _merchantArrival.IsOpen)
+                    _merchantArrival.Close();       // 던전으로 돌아가기
+                else if (_mail != null && _mail.IsOpen)
+                    _mail.Close();
                 else
                     TogglePause();
             }
 
             _merchantShop?.Tick();   // 남은 체류 · 솔 표시
+            _merchantArrival?.Tick();
 
             if (_paused || _popupOpen)
                 return;
@@ -281,9 +295,12 @@ namespace ManagerOfDungeon
             switch (MerchantService.Tick(_state))
             {
                 case MerchantService.TickEvent.Arrived:
+                    _state.merchant.greeted = false;
+                    GameEventLog.Add(_state, GameEventLog.KindMerchant,
+                        $"떠돌이 상인이 찾아왔습니다 · {GameClock.Format(_state.merchant.leaveMinute)}까지");
                     if (_designScene)
                     {
-                        // 설계 씬: 도착 알림만. 생활 화면으로 돌아가면 상인을 만날 수 있다
+                        // 설계 씬: 도착 알림만. 생활 화면으로 돌아가면 수레 고르기 화면이 뜬다(편지함에서도 열 수 있음)
                         _hud.Banner($"떠돌이 상인이 도착했습니다 · {GameClock.Format(_state.merchant.leaveMinute)}까지 (생활 화면에서 거래)");
                         Refresh();
                         break;
@@ -291,11 +308,12 @@ namespace ManagerOfDungeon
                     _hud.Banner($"떠돌이 상인이 도착했습니다 · {GameClock.Format(_state.merchant.leaveMinute)}까지");
                     EnsureMerchantNpc();
                     Refresh();
-                    // 용사 침입처럼 위에 도착 문구를 잠깐 보여 준 뒤 몬스터 구매창을 띄운다
+                    // 용사 침입처럼 위에 도착 문구를 잠깐 보여 준 뒤 상인 씬(수레 고르기)을 띄운다
                     StartCoroutine(OpenMerchantAfter(1.2f));
                     break;
                 case MerchantService.TickEvent.Left:
                     CloseMerchant();
+                    GameEventLog.Add(_state, GameEventLog.KindMerchantLeft, "떠돌이 상인이 떠났습니다");
                     _hud.Banner("상인이 떠났습니다");
                     EnsureMerchantNpc();
                     Refresh();
@@ -327,37 +345,59 @@ namespace ManagerOfDungeon
                 return;
             CloseMerchant();
             MerchantService.Leave(_state, reason);
+            GameEventLog.Add(_state, GameEventLog.KindMerchantLeft, reason);
             EnsureMerchantNpc();
-        }
-
-        public void OnMerchantButton()
-        {
-            OpenMerchant();
         }
 
         System.Collections.IEnumerator OpenMerchantAfter(float realSeconds)
         {
             yield return new WaitForSecondsRealtime(realSeconds);
-            // 그사이 침입 · 일시정지 · 다른 창이 열렸으면 띄우지 않는다(상인 버튼 · NPC 클릭으로 열 수 있음)
+            // 그사이 침입 · 일시정지 · 다른 창이 열렸으면 띄우지 않는다(편지함에서 열 수 있음)
             if (!_leavingToLiving && !_goingToBattle)
-                OpenMerchant();
+                OpenMerchantScene();
         }
 
-        /// <summary>상인 몬스터 구매창(InternalAssets/merchant 아트)을 생활 화면 위에 띄운다. 열린 동안 시계는 멈춘다.</summary>
-        void OpenMerchant()
+        bool MerchantSceneOpen =>
+            (_merchantArrival != null && _merchantArrival.IsOpen) || (_merchantShop != null && _merchantShop.IsOpen);
+
+        /// <summary>
+        /// 상인 씬: 수레 고르기(MerchantArrivalView) → 수레를 고르면 상인 창(MerchantShopView).
+        /// 생활 화면에서 들어가는 길은 둘뿐이다: 상인이 처음 왔을 때 자동으로, 그리고 편지함의 상인 편지.
+        /// 열린 동안 시계는 멈춘다.
+        /// </summary>
+        void OpenMerchantScene()
         {
             if (!CanEdit || !MerchantPresent || _hud == null || _hud.ModalRoot == null)
                 return;
-            if (_merchantShop != null && _merchantShop.IsOpen)
+            if (MerchantSceneOpen)
                 return;
 
             CancelSpikePlacement();
             ClearSelection();
             _screen?.HideDesignMenus();
+            _state.merchant.greeted = true;
+            _merchantChanged = false;
             _popupOpen = BalanceConfig.MerchantWindowPausesClock;
             ApplyTimeScale();
+            ShowMerchantCarts();
+        }
+
+        void ShowMerchantCarts()
+        {
+            _merchantArrival = MerchantArrivalView.Show(_hud.ModalRoot, _hud.UiFont, _state, OpenMerchantShop, FinishMerchantScene);
+        }
+
+        /// <summary>수레를 골랐다: 몬스터 수레 = 몬스터 구매 쪽, 몬스터 장비 수레 = 장비 구매 쪽부터.</summary>
+        void OpenMerchantShop(bool equipmentCart)
+        {
+            _merchantArrival = null;
+            if (!MerchantPresent || _hud == null || _hud.ModalRoot == null)
+            {
+                FinishMerchantScene();
+                return;
+            }
             // 몬스터 구매 · 판매 · 장비 구매 · 판매가 모두 이 창 안의 탭이다 (2026-11-30)
-            _merchantShop = MerchantShopView.Show(_hud.ModalRoot, _hud.UiFont, _state, Refresh, OnMerchantClosed);
+            _merchantShop = MerchantShopView.Show(_hud.ModalRoot, _hud.UiFont, _state, Refresh, OnMerchantClosed, null, equipmentCart);
         }
 
         /// <summary>구매창의 '몬스터 판매': 기존 거래 창을 '팔기' 칸으로 띄운다(무기 칸도 여기 있음).</summary>
@@ -391,22 +431,45 @@ namespace ManagerOfDungeon
             }
         }
 
+        /// <summary>상인 씬을 통째로 닫는다(상인이 떠남 · 침입 · 해 질 녘).</summary>
         void CloseMerchant()
         {
+            _merchantClosingAll = true;
             if (_merchantWindow != null && _merchantWindow.IsOpen)
                 _merchantWindow.Close();
             if (_merchantShop != null && _merchantShop.IsOpen)
                 _merchantShop.Close();
+            if (_merchantArrival != null && _merchantArrival.IsOpen)
+                _merchantArrival.Close();
+            _merchantClosingAll = false;
         }
 
+        /// <summary>상인 창의 ◀ · ESC: 수레 고르기로 돌아간다(상인이 떠났으면 상인 씬을 닫는다).</summary>
         void OnMerchantClosed()
         {
-            bool changed = (_merchantShop != null && _merchantShop.Changed)
+            _merchantChanged |= (_merchantShop != null && _merchantShop.Changed)
                 || (_merchantWindow != null && _merchantWindow.Changed);
             _merchantShop = null;
             if (_merchantWindow != null && _merchantWindow.IsOpen)
                 _merchantWindow.Close();
             _merchantWindow = null;
+
+            if (!_merchantClosingAll && MerchantPresent && !_leavingToLiving && !_goingToBattle
+                && _hud != null && _hud.ModalRoot != null)
+            {
+                ShowMerchantCarts();
+                return;
+            }
+
+            FinishMerchantScene();
+        }
+
+        /// <summary>'던전으로 돌아가기': 생활 화면으로. 사고판 몬스터를 방에 반영한다.</summary>
+        void FinishMerchantScene()
+        {
+            _merchantArrival = null;
+            bool changed = _merchantChanged;
+            _merchantChanged = false;
             _popupOpen = false;
             ApplyTimeScale();
             if (changed)
@@ -456,6 +519,7 @@ namespace ManagerOfDungeon
             DailyRules.RollHourlyWorries(_state, _communion, m =>
             {
                 _hud.Banner($"{m.name}에게 고민이 생겼습니다");
+                GameEventLog.Add(_state, GameEventLog.KindWorry, $"{m.name}에게 고민이 생겼습니다", m.id);
                 var unit = _phase == GamePhase.Daily ? _combat.FindUnit(m.id) : null;
                 if (unit != null)
                     unit.SetWorryIcon(true);
@@ -521,6 +585,7 @@ namespace ManagerOfDungeon
             }
 
             _state.AddLog($"용사 {party.heroes.Count}명 침입! {string.Join(", ", names)}");
+            GameEventLog.Add(_state, GameEventLog.KindInvasion, $"용사 {party.heroes.Count}명 침입! {string.Join(", ", names)}");
 
             // 연속 전투: 가진 방을 번호 순으로 지나간다(방1부터). 전투가 끝나면 보던 방으로 돌아간다.
             _viewRoomBeforeBattle = _state.activeRoom;
@@ -818,12 +883,6 @@ namespace ManagerOfDungeon
                 return;
             }
 
-            if (_merchantNpc != null && Vector2.Distance(_merchantNpc.transform.position + new Vector3(0f, 0.4f, 0f), world) <= 0.9f)
-            {
-                OpenMerchant();
-                return;
-            }
-
             var unit = _combat.PickUnit(world, 0.95f);
             if (unit != null && unit.Team == CombatTeam.Defender)
             {
@@ -954,7 +1013,7 @@ namespace ManagerOfDungeon
             if (SelectedMonster != null)
                 return "♥로 교감 화면에 들어갑니다. 전투 시작 위치는 '설계 → 배치'에서 정합니다.";
             if (MerchantPresent)
-                return $"떠돌이 상인이 와 있습니다 · {GameClock.Format(_state.merchant.leaveMinute)}까지 · 상인을 클릭하세요.";
+                return $"떠돌이 상인이 와 있습니다 · {GameClock.Format(_state.merchant.leaveMinute)}까지 · 편지함(편지 아이콘)에서 만날 수 있습니다.";
             if (_state != null && _state.day >= BalanceConfig.TargetDays && !_state.endless)
                 return $"마지막 날입니다. 22:00까지 버티세요.";
             int defense = _state != null ? AssetCalculator.DefensePower(_state) : 0;
@@ -1093,10 +1152,72 @@ namespace ManagerOfDungeon
 
         // ───────────── IDungeonScreenHost: 버튼 ─────────────
 
+        // ───────────── 편지함 (상단 편지 아이콘) ─────────────
+
+        /// <summary>읽지 않은 편지 수 (편지 아이콘 위 숫자).</summary>
+        public int UnreadEvents => GameEventLog.UnreadCount(_state);
+
+        /// <summary>편지 아이콘: 이벤트 목록을 펼친다 / 닫는다.</summary>
         public void OnAlertButton()
         {
-            if (_state != null)
-                _hud.ShowLog(_state.log);
+            if (_state == null || _hud == null || _hud.ModalRoot == null)
+                return;
+            if (_mail != null && _mail.IsOpen)
+            {
+                _mail.Close();
+                return;
+            }
+            if (!_bound || _paused || _popupOpen || _goingToBattle || _leavingToLiving
+                || (_phase != GamePhase.Daily && _phase != GamePhase.Battle))
+                return;
+
+            CancelSpikePlacement();
+            _popupOpen = true;
+            ApplyTimeScale();
+            // 편지 아이콘(상단 바 왼쪽) 바로 아래
+            _mail = EventMailView.Show(_hud.ModalRoot, _hud.UiFont, _state, new Vector2(170f, 104f),
+                MailActionLabel, OnMailAction, OnMailClosed);
+            Refresh();
+        }
+
+        string MailActionLabel(GameEventEntry entry)
+        {
+            if (entry == null || _phase != GamePhase.Daily)
+                return string.Empty;
+            switch (entry.kind)
+            {
+                case GameEventLog.KindMerchant:
+                    // 오늘 온 상인이 아직 머무는 동안만
+                    return entry.day == _state.day && MerchantPresent ? "만나기" : string.Empty;
+                case GameEventLog.KindWorry:
+                    var m = _state.FindMonster(entry.targetId);
+                    return IsLivingScene && m != null && m.hasWorry ? "교감" : string.Empty;
+                default:
+                    return string.Empty;
+            }
+        }
+
+        void OnMailAction(GameEventEntry entry)
+        {
+            if (entry == null)
+                return;
+            switch (entry.kind)
+            {
+                case GameEventLog.KindMerchant:
+                    OpenMerchantScene();
+                    break;
+                case GameEventLog.KindWorry:
+                    OpenMonsterScreen(entry.targetId);
+                    break;
+            }
+        }
+
+        void OnMailClosed()
+        {
+            _mail = null;
+            _popupOpen = false;
+            ApplyTimeScale();
+            Refresh();
         }
 
         public void OnReportButton()

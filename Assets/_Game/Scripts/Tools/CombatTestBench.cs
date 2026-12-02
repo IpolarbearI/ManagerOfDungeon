@@ -21,7 +21,7 @@ namespace ManagerOfDungeon
         const int MaxHeroes = 4;
         const int MaxResultLines = 14;
 
-        static readonly string[] SpeciesIds = { GameDefs.Goblin, GameDefs.Orc, GameDefs.Werewolf };
+        static readonly string[] SpeciesIds = { GameDefs.Goblin, GameDefs.GoblinRanged, GameDefs.Orc, GameDefs.Werewolf };
         static readonly string[] HeroJobIds = { GameDefs.Warrior, GameDefs.Archer, GameDefs.Mage };
         // 장비 19종 (장비_수정.xlsx): 맨손 / 무기 11종, 맨몸 / 방어구 8종
         static readonly string[] WeaponIds = EquipIds(EquipmentSlot.Weapon);
@@ -81,7 +81,7 @@ namespace ManagerOfDungeon
 
             // 기본 구성: A2 시작과 같은 고블린 2 (고철 검 / 고목 활) vs 전사 + 궁수
             AddDefender(GameDefs.Goblin, GameDefs.ScrapSword);
-            AddDefender(GameDefs.Goblin, GameDefs.OldWoodBow);
+            AddDefender(GameDefs.GoblinRanged, GameDefs.OldWoodBow);
             AddHero(GameDefs.Warrior);
             AddHero(GameDefs.Archer);
             BuildPreview();

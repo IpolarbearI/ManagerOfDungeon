@@ -119,7 +119,7 @@ namespace ManagerOfDungeon
         {
             var m = M(state);
             m.stock.Clear();
-            // 철창 순서 고정: 고블린 · 고블린 · 오크 · 웨어울프 (GameDefs.MerchantMonsterLineup)
+            // 철창 순서 고정: 고블린 · 원거리 고블린 · 오크 · 웨어울프 (GameDefs.MerchantMonsterLineup)
             var lineup = GameDefs.MerchantMonsterLineup;
             for (int i = 0; i < BalanceConfig.MerchantMonsterCages && i < lineup.Length; i++)
             {
@@ -220,7 +220,8 @@ namespace ManagerOfDungeon
             m.id = state.NewId("mon");
             m.speciesId = speciesId;
             m.name = UniqueName(state, def != null ? def.DisplayName : speciesId);
-            m.weaponId = string.Empty;
+            // 원거리 고블린은 고목 활을 끼고 온다 (장비라 뺄 수 있고 장비 가치도 붙는다)
+            m.weaponId = speciesId == GameDefs.GoblinRanged ? GameDefs.OldWoodBow : string.Empty;
             m.armorId = string.Empty;
             m.room = room;   // 상인 씬에 들어온 방. 가득 찼으면 GameState.RoomForNewMonster가 고른 다음 방
 

@@ -16,10 +16,14 @@ namespace ManagerOfDungeon
         public string ArtId;
         /// <summary>상인에게서 살 때 가격 (11.1 기존안: 고블린 100 / 오크 200 / 웨어울프 400).</summary>
         public int MerchantPrice;
+        /// <summary>원거리형 몬스터 (2026-12-03: 근거리 · 원거리는 무기가 아니라 몬스터 종류로 정한다).</summary>
+        public bool Ranged;
 
         public Monster CreateMonster(string name)
         {
-            return new Monster(name, MaxHealth, AttackPower, AttackSpeed, MoveSpeed, AssetValue);
+            var monster = new Monster(name, MaxHealth, AttackPower, AttackSpeed, MoveSpeed, AssetValue);
+            monster.RangedType = Ranged;
+            return monster;
         }
     }
 
@@ -203,6 +207,8 @@ namespace ManagerOfDungeon
     public static class GameDefs
     {
         public const string Goblin = "goblin";
+        /// <summary>원거리 고블린: 고블린과 같은 수치 · 그림, 원거리형. 상인에게 살 때 고목 활을 끼고 온다.</summary>
+        public const string GoblinRanged = "goblin_ranged";
         public const string Orc = "orc";
         public const string Werewolf = "werewolf";
 
@@ -243,7 +249,7 @@ namespace ManagerOfDungeon
         /// <summary>상인이 들여오는 몬스터 종족.</summary>
         public static readonly string[] MerchantMonsters = { Goblin, Orc, Werewolf };
         /// <summary>상인 몬스터 철창 4칸의 고정 순서 (왼쪽부터): 고블린 · 고블린 · 오크 · 웨어울프.</summary>
-        public static readonly string[] MerchantMonsterLineup = { Goblin, Goblin, Orc, Werewolf };
+        public static readonly string[] MerchantMonsterLineup = { Goblin, GoblinRanged, Orc, Werewolf };
         /// <summary>
         /// 상인 무기 수레 (2026-11-30): 장비_수정.xlsx 무기 중 용사의 검만 빼고 전부.
         /// 상인이 안 파는 장비는 되팔 때 자산가치 100% (5.4).
@@ -279,6 +285,7 @@ namespace ManagerOfDungeon
         static readonly Dictionary<string, MonsterDef> Monsters = new Dictionary<string, MonsterDef>
         {
             { Goblin, new MonsterDef { Id = Goblin, DisplayName = "고블린", MaxHealth = 420, AttackPower = 45, AttackSpeed = 1.2f, MoveSpeed = 10f, AssetValue = 50, ArtId = "goblin", MerchantPrice = 100 } },
+            { GoblinRanged, new MonsterDef { Id = GoblinRanged, DisplayName = "원거리 고블린", MaxHealth = 420, AttackPower = 45, AttackSpeed = 1.2f, MoveSpeed = 10f, AssetValue = 50, ArtId = "goblin", MerchantPrice = 100, Ranged = true } },
             { Orc, new MonsterDef { Id = Orc, DisplayName = "오크", MaxHealth = 720, AttackPower = 65, AttackSpeed = 0.65f, MoveSpeed = 4f, AssetValue = 70, ArtId = "orc", MerchantPrice = 200 } },
             // 그림: Werewolf Berserker FREE (ExternalAssets, 2026-11-30) · WerewolfArt / GoblinView.SpawnWerewolf
             { Werewolf, new MonsterDef { Id = Werewolf, DisplayName = "웨어울프", MaxHealth = 550, AttackPower = 80, AttackSpeed = 1.0f, MoveSpeed = 6f, AssetValue = 120, ArtId = "werewolf", MerchantPrice = 400 } },
@@ -395,6 +402,19 @@ namespace ManagerOfDungeon
         public static MonsterDef GetMonster(string id)
         {
             return id != null && Monsters.TryGetValue(id, out var def) ? def : null;
+        }
+
+        /// <summary>원거리형 종족인가 (근거리 · 원거리 판정의 기준).</summary>
+        public static bool IsRangedSpecies(string speciesId)
+        {
+            var def = GetMonster(speciesId);
+            return def != null && def.Ranged;
+        }
+
+        /// <summary>고블린 그림을 쓰는 종족 (고블린 · 원거리 고블린).</summary>
+        public static bool IsGoblin(string speciesId)
+        {
+            return speciesId == Goblin || speciesId == GoblinRanged;
         }
 
         public static HeroJobDef GetHero(string id)

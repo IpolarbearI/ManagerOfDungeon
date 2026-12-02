@@ -54,6 +54,8 @@ namespace ManagerOfDungeon
         // 교감 화면에서도 게임 시계가 흐른다. 침입 시각이 되면 전투(Dungeon)로, 22:00이 되면 Living으로.
         bool _leavingInteraction;
         int _shownClockMinute = -1;
+        // 교감에서 전략이 열리면 이 화면에서 바로 해금 팝업 (2026-12-02). 떠 있는 동안 게임 시계는 멈춘다.
+        readonly StrategyUnlockPopup _unlockPopup = new StrategyUnlockPopup();
 
         void Update()
         {
@@ -63,6 +65,8 @@ namespace ManagerOfDungeon
             var state = GameSession.Current;
             if (state == null || state.gameOver)
                 return;
+            if (_unlockPopup.IsOpen)
+                return;   // 전략 해금 팝업을 보는 동안은 시간이 흐르지 않는다
 
             var tick = GameClock.Advance(state, Time.deltaTime);
             if (tick.HoursPassed > 0)
@@ -382,7 +386,7 @@ namespace ManagerOfDungeon
             Vector2 size = GoblinPortraitSize;
             Sprite[] frames = null;
 
-            if (string.IsNullOrEmpty(speciesId) || speciesId == GameDefs.Goblin)
+            if (string.IsNullOrEmpty(speciesId) || GameDefs.IsGoblin(speciesId))
             {
                 sprite = PackAssets.GoblinFront();
             }
@@ -771,7 +775,12 @@ namespace ManagerOfDungeon
                     up.MonsterName = _gameMonster.name;
                     up.FromLevel = levelBefore;
                     up.ToLevel = _gameMonster.bondLevel;
-                    GameSession.PendingLevelUps.Add(up);
+                    GameSession.PendingLevelUps.Add(up);   // 생활 화면: 머리 위 '♥ Lv.N ↑'만 (팝업은 여기서 띄운다)
+
+                    var unlocked = StrategyCatalog.UnlockedBetween(levelBefore, _gameMonster.bondLevel, StrategyRules.IsRanged(_gameMonster));
+                    var canvas = transform.Find(CanvasName);
+                    if (unlocked.Count > 0 && canvas != null)
+                        _unlockPopup.Show(canvas, _font, unlocked, _gameMonster.name, RefreshGameUi);
                 }
 
                 GameSession.PendingStatus = message;   // 운영 기록에는 남기지 않는다 (용사 침입 · 상인 방문만)

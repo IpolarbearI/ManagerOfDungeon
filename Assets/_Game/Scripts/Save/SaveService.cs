@@ -227,6 +227,17 @@ namespace ManagerOfDungeon
             if (state.merchant.stock == null)
                 state.merchant.stock = new System.Collections.Generic.List<MerchantSlot>();
 
+            // 2026-12-03: 근거리 · 원거리를 종족으로 정한다. 예전 저장에서 원거리 무기를 든 고블린은 원거리 고블린으로 옮긴다.
+            for (int i = 0; i < state.monsters.Count; i++)
+            {
+                var m = state.monsters[i];
+                if (m == null || m.speciesId != GameDefs.Goblin)
+                    continue;
+                var weapon = GameDefs.GetEquipment(m.weaponId);
+                if (weapon != null && weapon.Ranged)
+                    m.speciesId = GameDefs.GoblinRanged;
+            }
+
             for (int i = 0; i < state.traps.Count; i++)
             {
                 var trap = state.traps[i];

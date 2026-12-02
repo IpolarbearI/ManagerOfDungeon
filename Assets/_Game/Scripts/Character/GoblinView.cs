@@ -49,7 +49,7 @@ namespace ManagerOfDungeon
         /// <summary>종족별 몬스터 그림 (Beta): 고블린 / 오크 / 웨어울프(Werewolf Berserker). 없으면 고블린 그림.</summary>
         public static GoblinView SpawnMonster(Transform parent, Vector3 worldPosition, string speciesId)
         {
-            if (string.IsNullOrEmpty(speciesId) || speciesId == GameDefs.Goblin)
+            if (string.IsNullOrEmpty(speciesId) || GameDefs.IsGoblin(speciesId))
                 return Spawn(parent, worldPosition);
 
             if (speciesId == GameDefs.Werewolf)

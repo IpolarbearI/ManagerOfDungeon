@@ -350,6 +350,7 @@ namespace ManagerOfDungeon
             switch (speciesId)
             {
                 case GameDefs.Goblin: return PackAssets.ShopTagGoblin;
+                case GameDefs.GoblinRanged: return PackAssets.ShopTagGoblin;   // 원거리 고블린 전용 이름표 그림이 없어 고블린 것을 쓴다
                 case GameDefs.Orc: return PackAssets.ShopTagOrc;
                 case GameDefs.Werewolf: return PackAssets.ShopTagWerewolf;
                 default: return PackAssets.ShopTagUnknown;

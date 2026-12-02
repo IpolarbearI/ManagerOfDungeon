@@ -165,7 +165,13 @@ namespace ManagerOfDungeon
         public int bondExp;
 
         // 전략 (04-6). A2: 기본 공격 전략 / 근거리 점사
+        /// <summary>[예전 저장 호환] 점사 ON. 지금은 strategies에 m_focus가 있으면 true (StrategyRules가 맞춰 둔다).</summary>
         public bool focusFire;
+        /// <summary>
+        /// 켜 둔 유대감 전략 id (StrategyCatalog). 근거리 · 원거리 설정을 함께 기억한다.
+        /// 기본 성향(전투 우선 등)은 StrategyRules.EnsureDefaults가 채운다. (2026-12-03)
+        /// </summary>
+        public List<string> strategies = new List<string>();
 
         // 전투 시작 위치: 화면 비율 좌표(0~1). 카메라 크기가 달라도 같은 자리.
         public float posX;

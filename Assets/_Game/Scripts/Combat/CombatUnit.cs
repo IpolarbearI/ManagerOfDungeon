@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace ManagerOfDungeon
 {
@@ -210,7 +211,24 @@ namespace ManagerOfDungeon
                 return;
             }
 
-            if (applyFocus && (combat.UseFocusFire || FocusFireEnabled) && !IsRanged && Team == CombatTeam.Defender)
+            // 생존 우선 (원거리 성향): 나를 노리는 용사 중 가장 가까운 용사를 먼저 쏜다. 없으면 기본 타겟팅.
+            if (IsRanged && Team == CombatTeam.Defender && HasStrategy(StrategyCatalog.RangedSurvive))
+            {
+                var attacker = NearestEnemyTargetingMe(combat);
+                CurrentTarget = attacker != null ? attacker : ChooseTarget(combat);
+                UpdateAimLine(combat.ShowTargetDebug);
+                return;
+            }
+
+            // 근거리 대상 선정 우선순위 (유대감전략 v1.1 2.1): 원거리 보호 > 점사 > 전투 우선 > 기본 타겟팅
+            CombatUnit guard = applyFocus && HasStrategy(StrategyCatalog.MeleeGuard) && !IsRanged && Team == CombatTeam.Defender
+                ? combat.FindThreatToRangedAlly(this)
+                : null;
+            if (guard != null)
+            {
+                CurrentTarget = guard;
+            }
+            else if (applyFocus && (combat.UseFocusFire || FocusFireEnabled) && !IsRanged && Team == CombatTeam.Defender)
             {
                 var focus = combat.FindRangedAllyTarget(this);
                 CurrentTarget = focus != null ? focus : combat.FindNearestEnemy(this);
@@ -252,6 +270,10 @@ namespace ManagerOfDungeon
                 SetMoving(false, Vector3.zero);
                 return;
             }
+
+            // 이동 전략 (2단계): 함정 유도 > 전략적 후퇴 > (점사 추격 · 기본 접근) / 후퇴 2 > 후퇴 1 > 엄폐 > 기본
+            if (TickStrategyMovement(combat, deltaTime))
+                return;
 
             if (_hasEntry)
             {
@@ -306,15 +328,24 @@ namespace ManagerOfDungeon
             if (_motionLock > 0f || _attackCooldown > 0f)
                 return;
 
-            float interval = AttackSpeed <= 0f ? 1f : 1f / AttackSpeed;
+            DoAttack(combat, CurrentTarget);
+        }
+
+        /// <summary>기본 공격 1회 (쿨다운 · 모션 잠금 설정). 사거리 · 시야 확인은 부르는 쪽에서.</summary>
+        void DoAttack(CombatDirector combat, CombatUnit victim)
+        {
+            float speed = AttackSpeed * StrategyAttackSpeedMultiplier();
+            float interval = speed <= 0f ? 1f : 1f / speed;
             _attackCooldown = interval;
             _motionLock = CombatRanges.AttackMotionLock;
             PlayAttack();
+            OnEngaged(combat);
 
+            float power = AttackPower * StrategyAttackMultiplier(victim);
             if (IsRanged)
-                combat.SpawnProjectile(this, CurrentTarget, AttackPower);
-            else if (CurrentTarget.ReceiveAttack(this, AttackPower))
-                OnAttackLanded(CurrentTarget);
+                combat.SpawnProjectile(this, victim, power);
+            else if (victim.ReceiveAttack(this, power))
+                OnAttackLanded(victim);
         }
 
         /// <summary>목표 쪽으로 stepLength만큼 이동. 벽이 있으면 경로(A*)를 따라 돌아간다. 실제 이동량을 돌려준다.</summary>
@@ -402,6 +433,7 @@ namespace ManagerOfDungeon
             _weaponLowHpUsed = false;
             _armorLowHpUsed = false;
             _onceTargets.Clear();
+            ResetStrategyState();
 
             var w = WeaponDef;
             var a = ArmorDef;
@@ -418,6 +450,14 @@ namespace ManagerOfDungeon
             if (_onHitCooldown > 0f) _onHitCooldown -= dt;
             if (_stunTime > 0f) _stunTime -= dt;
             if (_invincibleTime > 0f) _invincibleTime -= dt;
+            if (_shieldTime > 0f)
+            {
+                _shieldTime -= dt;
+                if (_shieldTime <= 0f)
+                    _shield = 0f;
+            }
+            if (HasStrategy(StrategyCatalog.RangedSafe))
+                _untargetedTime = CountTargetingMe(combat) == 0 ? _untargetedTime + dt : 0f;
             if (_berserk) _berserkTimer -= dt;
 
             if (_poisonTicks <= 0 && _burnTicks <= 0)
@@ -486,6 +526,12 @@ namespace ManagerOfDungeon
                 return false;
             }
 
+            // 선봉 방어: 용사 2명 이상에게 노려지면 받는 피해 -25%
+            if (HasStrategy(StrategyCatalog.MeleeVanguard) && _combatRef != null && CountTargetingMe(_combatRef) >= 2)
+                amount *= 0.75f;
+            if (_combatRef != null)
+                OnEngaged(_combatRef);
+
             TakeHit(amount);
             return true;
         }
@@ -493,6 +539,17 @@ namespace ManagerOfDungeon
         /// <summary>내 기본공격이 target에 적중했을 때: 무기의 적중 상태이상.</summary>
         public void OnAttackLanded(CombatUnit target)
         {
+            if (HasStrategy(StrategyCatalog.RangedAim) && target != null)
+            {
+                if (target == _aimTarget)
+                    _aimHits++;
+                else
+                {
+                    _aimTarget = target;
+                    _aimHits = 1;
+                }
+            }
+
             var w = WeaponDef;
             if (w == null || target == null || !target.IsAlive || !w.AppliesOnHit)
                 return;
@@ -597,6 +654,9 @@ namespace ManagerOfDungeon
         public void ResetFrameModifiers()
         {
             _slowFactor = 1f;
+            _buffCommand = false;
+            _buffShare = false;
+            _buffBarrage = false;
         }
 
         /// <summary>이동 배율. 여러 끈끈이가 겹쳐도 중첩하지 않고 가장 강한 하나만.</summary>
@@ -641,6 +701,16 @@ namespace ManagerOfDungeon
             if (IsInvincible)
                 return;
 
+            // 보호막(최후의 방패 · 결전 선봉)이 먼저 받는다
+            if (_shield > 0f && _shieldTime > 0f)
+            {
+                float absorbed = Mathf.Min(_shield, amount);
+                _shield -= absorbed;
+                amount = Snap(amount - absorbed);
+                if (amount <= 0f)
+                    return;
+            }
+
             Health = Snap(Mathf.Max(0f, Health - amount));
             RefreshLabel();
             if (!IsAlive)
@@ -653,6 +723,7 @@ namespace ManagerOfDungeon
             {
                 PlayHurt();
                 CheckLowHealthTriggers();
+                CheckStrategyLowHealth();
             }
         }
 
@@ -836,6 +907,782 @@ namespace ManagerOfDungeon
             }
 
             ResetEquipmentState();
+        }
+
+        // ───────────── 유대감 전략 (유대감전략_자산가치_수정본 v1.1, 2026-12-03) ─────────────
+        // 능력치형(장비 활용 패시브 · 강건한 육체 · 정밀 연사)은 Monster 능력치에 이미 들어가 있다(StrategyRules.ApplyStatStrategies).
+        // 여기서는 전투 중 조건에 따라 켜지는 것들: 선봉 방어 · 최후의 방패 · 끈질긴 생존 · 결전 선봉 · 전선 지휘 ·
+        // 집중 조준 · 화력 공유 · 안전 사격 · 집중포화 지휘, 그리고 원거리 보호 타겟팅.
+        // 같은 이름의 버프는 중첩하지 않고(bool), 다른 이름끼리는 공격속도 · 공격력 비율을 더한다.
+
+        HashSet<string> _strategies = new HashSet<string>();
+        float _shield;
+        float _shieldTime;
+        bool _lastShieldUsed;
+        bool _tenacityUsed;
+        bool _engaged;
+        CombatUnit _aimTarget;
+        int _aimHits;
+        float _untargetedTime;
+        bool _buffCommand;   // 전선 지휘 (공속 +12%)
+        bool _buffShare;     // 화력 공유 (공격력 +10%)
+        bool _buffBarrage;   // 집중포화 지휘 (공속 +15%)
+
+        static readonly Color StrategyColor = new Color(0.65f, 0.85f, 1f, 1f);
+        static readonly Color HealColor = new Color(0.55f, 1f, 0.55f, 1f);
+
+        /// <summary>전투에 쓰는 전략 (StrategyRules.ActiveSet). 몬스터만.</summary>
+        public void SetStrategies(HashSet<string> active)
+        {
+            _strategies = active ?? new HashSet<string>();
+        }
+
+        public bool HasStrategy(string id)
+        {
+            return _strategies != null && _strategies.Contains(id);
+        }
+
+        void ResetStrategyState()
+        {
+            _shield = 0f;
+            _shieldTime = 0f;
+            _lastShieldUsed = false;
+            _tenacityUsed = false;
+            _engaged = false;
+            _aimTarget = null;
+            _aimHits = 0;
+            _untargetedTime = 0f;
+            ResetMovementStrategyState();
+        }
+
+        public void GrantBuffCommand() { _buffCommand = true; }
+        public void GrantBuffShare() { _buffShare = true; }
+        public void GrantBuffBarrage() { _buffBarrage = true; }
+
+        /// <summary>보호막: 남은 보호막보다 크면 바꾸고 시간을 새로 센다.</summary>
+        public void GrantShield(float amount, float seconds)
+        {
+            if (!IsAlive || amount <= 0f)
+                return;
+            if (_shieldTime <= 0f || amount > _shield)
+                _shield = amount;
+            _shieldTime = Mathf.Max(_shieldTime, seconds);
+            ShowFloatingText("보호막", StrategyColor);
+        }
+
+        float StrategyAttackSpeedMultiplier()
+        {
+            float bonus = 0f;
+            if (_buffCommand) bonus += 0.12f;
+            if (_buffBarrage) bonus += 0.15f;
+            if (HasStrategy(StrategyCatalog.RangedSafe) && _untargetedTime >= 3f) bonus += 0.30f;
+            if (_regroupTime > 0f) bonus += 0.20f;   // 후퇴 재정비
+            return 1f + bonus;
+        }
+
+        float StrategyAttackMultiplier(CombatUnit target)
+        {
+            float mul = _buffShare ? 1.10f : 1f;
+            if (HasStrategy(StrategyCatalog.RangedAim) && target != null && target == _aimTarget && _aimHits >= 3)
+                mul *= 1.20f;
+            return mul;
+        }
+
+        /// <summary>나를 지금 노리고 있는 (살아 있는) 적 수.</summary>
+        int CountTargetingMe(CombatDirector combat)
+        {
+            if (combat == null)
+                return 0;
+            int n = 0;
+            var units = combat.Units;
+            for (int i = 0; i < units.Count; i++)
+            {
+                var u = units[i];
+                if (u != null && u.IsAlive && u.Team != Team && u.CurrentTarget == this)
+                    n++;
+            }
+            return n;
+        }
+
+        /// <summary>첫 교전(처음 공격하거나 처음 맞을 때): 결전 선봉.</summary>
+        void OnEngaged(CombatDirector combat)
+        {
+            if (_engaged)
+                return;
+            _engaged = true;
+            if (!HasStrategy(StrategyCatalog.MeleeCharge) || combat == null)
+                return;
+            GrantShield(MaxHealth * 0.15f, 5f);
+            var allies = combat.NearestAllies(this, 2, StrategyCatalog.SupportRadius);
+            for (int i = 0; i < allies.Count; i++)
+                allies[i].GrantShield(allies[i].MaxHealth * 0.15f, 5f);
+        }
+
+        /// <summary>HP 조건 전략: 최후의 방패(40% 이하 · 보호막 25% 5초) · 끈질긴 생존(30% 이하 · 30% 회복). 전투당 1회.</summary>
+        void CheckStrategyLowHealth()
+        {
+            if (!IsAlive || MaxHealth <= 0f)
+                return;
+            float ratio = Health / MaxHealth;
+
+            if (!_lastShieldUsed && ratio <= 0.40f && HasStrategy(StrategyCatalog.MeleeLastShield))
+            {
+                _lastShieldUsed = true;
+                GrantShield(MaxHealth * 0.25f, 5f);
+            }
+
+            if (!_tenacityUsed && ratio <= 0.30f && HasStrategy(StrategyCatalog.MeleeTenacity))
+            {
+                _tenacityUsed = true;
+                Health = Snap(Mathf.Min(MaxHealth, Health + MaxHealth * 0.30f));
+                RefreshLabel();
+                ShowFloatingText("회복", HealColor);
+            }
+        }
+
+        // ───────────── 이동 전략 (2단계 · 2026-12-03, 유대감전략 v1.1 B-3 ~ B-5) ─────────────
+        // 근거리: 함정 유도 > 전략적 후퇴 > 점사 추격 · 기본 접근(Tick 기본 경로).
+        // 원거리: 후퇴 2(거리 벌리기) > 후퇴 1 > 지형전 · 엄폐 > 기본. 둘 이상이 동시에 움직이지 않는다.
+        // 이동 전략 중에는 사거리 안의 적만 공격하고 쫓아가지 않는다. 공격 → 멈춤 → 이동이 번갈아 일어난다.
+
+        enum MoveMode { None, Lure, FollowRetreat, Retreat1, Retreat2, Cover }
+
+        MoveMode _moveMode;
+        float _moveStuck;
+        // 후퇴 1 · 후퇴 2 · 재정비
+        bool _retreat1Used;
+        bool _retreat1Active;
+        bool _retreat2Active;
+        float _retreat2Wait;
+        float _regroupTime;
+        float _regroupCooldown;
+        // 함정 유도
+        Component _lureTrap;
+        float _lureHold;
+        readonly HashSet<Component> _lureTried = new HashSet<Component>();
+        // 전략적 후퇴
+        CombatUnit _followAlly;
+        Vector3 _followOffset;
+        // 지형전 · 엄폐
+        int _incomingProjectiles;
+        CombatUnit _lastShooter;
+        bool _coverActive;
+        bool _coverHiding;
+        Vector3 _coverPoint;
+        Vector3 _coverReturn;
+
+        /// <summary>후퇴 1 · 후퇴 2로 물러나는 중 (전략적 후퇴가 따라간다).</summary>
+        public bool IsRetreating => _moveMode == MoveMode.Retreat1 || _moveMode == MoveMode.Retreat2;
+
+        void ResetMovementStrategyState()
+        {
+            _moveMode = MoveMode.None;
+            _moveStuck = 0f;
+            _retreat1Used = false;
+            _retreat1Active = false;
+            _retreat2Active = false;
+            _retreat2Wait = 0f;
+            _regroupTime = 0f;
+            _regroupCooldown = 0f;
+            _lureTrap = null;
+            _lureHold = 0f;
+            _lureTried.Clear();
+            _followAlly = null;
+            _incomingProjectiles = 0;
+            _lastShooter = null;
+            _coverActive = false;
+            _coverHiding = false;
+        }
+
+        /// <summary>적 투사체가 나를 향해 발사됨 (Projectile.Launch).</summary>
+        public void NotifyProjectileLaunched(CombatUnit shooter)
+        {
+            _incomingProjectiles++;
+            _lastShooter = shooter;
+        }
+
+        /// <summary>나를 향하던 투사체가 맞았거나 벽에 막혀 사라짐.</summary>
+        public void NotifyProjectileGone()
+        {
+            if (_incomingProjectiles > 0)
+                _incomingProjectiles--;
+        }
+
+        bool TickStrategyMovement(CombatDirector combat, float dt)
+        {
+            if (_regroupTime > 0f) _regroupTime -= dt;
+            if (_regroupCooldown > 0f) _regroupCooldown -= dt;
+
+            if (Team != CombatTeam.Defender || _strategies == null || _strategies.Count == 0)
+                return false;
+
+            MoveMode prev = _moveMode;
+            MoveMode next = IsRanged ? TickRangedMovement(combat, dt) : TickMeleeMovement(combat, dt);
+
+            bool wasRetreat = prev == MoveMode.Retreat1 || prev == MoveMode.Retreat2;
+            bool isRetreat = next == MoveMode.Retreat1 || next == MoveMode.Retreat2;
+            if (wasRetreat && !isRetreat)
+                OnRetreatEnded();
+
+            if (next != prev)
+            {
+                _path = null;
+                _moveStuck = 0f;
+            }
+
+            _moveMode = next;
+            return next != MoveMode.None;
+        }
+
+        /// <summary>후퇴 재정비: 후퇴가 끝나면 4초간 공격속도 +20% (재발동 대기 8초).</summary>
+        void OnRetreatEnded()
+        {
+            if (!HasStrategy(StrategyCatalog.RangedRegroup) || _regroupCooldown > 0f)
+                return;
+            _regroupTime = 4f;
+            _regroupCooldown = 8f;
+            ShowFloatingText("재정비", StrategyColor);
+        }
+
+        // ── 원거리 ──
+
+        MoveMode TickRangedMovement(CombatDirector combat, float dt)
+        {
+            UpdateRetreat1State(combat);
+
+            if (HasStrategy(StrategyCatalog.RangedRetreat2) && TickRetreat2(combat, dt))
+                return MoveMode.Retreat2;
+
+            if (_retreat1Active)
+            {
+                if (TickRetreat1(combat, dt))
+                    return MoveMode.Retreat1;
+                _retreat1Active = false;
+            }
+
+            if (HasStrategy(StrategyCatalog.RangedCover) && TickCover(combat, dt))
+                return MoveMode.Cover;
+
+            return MoveMode.None;
+        }
+
+        /// <summary>후퇴 1: HP 50% 이하에서 실제로 노려지고 있을 때 1회 발동. 광역 피해만으로는 발동하지 않는다.</summary>
+        void UpdateRetreat1State(CombatDirector combat)
+        {
+            if (!HasStrategy(StrategyCatalog.RangedRetreat1) || MaxHealth <= 0f)
+            {
+                _retreat1Active = false;
+                return;
+            }
+
+            if (!_retreat1Used && Health / MaxHealth <= 0.5f && CountTargetingMe(combat) > 0)
+            {
+                _retreat1Used = true;
+                _retreat1Active = true;
+                ShowFloatingText("후퇴", StrategyColor);
+            }
+        }
+
+        /// <summary>오른쪽 벽(코어 쪽)으로 물러난다. 노리는 적이 없어지거나 벽에 닿으면 끝.</summary>
+        bool TickRetreat1(CombatDirector combat, float dt)
+        {
+            if (CountTargetingMe(combat) == 0)
+                return false;
+
+            float right = RightLimit(combat);
+            if (transform.position.x >= right - 0.15f)
+                return false;
+
+            StrategyAttack(combat, CurrentTarget, true);
+            var goal = new Vector3(right, transform.position.y, transform.position.z);
+            if (!StrategyMove(combat, goal, dt))
+                return false; // 벽에 막혀 더 못 감 = 벽에 닿음
+            return true;
+        }
+
+        /// <summary>
+        /// 후퇴 2 · 거리 벌리기: 사거리가 나보다 짧은 적에게 노려지면 즉시 (그 적 사거리 + 1.5)까지 벌린다.
+        /// 기준 적 = 나를 노리는 짧은 사거리 적 중 사거리가 가장 긴 적(같으면 가까운 적).
+        /// 벽에 막히면 멈추고, 잠시 뒤 길이 열렸을 때 다시 시도한다.
+        /// </summary>
+        bool TickRetreat2(CombatDirector combat, float dt)
+        {
+            if (_retreat2Wait > 0f)
+            {
+                _retreat2Wait -= dt;
+                _retreat2Active = false;
+                return false;
+            }
+
+            CombatUnit threat = null;
+            float bestRange = -1f;
+            float bestDist = float.MaxValue;
+            var units = combat.Units;
+            for (int i = 0; i < units.Count; i++)
+            {
+                var u = units[i];
+                if (u == null || !u.IsAlive || u.Team == Team || u.CurrentTarget != this || u.AttackRange >= AttackRange)
+                    continue;
+                float d = Vector3.Distance(transform.position, u.transform.position);
+                if (u.AttackRange > bestRange + 0.001f || (Mathf.Abs(u.AttackRange - bestRange) <= 0.001f && d < bestDist))
+                {
+                    threat = u;
+                    bestRange = u.AttackRange;
+                    bestDist = d;
+                }
+            }
+
+            if (threat == null)
+            {
+                _retreat2Active = false;
+                return false;
+            }
+
+            float desired = threat.AttackRange + 1.5f;
+            // 경계에서 깜빡이지 않도록: 시작은 조금 더 가까울 때, 끝은 desired에 닿을 때
+            float start = _retreat2Active ? desired : desired - 0.25f;
+            if (bestDist >= start)
+            {
+                _retreat2Active = false;
+                return false;
+            }
+
+            Vector3 away = transform.position - threat.transform.position;
+            away.z = 0f;
+            Vector3 dir = away.sqrMagnitude > 0.0001f ? away.normalized : Vector3.right;
+            Vector3 goal = ClampToFloor(combat, threat.transform.position + dir * desired);
+
+            StrategyAttack(combat, CurrentTarget, true);
+            if (!StrategyMove(combat, goal, dt))
+            {
+                _retreat2Active = false;
+                _retreat2Wait = 1f;
+                return false;
+            }
+
+            _retreat2Active = true;
+            return true;
+        }
+
+        /// <summary>
+        /// 지형전 · 엄폐: 적 투사체가 나를 향해 날아오면 가장 가까운 '투사체를 막는 벽' 뒤로 숨고,
+        /// 막히거나 맞아서 투사체가 사라지면 원래 자리로 돌아온다. 근거리 용사가 다가오면 그만둔다.
+        /// </summary>
+        bool TickCover(CombatDirector combat, float dt)
+        {
+            var nav = combat.Nav;
+            if (nav == null || !nav.HasWalls || MeleeThreatNear(combat))
+            {
+                _coverActive = false;
+                return false;
+            }
+
+            if (!_coverActive && _incomingProjectiles > 0 && _lastShooter != null && _lastShooter.IsAlive)
+            {
+                if (FindCoverPoint(combat, _lastShooter.transform.position, out var point))
+                {
+                    _coverActive = true;
+                    _coverHiding = true;
+                    _coverPoint = point;
+                    _coverReturn = transform.position;
+                    ShowFloatingText("엄폐", StrategyColor);
+                }
+            }
+
+            if (!_coverActive)
+                return false;
+
+            if (_coverHiding && _incomingProjectiles <= 0)
+                _coverHiding = false;
+
+            Vector3 goal = _coverHiding ? _coverPoint : _coverReturn;
+            Vector3 to = goal - transform.position;
+            to.z = 0f;
+            if (to.magnitude <= 0.15f)
+            {
+                if (!_coverHiding)
+                {
+                    _coverActive = false;
+                    return false;
+                }
+
+                // 벽 뒤에서 대기 (사거리 안이면 쏜다)
+                StrategyAttack(combat, CurrentTarget, true);
+                SetMoving(false, CurrentTarget != null ? CurrentTarget.transform.position - transform.position : to);
+                return true;
+            }
+
+            StrategyAttack(combat, CurrentTarget, true);
+            if (!StrategyMove(combat, goal, dt))
+            {
+                _coverActive = false;
+                return false;
+            }
+            return true;
+        }
+
+        bool MeleeThreatNear(CombatDirector combat)
+        {
+            var units = combat.Units;
+            for (int i = 0; i < units.Count; i++)
+            {
+                var u = units[i];
+                if (u == null || !u.IsAlive || u.Team == Team || u.IsRanged || u.CurrentTarget != this)
+                    continue;
+                if (Vector3.Distance(transform.position, u.transform.position) <= u.AttackRange + 2f)
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>쏘는 쪽에서 볼 때 벽 바로 뒤. 시야가 막히는 칸 중 나와 가장 가까운 곳.</summary>
+        bool FindCoverPoint(CombatDirector combat, Vector3 shooter, out Vector3 point)
+        {
+            point = transform.position;
+            var nav = combat.Nav;
+            var walls = nav.Walls;
+            float best = float.MaxValue;
+            bool found = false;
+            for (int i = 0; i < walls.Count; i++)
+            {
+                Rect w = walls[i];
+                Vector2 center = w.center;
+                Vector2 dir = center - (Vector2)shooter;
+                if (dir.sqrMagnitude < 0.0001f)
+                    continue;
+                dir.Normalize();
+                float reach = Mathf.Max(w.width, w.height) * 0.5f + CombatRanges.UnitRadius + 0.25f;
+                Vector3 candidate = ClampToFloor(combat, new Vector3(center.x + dir.x * reach, center.y + dir.y * reach, transform.position.z));
+                if (nav.InsideWall(candidate, CombatRanges.UnitRadius))
+                    continue;
+                if (nav.LineOfSight(shooter, candidate, 0.05f))
+                    continue; // 막아 주지 못하는 벽
+                float d = Vector3.Distance(transform.position, candidate);
+                if (d < best)
+                {
+                    best = d;
+                    point = candidate;
+                    found = true;
+                }
+            }
+            return found;
+        }
+
+        // ── 근거리 ──
+
+        MoveMode TickMeleeMovement(CombatDirector combat, float dt)
+        {
+            if (HasStrategy(StrategyCatalog.MeleeLure) && TickLure(combat, dt))
+                return MoveMode.Lure;
+            if (HasStrategy(StrategyCatalog.MeleeRetreat) && TickFollowRetreat(combat, dt))
+                return MoveMode.FollowRetreat;
+            return MoveMode.None;
+        }
+
+        /// <summary>
+        /// 함정 유도: 나를 노리는 용사가 있고 쓰지 않은 함정이 있으면, 함정을 밟고 지나가 용사를 그 위로 끌어들인다.
+        /// 용사 사거리 밖으로 벗어나지 않게 기다리며 걷고, 사거리 안의 적은 방향을 바꾸지 않고 친다.
+        /// 함정이 발동하거나 · 노리는 용사가 없어지거나 · 길이 없으면 끝(→ 조건이 맞으면 전략적 후퇴).
+        /// </summary>
+        bool TickLure(CombatDirector combat, float dt)
+        {
+            var pursuer = NearestEnemyTargetingMe(combat);
+            if (pursuer == null)
+            {
+                _lureTrap = null;
+                return false;
+            }
+
+            if (_lureTrap != null && LureTrapUsed(_lureTrap))
+                _lureTrap = null;
+
+            if (_lureTrap == null)
+            {
+                _lureTrap = PickLureTrap(combat);
+                if (_lureTrap == null)
+                    return false;
+                _lureTried.Add(_lureTrap);
+                _lureHold = 0f;
+
+                var nav = combat.Nav;
+                if (nav != null && nav.HasWalls
+                    && !nav.PathExistsWith(null, transform.position, _lureTrap.transform.position, CombatRanges.UnitRadius))
+                {
+                    _lureTrap = null;
+                    return false;
+                }
+                ShowFloatingText("유인", StrategyColor);
+            }
+
+            Vector3 trapPos = _lureTrap.transform.position;
+            Vector3 through = trapPos - pursuer.transform.position;
+            through.z = 0f;
+            Vector3 dir = through.sqrMagnitude > 0.0001f ? through.normalized : Vector3.right;
+            Vector3 goal = ClampToFloor(combat, trapPos + dir * (LureTrapRadius(_lureTrap) + 0.6f));
+            goal.z = transform.position.z;
+
+            // 사거리 안의 적은 방향을 바꾸지 않고 친다
+            StrategyAttack(combat, CurrentTarget, false);
+
+            Vector3 to = goal - transform.position;
+            to.z = 0f;
+            bool arrived = to.magnitude <= 0.15f;
+            bool tooFar = Vector3.Distance(transform.position, pursuer.transform.position) > pursuer.AttackRange + 0.5f;
+            if (arrived || tooFar)
+            {
+                // 함정 너머에서 (또는 용사가 따라올 때까지) 기다린다
+                _lureHold += dt;
+                if (_lureHold > 6f)
+                {
+                    _lureTrap = null;
+                    return false;
+                }
+                SetMoving(false, pursuer.transform.position - transform.position);
+                return true;
+            }
+
+            if (!StrategyMove(combat, goal, dt))
+            {
+                _lureTrap = null; // 길이 막힘
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// 유도할 함정: 용사를 가장 오른쪽(코어 쪽)까지 끌고 지나갈 수 있는 함정 → 가까운 함정 →
+        /// 원령의 한 > 가시 > 지뢰 → 먼저 설치한 함정. 끈끈이(지형)와 이미 쓴 함정은 제외.
+        /// </summary>
+        Component PickLureTrap(CombatDirector combat)
+        {
+            Component best = null;
+            int bestBucket = int.MinValue;
+            float bestDist = float.MaxValue;
+            int bestKind = int.MaxValue;
+            int bestOrder = int.MaxValue;
+
+            void Consider(Component trap, int kind, int order)
+            {
+                if (trap == null || LureTrapUsed(trap) || _lureTried.Contains(trap))
+                    return;
+                Vector3 p = trap.transform.position;
+                int bucket = Mathf.RoundToInt(p.x / 0.5f);
+                float d = Vector3.Distance(transform.position, p);
+                bool better = best == null
+                    || bucket > bestBucket
+                    || (bucket == bestBucket && (d < bestDist - 0.25f
+                        || (Mathf.Abs(d - bestDist) <= 0.25f && (kind < bestKind || (kind == bestKind && order < bestOrder)))));
+                if (!better)
+                    return;
+                best = trap;
+                bestBucket = bucket;
+                bestDist = d;
+                bestKind = kind;
+                bestOrder = order;
+            }
+
+            var beta = combat.BetaTraps;
+            for (int i = 0; i < beta.Count; i++)
+            {
+                var t = beta[i];
+                if (t == null || t.Kind == GameDefs.Sticky)
+                    continue;
+                Consider(t, t.Kind == GameDefs.SpiritTrap ? 0 : 2, i);
+            }
+
+            var spikes = combat.Spikes;
+            for (int i = 0; i < spikes.Count; i++)
+                Consider(spikes[i], 1, i);
+
+            return best;
+        }
+
+        static bool LureTrapUsed(Component trap)
+        {
+            if (trap == null)
+                return true;
+            if (trap is SpikeFloor spike)
+                return spike.Spent || spike.Triggered;
+            if (trap is BetaTrap beta)
+                return beta.Spent || beta.Triggered;
+            return true;
+        }
+
+        static float LureTrapRadius(Component trap)
+        {
+            if (trap is BetaTrap beta)
+                return beta.Radius;
+            return CombatRanges.SpikeRadius;
+        }
+
+        /// <summary>
+        /// 전략적 후퇴: 가장 가까운 원거리 아군이 후퇴하기 시작하면 그때의 상대 거리를 유지하며 따라간다.
+        /// 그 아군을 쫓는 용사가 사거리 안이면 친다. 아군의 후퇴가 끝나면 끝.
+        /// </summary>
+        bool TickFollowRetreat(CombatDirector combat, float dt)
+        {
+            CombatUnit ally = null;
+            float best = float.MaxValue;
+            var units = combat.Units;
+            for (int i = 0; i < units.Count; i++)
+            {
+                var u = units[i];
+                if (u == null || u == this || !u.IsAlive || u.Team != Team || !u.IsRanged)
+                    continue;
+                float d = Vector3.Distance(transform.position, u.transform.position);
+                if (d < best)
+                {
+                    best = d;
+                    ally = u;
+                }
+            }
+
+            if (ally == null || !ally.IsRetreating)
+            {
+                _followAlly = null;
+                return false;
+            }
+
+            if (_followAlly != ally)
+            {
+                _followAlly = ally;
+                _followOffset = transform.position - ally.transform.position;
+                _followOffset.z = 0f;
+            }
+
+            // 아군을 쫓는 용사를 먼저
+            CombatUnit chaser = null;
+            float chaserDist = float.MaxValue;
+            for (int i = 0; i < units.Count; i++)
+            {
+                var u = units[i];
+                if (u == null || !u.IsAlive || u.Team == Team || u.CurrentTarget != ally)
+                    continue;
+                float d = Vector3.Distance(transform.position, u.transform.position);
+                if (d < chaserDist)
+                {
+                    chaserDist = d;
+                    chaser = u;
+                }
+            }
+            StrategyAttack(combat, chaser != null ? chaser : CurrentTarget, true);
+
+            Vector3 goal = ClampToFloor(combat, ally.transform.position + _followOffset);
+            goal.z = transform.position.z;
+            Vector3 to = goal - transform.position;
+            to.z = 0f;
+            if (to.magnitude <= 0.15f)
+            {
+                SetMoving(false, chaser != null ? chaser.transform.position - transform.position : to);
+                return true;
+            }
+
+            StrategyMove(combat, goal, dt);
+            return true;
+        }
+
+        // ── 공통 ──
+
+        CombatUnit NearestEnemyTargetingMe(CombatDirector combat)
+        {
+            CombatUnit best = null;
+            float bestDist = float.MaxValue;
+            var units = combat.Units;
+            for (int i = 0; i < units.Count; i++)
+            {
+                var u = units[i];
+                if (u == null || !u.IsAlive || u.Team == Team || u.CurrentTarget != this)
+                    continue;
+                float d = Vector3.Distance(transform.position, u.transform.position);
+                if (d < bestDist)
+                {
+                    bestDist = d;
+                    best = u;
+                }
+            }
+            return best;
+        }
+
+        bool CanHit(CombatDirector combat, CombatUnit enemy)
+        {
+            return enemy != null && enemy.IsAlive && enemy.Team != Team
+                && Vector3.Distance(transform.position, enemy.transform.position) <= AttackRange
+                && combat.HasLineOfSight(transform.position, enemy.transform.position);
+        }
+
+        /// <summary>이동 전략 중 공격: 사거리 안의 적만(우선 대상 → 현재 대상 → 가장 가까운 적). 쫓아가지 않는다.</summary>
+        void StrategyAttack(CombatDirector combat, CombatUnit preferred, bool face)
+        {
+            if (_motionLock > 0f || _attackCooldown > 0f)
+                return;
+
+            CombatUnit victim = null;
+            if (CanHit(combat, preferred))
+                victim = preferred;
+            else if (CanHit(combat, CurrentTarget))
+                victim = CurrentTarget;
+            else
+            {
+                var nearest = combat.FindNearestEnemy(this);
+                if (CanHit(combat, nearest))
+                    victim = nearest;
+            }
+
+            if (victim == null)
+                return;
+            if (face)
+                Face(victim.transform.position - transform.position);
+            DoAttack(combat, victim);
+        }
+
+        /// <summary>목표로 한 걸음. 공격 모션 중이면 멈춘다. 계속 막혀 움직이지 못하면 false.</summary>
+        bool StrategyMove(CombatDirector combat, Vector3 goal, float dt)
+        {
+            if (_motionLock > 0f)
+            {
+                SetMoving(false, goal - transform.position);
+                return true;
+            }
+
+            float step = MoveSpeed * CombatRanges.MoveSpeedScale * _slowFactor * dt;
+            Vector3 moved = MoveToward(combat, goal, step);
+            SetMoving(true, moved.sqrMagnitude > 0.000001f ? moved : goal - transform.position);
+            if (moved.sqrMagnitude > 0.000001f)
+                Face(moved);
+
+            if (step > 0f && moved.magnitude < step * 0.2f)
+            {
+                _moveStuck += dt;
+                if (_moveStuck >= 0.4f)
+                {
+                    _moveStuck = 0f;
+                    _path = null;
+                    return false;
+                }
+            }
+            else
+            {
+                _moveStuck = 0f;
+            }
+            return true;
+        }
+
+        float RightLimit(CombatDirector combat)
+        {
+            var nav = combat.Nav;
+            return nav != null ? nav.Bounds.xMax - CombatRanges.UnitRadius - 0.1f : transform.position.x + 100f;
+        }
+
+        Vector3 ClampToFloor(CombatDirector combat, Vector3 p)
+        {
+            var nav = combat.Nav;
+            if (nav == null)
+                return p;
+            Rect b = nav.Bounds;
+            float m = CombatRanges.UnitRadius + 0.1f;
+            p.x = Mathf.Clamp(p.x, b.xMin + m, b.xMax - m);
+            p.y = Mathf.Clamp(p.y, b.yMin + m, b.yMax - m);
+            return p;
         }
 
         CombatUnit ChooseTarget(CombatDirector combat)

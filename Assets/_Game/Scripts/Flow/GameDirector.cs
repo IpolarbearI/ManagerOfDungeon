@@ -146,7 +146,7 @@ namespace ManagerOfDungeon
             }
 
             // 교감 화면에서 오른 레벨 → 머리 위 표시 + 전략 해금 팝업
-            ShowLevelUps(GameSession.PendingLevelUps);
+            ShowLevelUps(GameSession.PendingLevelUps, false);   // 교감에서 온 레벨업: 전략 팝업은 교감 화면에서 이미 띄웠다
             GameSession.PendingLevelUps.Clear();
 
             // 생활 씬: 전투가 22:00을 넘겨 끝났으면 여기서 날짜를 넘긴다
@@ -702,7 +702,7 @@ namespace ManagerOfDungeon
         // ───────────── 유대감 레벨업 표시 (11-10 개정) ─────────────
 
         /// <summary>일반 레벨업은 머리 위 '♥ Lv.N ↑'만, 전략이 열리면 이름·설명 팝업.</summary>
-        void ShowLevelUps(List<BondLevelUp> levelUps)
+        void ShowLevelUps(List<BondLevelUp> levelUps, bool unlockPopups = true)
         {
             if (levelUps == null || levelUps.Count == 0)
                 return;
@@ -714,7 +714,9 @@ namespace ManagerOfDungeon
                 if (unit != null)
                     unit.ShowFloatingText($"♥ Lv.{up.ToLevel} ↑", new Color(1f, 0.45f, 0.55f, 1f));
 
-                var unlocked = StrategyCatalog.UnlockedBetween(up.FromLevel, up.ToLevel);
+                if (!unlockPopups)
+                    continue;
+                var unlocked = StrategyCatalog.UnlockedBetween(up.FromLevel, up.ToLevel, StrategyRules.IsRanged(_state.FindMonster(up.MonsterId)));
                 for (int k = 0; k < unlocked.Count; k++)
                     _unlockQueue.Add(new KeyValuePair<StrategyInfo, string>(unlocked[k], up.MonsterName));
             }
@@ -1042,7 +1044,7 @@ namespace ManagerOfDungeon
             if (_placingMonsters)
                 return "몬스터를 끌어서 방 오른쪽에 놓고, 함정 · 지형도 같이 설치하세요. 다 놓았으면 '배치 완료' · ESC = 몬스터 배치 취소";
             if (_designScene)
-                return "설계: 몬스터를 끌어서 전투 시작 위치를 옮기고(방 어디든), 함정 · 지형을 설치합니다. '이전' = 생활 화면";
+                return "설계: 몬스터를 끌어서 위치를 옮기고(옆 방 화살표 위에 3초 = 그 방으로), 함정 · 지형을 설치합니다. '이전' = 생활 화면";
             if (SelectedMonster != null)
                 return "♥로 교감 화면에 들어갑니다. 전투 시작 위치는 설계 화면에서 몬스터를 끌어서 정합니다.";
             if (MerchantPresent)
@@ -1117,7 +1119,7 @@ namespace ManagerOfDungeon
             card.SlotFilled = weapon != null;
             card.SlotInteractable = CanEdit;
             card.ShowBond = true;
-            card.Action = $"행동 : {(m.focusFire ? "점사 공격" : "기본 공격")} · 유대 Lv.{m.bondLevel}"
+            card.Action = $"전략 : {StrategyRules.Describe(m)} · 유대 Lv.{m.bondLevel}"
                 + (need > 0 ? $" ({m.bondExp}/{need})" : string.Empty)
                 + (m.hasWorry ? " · 고민 있음" : string.Empty);
 

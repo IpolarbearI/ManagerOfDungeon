@@ -132,7 +132,7 @@ namespace ManagerOfDungeon
                 var monsters = GameSession.Current.monsters;
                 for (int i = 0; i < monsters.Count; i++)
                 {
-                    if (monsters[i] != null && monsters[i].speciesId == GameDefs.Goblin)
+                    if (monsters[i] != null && GameDefs.IsGoblin(monsters[i].speciesId))
                         n++;
                 }
 

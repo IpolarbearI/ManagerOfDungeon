@@ -9,6 +9,7 @@ namespace ManagerOfDungeon
         CombatUnit _target;
         float _damage;
         float _speed;
+        bool _notified;
 
         /// <summary>발밑이 아니라 몸통을 노리도록 대상 위치에 더하는 높이(화살).</summary>
         public float AimHeight;
@@ -21,6 +22,20 @@ namespace ManagerOfDungeon
             _damage = damage;
             _speed = speed;
             name = ResourceIds.ObjArrow;
+
+            // 지형전 · 엄폐: 맞을 대상에게 '날아오는 중'을 알린다(막히거나 맞으면 OnDestroy에서 해제)
+            if (owner != null && target != null && owner.Team != target.Team)
+            {
+                target.NotifyProjectileLaunched(owner);
+                _notified = true;
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (_notified && _target != null)
+                _target.NotifyProjectileGone();
+            _notified = false;
         }
 
         void Update()

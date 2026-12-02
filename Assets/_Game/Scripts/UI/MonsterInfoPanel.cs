@@ -151,6 +151,7 @@ namespace ManagerOfDungeon
             var def = GameDefs.GetMonster(m.speciesId);
             var monster = def != null ? def.CreateMonster(m.name) : new Goblin(m.name);
             monster.SetBondLevel(m.bondLevel);
+            StrategyRules.ApplyStatStrategies(monster, m);   // 켠 능력치형 전략(장비 활용 패시브 등)까지 반영한 능력치
             var weaponDef = GameDefs.GetEquipment(m.weaponId);
             var weapon = weaponDef != null ? weaponDef.CreateWeapon() : null;
             if (weapon != null)
@@ -177,22 +178,15 @@ namespace ManagerOfDungeon
             float t = need > 0 ? Mathf.Clamp01(m.bondExp / (float)need) : 1f;
             _bondFill.anchorMax = new Vector2(t, 1f);
 
-            bool focus = !StrategyRules.DefaultStrategyOn(m);
-            _strategy.text = focus ? "점사" : "기본 공격";
-            _strategyInfo.text = focus
-                ? FocusDescription()
-                : "가장 가까운 용사를 공격합니다.";
-        }
+            _strategy.text = StrategyRules.Describe(m);
+            float stratValue = AssetCalculator.StrategyValue(m, state);
+            float growth = AssetCalculator.BondStatValue(m);
+            _strategyInfo.text =
+                $"켠 전략의 총자산 +{stratValue:0.##} · 자동 성장 +{growth:0.##}\n" +
+                "칸을 누르면 전략 목록이 열립니다. (해금만 하고 끈 전략은 총자산 +0)";
 
-        static string FocusDescription()
-        {
-            for (int i = 0; i < StrategyCatalog.All.Length; i++)
-            {
-                if (StrategyCatalog.All[i].Id == "focus_fire")
-                    return StrategyCatalog.All[i].Description;
-            }
-
-            return "같은 편 원거리 몬스터가 노리는 용사를 함께 공격합니다.";
+            if (_strategyPanelOpen)
+                BuildStrategyPanel();
         }
 
         static void SetSlot(Image icon, Text empty, string itemId)
@@ -381,6 +375,9 @@ namespace ManagerOfDungeon
                 var def = GameDefs.GetEquipment(id);
                 if (def == null || def.Slot != slot || !seen.Add(id))
                     continue;
+                // 원거리 무기는 원거리 몬스터만 (2026-12-03)
+                if (slot == EquipmentSlot.Weapon && def.Ranged && !GameDefs.IsRangedSpecies(m.speciesId))
+                    continue;
 
                 entries.Add(new KeyValuePair<string, UnityAction>(id, () =>
                 {
@@ -395,29 +392,119 @@ namespace ManagerOfDungeon
             OpenPopup(title, entries, emptyText, new Vector2(slotRect.xMax + 24f, slotRect.yMin));
         }
 
+        // ───────────── 유대감 전략 목록 (유대감전략_자산가치_수정본 v1.1, 2026-12-03) ─────────────
+
+        bool _strategyPanelOpen;
+
         void OpenStrategyList()
+        {
+            _strategyPanelOpen = true;
+            BuildStrategyPanel();
+        }
+
+        /// <summary>
+        /// 정보 창 오른쪽에 지금 형태(근거리/원거리)의 전략 Lv.1~10을 모두 보여 준다.
+        /// 줄을 누르면 ON/OFF (기본 성향은 택1). 잠김 · 준비 중은 안내만.
+        /// </summary>
+        void BuildStrategyPanel()
         {
             var m = _monster != null ? _monster() : null;
             if (m == null)
                 return;
-
             ClosePopup();
-            var entries = new List<KeyValuePair<string, UnityAction>>
+            _strategyPanelOpen = true;
+            StrategyRules.EnsureDefaults(m);
+            var state = GameSession.Current;
+            bool ranged = StrategyRules.IsRanged(m);
+            var list = StrategyCatalog.ForType(ranged);
+
+            // 창 바깥 아무 데나 누르면 닫히는 막
+            var blocker = Rect("Popup", _root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            blocker.offsetMin = new Vector2(-6000f, -6000f);
+            blocker.offsetMax = new Vector2(6000f, 6000f);
+            AddHit(blocker.gameObject, () => { _strategyPanelOpen = false; ClosePopup(); });
+            _popup = blocker.gameObject;
+
+            const float width = 1180f;
+            const float titleHeight = 96f;
+            const float rowHeight = 100f;
+            const float footHeight = 150f;
+            float height = titleHeight + list.Count * rowHeight + footHeight;
+            var box = Rect("StrategyBox", blocker, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(width, height));
+            box.anchoredPosition = new Vector2(ArtSize.x + 30f + 6000f, -(0f + 6000f));   // 정보 창 오른쪽
+            box.gameObject.AddComponent<Image>().color = PopupBack;   // 창 안을 눌러도 닫히지 않게
+            var outline = box.gameObject.AddComponent<Outline>();
+            outline.effectColor = Cream;
+            outline.effectDistance = new Vector2(3f, -3f);
+
+            var title = Label(Rect("Title", box, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(-60f, titleHeight - 14f)), 38, TextAnchor.MiddleLeft, Cream, true);
+            title.text = $"{(ranged ? "원거리" : "근거리")} 전략 · 유대감 Lv.{m.bondLevel}";
+            var total = Label(Rect("Total", box, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(-60f, titleHeight - 14f)), 28, TextAnchor.MiddleRight, Soft);
+            total.text = $"켠 전략 총자산 +{AssetCalculator.StrategyValue(m, state):0.##}";
+
+            for (int i = 0; i < list.Count; i++)
             {
-                new KeyValuePair<string, UnityAction>("@기본 공격", () =>
+                var info = list[i];
+                bool unlocked = StrategyRules.IsUnlocked(m, info);
+                bool on = StrategyRules.IsOn(m, info.Id);
+                bool stance = !string.IsNullOrEmpty(info.Group);
+
+                var row = Rect("Row" + i, box, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                    new Vector2(0f, -(titleHeight + i * rowHeight)), new Vector2(-24f, rowHeight - 6f));
+                var rowImage = row.gameObject.AddComponent<Image>();
+                rowImage.color = Color.white;
+                var button = row.gameObject.AddComponent<Button>();
+                button.targetGraphic = rowImage;
+                var colors = button.colors;
+                var idle = on && unlocked && info.Implemented ? new Color(1f, 0.878f, 0.588f, 0.12f) : new Color(1f, 1f, 1f, 0f);
+                colors.normalColor = idle;
+                colors.highlightedColor = RowHover;
+                colors.pressedColor = RowHover;
+                colors.selectedColor = idle;
+                colors.colorMultiplier = 1f;
+                button.colors = colors;
+                var nav = button.navigation;
+                nav.mode = Navigation.Mode.None;
+                button.navigation = nav;
+                string id = info.Id;
+                button.onClick.AddListener(() =>
                 {
-                    StrategyRules.TrySetDefault(m, true, out string message);
-                    ClosePopup();
-                    Changed(message);
-                }),
-                new KeyValuePair<string, UnityAction>(StrategyRules.FocusFireUnlocked(m) ? "@점사" : $"@점사 (유대감 Lv.{BondRules.MeleeFocusFireLevel} 필요)", () =>
-                {
-                    StrategyRules.TrySetFocusFire(m, true, out string message);
-                    ClosePopup();
-                    Changed(message);
-                }),
-            };
-            OpenPopup("전략", entries, string.Empty, new Vector2(Dropdown.xMin, Dropdown.yMax + 8f), Dropdown.width);
+                    StrategyRules.TryToggle(m, id, out string message);
+                    Changed(message);   // Refresh가 목록을 다시 그린다
+                });
+
+                bool usable = unlocked && info.Implemented;
+                Color nameColor = usable ? (on ? Cream : Soft) : Faint;
+
+                var lv = Label(Rect("Lv", row, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(14f, -6f), new Vector2(110f, 50f)), 28, TextAnchor.MiddleLeft, usable ? Soft : Faint);
+                lv.text = $"Lv.{info.UnlockLevel}";
+                var name = Label(Rect("Name", row, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(124f, -6f), new Vector2(-400f, 50f)), 32, TextAnchor.MiddleLeft, nameColor, true);
+                name.text = stance ? $"{info.Name} (기본 성향 · 택1)" : info.Name;
+                name.horizontalOverflow = HorizontalWrapMode.Overflow;
+                var desc = Label(Rect("Desc", row, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(124f, -54f), new Vector2(-150f, 40f)), 22, TextAnchor.MiddleLeft, usable ? Soft : Faint);
+                desc.text = info.Description;
+                desc.horizontalOverflow = HorizontalWrapMode.Wrap;
+                desc.resizeTextForBestFit = true;
+                desc.resizeTextMinSize = 16;
+                desc.resizeTextMaxSize = 22;
+
+                string badge;
+                Color badgeColor;
+                if (!unlocked) { badge = $"잠김 · Lv.{info.UnlockLevel}"; badgeColor = Faint; }
+                else if (!info.Implemented) { badge = "준비 중"; badgeColor = Faint; }
+                else if (on) { badge = $"ON · +{AssetCalculator.StrategyValue(m, state, info.Id):0.##}"; badgeColor = Cream; }
+                else { badge = "OFF · +0"; badgeColor = Soft; }
+                var state2 = Label(Rect("State", row, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-14f, -6f), new Vector2(260f, 50f)), 28, TextAnchor.MiddleRight, badgeColor, true);
+                state2.text = badge;
+            }
+
+            var foot = Label(Rect("Foot", box, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(-60f, footHeight - 20f)), 22, TextAnchor.UpperLeft, Soft);
+            foot.horizontalOverflow = HorizontalWrapMode.Wrap;
+            foot.lineSpacing = 1.15f;
+            foot.text =
+                "· 해금됨 · OFF: 총자산 +0 — 아직 쓰지 않아 총자산에 들어가지 않습니다.\n" +
+                "· 해금됨 · ON: 쓰는 전략의 가치를 총자산에 더합니다. 기본 성향은 하나만 켜지고 다른 쪽은 자동으로 꺼집니다.\n" +
+                $"· 자동 성장: 유대감 레벨의 HP · 공격력 상승분(+{AssetCalculator.BondStatValue(m):0.##})은 전략과 관계없이 총자산에 들어갑니다.";
         }
 
         /// <summary>
@@ -518,6 +605,7 @@ namespace ManagerOfDungeon
 
         void ClosePopup()
         {
+            _strategyPanelOpen = false;   // 전략 목록은 BuildStrategyPanel이 다시 그릴 때만 다시 켠다
             if (_popup == null)
                 return;
             Object.Destroy(_popup);

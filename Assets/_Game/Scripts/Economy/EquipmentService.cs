@@ -18,6 +18,13 @@ namespace ManagerOfDungeon
                 return false;
             }
 
+            // 원거리 무기(활 · 석궁 · 독화살 · 화염 포션 …)는 원거리형 몬스터만 (2026-12-03)
+            if (def.Slot == EquipmentSlot.Weapon && def.Ranged && !GameDefs.IsRangedSpecies(monster.speciesId))
+            {
+                message = "원거리 무기는 원거리 몬스터만 장착할 수 있습니다.";
+                return false;
+            }
+
             if (!state.inventory.Remove(equipmentId))
             {
                 message = $"{Josa.Ga(def.DisplayName)} 보관함에 없습니다.";
@@ -72,7 +79,8 @@ namespace ManagerOfDungeon
             for (int i = 0; i < state.inventory.Count; i++)
             {
                 var def = GameDefs.GetEquipment(state.inventory[i]);
-                if (def != null && def.Slot == EquipmentSlot.Weapon && !weapons.Contains(def.Id))
+                if (def != null && def.Slot == EquipmentSlot.Weapon && !weapons.Contains(def.Id)
+                    && (!def.Ranged || GameDefs.IsRangedSpecies(monster.speciesId)))
                     weapons.Add(def.Id);
             }
 

@@ -299,8 +299,9 @@ namespace ManagerOfDungeon
             var go = new GameObject(ResourceIds.ObjArrow);
             go.transform.SetParent(_unitRoot, false);
             go.transform.position = owner.transform.position;
-            // 화살: 활 장착 몬스터 + 궁수 용사
-            bool shootsArrow = owner.HasOldWoodBow() || (owner.Team == CombatTeam.Attacker && owner.HeroJobId == GameDefs.Archer);
+            // 화살: 활 장착 몬스터 + 원거리 고블린(활이 없어도) + 궁수 용사
+            bool shootsArrow = owner.HasOldWoodBow()
+                || (owner.Team == CombatTeam.Defender && owner.SpeciesId == GameDefs.GoblinRanged) || (owner.Team == CombatTeam.Attacker && owner.HeroJobId == GameDefs.Archer);
             var arrow = shootsArrow ? PackAssets.LoadSprite(PackAssets.ArrowProjectile) : null;
             if (arrow != null)
             {
@@ -408,6 +409,7 @@ namespace ManagerOfDungeon
                 var def = GameDefs.GetMonster(m.speciesId);
                 var monster = def != null ? def.CreateMonster(m.name) : new Goblin(m.name);
                 monster.SetBondLevel(m.bondLevel);
+                StrategyRules.ApplyStatStrategies(monster, m);   // 장비 활용 패시브 · 강건한 육체 · 정밀 연사
                 var unit = CreateUnit(m.id);
                 unit.SetupFromMonster(m.id, monster, CombatTeam.Defender, new Color(0.35f, 0.7f, 0.25f), Viewport(cam, m.posX, m.posY), m.speciesId);
                 var weaponDef = GameDefs.GetEquipment(m.weaponId);
@@ -418,7 +420,9 @@ namespace ManagerOfDungeon
                 var armor = armorDef != null ? armorDef.CreateArmor() : null;
                 if (armor != null)
                     unit.EquipMonsterArmor(armor);
-                unit.FocusFireEnabled = m.focusFire;
+                var active = StrategyRules.ActiveSet(m);
+                unit.SetStrategies(active);
+                unit.FocusFireEnabled = active.Contains(StrategyCatalog.MeleeFocus) || m.focusFire;   // focusFire: 전투 테스트 벤치용
                 unit.SetWorryIcon(m.hasWorry && showWorry);
                 _units.Add(unit);
             }
@@ -850,6 +854,108 @@ namespace ManagerOfDungeon
             return nearest;
         }
 
+        /// <summary>
+        /// 원거리 보호: 같은 편 원거리 몬스터를 노리고 있는 적 중 나와 가장 가까운 적. 없으면 null.
+        /// </summary>
+        public CombatUnit FindThreatToRangedAlly(CombatUnit self)
+        {
+            CombatUnit best = null;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < _units.Count; i++)
+            {
+                var enemy = _units[i];
+                if (enemy == null || !enemy.IsAlive || enemy.Team == self.Team)
+                    continue;
+                var victim = enemy.CurrentTarget;
+                if (victim == null || victim == self || !victim.IsAlive || victim.Team != self.Team || !victim.IsRanged)
+                    continue;
+                float d = Vector3.Distance(self.transform.position, enemy.transform.position);
+                if (d < bestDistance)
+                {
+                    bestDistance = d;
+                    best = enemy;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>나를 뺀 같은 편 생존 유닛 중 radius 안에서 가까운 순으로 최대 count명.</summary>
+        public List<CombatUnit> NearestAllies(CombatUnit self, int count, float radius)
+        {
+            var list = new List<CombatUnit>();
+            for (int i = 0; i < _units.Count; i++)
+            {
+                var u = _units[i];
+                if (u == null || u == self || !u.IsAlive || u.Team != self.Team)
+                    continue;
+                if (Vector3.Distance(self.transform.position, u.transform.position) <= radius)
+                    list.Add(u);
+            }
+            list.Sort((a, b) =>
+                Vector3.Distance(self.transform.position, a.transform.position)
+                    .CompareTo(Vector3.Distance(self.transform.position, b.transform.position)));
+            if (list.Count > count)
+                list.RemoveRange(count, list.Count - count);
+            return list;
+        }
+
+        /// <summary>
+        /// 아군 지원 전략 (매 프레임, 타겟을 정한 뒤): 전선 지휘 · 화력 공유 · 집중포화 지휘.
+        /// 같은 이름의 버프는 여러 명이 걸어 줘도 한 번만 적용된다.
+        /// </summary>
+        void ApplyStrategyAuras()
+        {
+            for (int i = 0; i < _units.Count; i++)
+            {
+                var u = _units[i];
+                if (u == null || !u.IsAlive || u.Team != CombatTeam.Defender)
+                    continue;
+
+                // 전선 지휘 (근거리 Lv.8): 반경 안 가장 가까운 아군 2명 공속 +12%
+                if (u.HasStrategy(StrategyCatalog.MeleeCommand))
+                {
+                    var near = NearestAllies(u, 2, StrategyCatalog.SupportRadius);
+                    for (int k = 0; k < near.Count; k++)
+                        near[k].GrantBuffCommand();
+                }
+
+                var target = u.CurrentTarget;
+                if (target == null || !target.IsAlive)
+                    continue;
+
+                // 같은 대상을 공격 중인 아군 (가까운 순)
+                bool share = u.HasStrategy(StrategyCatalog.RangedShare);
+                bool barrage = u.HasStrategy(StrategyCatalog.RangedBarrage);
+                if (!share && !barrage)
+                    continue;
+                var mates = new List<CombatUnit>();
+                for (int k = 0; k < _units.Count; k++)
+                {
+                    var o = _units[k];
+                    if (o != null && o != u && o.IsAlive && o.Team == u.Team && o.CurrentTarget == target)
+                        mates.Add(o);
+                }
+                mates.Sort((a, b) =>
+                    Vector3.Distance(u.transform.position, a.transform.position)
+                        .CompareTo(Vector3.Distance(u.transform.position, b.transform.position)));
+
+                // 화력 공유 (원거리 Lv.8): 같은 대상을 공격 중인 아군 2명 공격력 +10%
+                if (share)
+                {
+                    for (int k = 0; k < mates.Count && k < 2; k++)
+                        mates[k].GrantBuffShare();
+                }
+
+                // 집중포화 지휘 (원거리 Lv.10): 자신 포함 3명이 같은 적을 공격하면 셋 모두 공속 +15%
+                if (barrage && mates.Count >= 2)
+                {
+                    u.GrantBuffBarrage();
+                    mates[0].GrantBuffBarrage();
+                    mates[1].GrantBuffBarrage();
+                }
+            }
+        }
+
         public CombatUnit FindRangedAllyTarget(CombatUnit self)
         {
             for (int i = 0; i < _units.Count; i++)
@@ -896,6 +1002,8 @@ namespace ManagerOfDungeon
                 if (_units[i] != null)
                     _units[i].PrepareTarget(this, true);
             }
+
+            ApplyStrategyAuras();
 
             for (int i = 0; i < _units.Count; i++)
             {

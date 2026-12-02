@@ -41,7 +41,6 @@ namespace ManagerOfDungeon
             PendingLevelUps.Clear();
             LivingPositions.Clear();
             PendingInvasion = false;
-            Current.AddLog("던전 테스트: 솔 무한 · 코인 무한 · 저장하지 않음");
         }
 
         /// <summary>평소 생활 씬(본 게임 기본 씬).</summary>
@@ -154,7 +153,7 @@ namespace ManagerOfDungeon
                 AddStarter(state, GameDefs.Werewolf, "웨어울프 A", 0.70f, 0.28f);
             }
 
-            state.AddLog($"던전에서의 첫날이 밝았다. {BalanceConfig.TargetDays}일 동안 던전을 지켜야 한다. (남은 코인 {state.coins}개)");
+            // 운영 기록은 용사 침입 · 상인 방문만 남긴다 (2026-12-02)
             return state;
         }
 

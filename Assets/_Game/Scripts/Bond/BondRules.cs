@@ -20,7 +20,9 @@ namespace ManagerOfDungeon
         public const int DefenseWinExp = 30;
         public const int GiftBonusTalksMax = 1;
         public const int TalksPerDay = 1;
-        public const int WorryChanceStepPercent = 10;
+        // 2026-12-02: 해결 직후 0% → 정시마다 +3%p (첫 판정 3%, 다음 6% …), 최대 99%
+        public const int WorryChanceStepPercent = 3;
+        public const int WorryChanceMaxPercent = 99;
         public const int MemoryKeepCount = 8;
         public const int MeleeFocusFireLevel = 2;
 

@@ -321,7 +321,6 @@ namespace ManagerOfDungeon
                 return;
 
             m.name = name;   // 저장 데이터의 이름 → 생활 · 전투 · 편지 · 대화 모두 이 이름을 쓴다
-            GameSession.Current?.AddLog($"{before}의 이름을 '{name}'(으)로 바꿨다.");
             Changed($"이름을 '{name}'(으)로 바꿨습니다.");
         }
 

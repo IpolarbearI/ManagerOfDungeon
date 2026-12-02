@@ -71,7 +71,6 @@ namespace ManagerOfDungeon
             trap.lastPaidAmount = def.BuyPrice;
             state.traps.Add(trap);
             message = $"{def.DisplayName} 설치 (-{def.BuyPrice}솔)";
-            state.AddLog(message);
             return true;
         }
 
@@ -98,7 +97,6 @@ namespace ManagerOfDungeon
             var def = GameDefs.GetTrap(trap.trapId);
             string name = def != null ? def.DisplayName : "함정";
             message = refund > 0 ? $"{name} 철거 (+{refund}솔 환불)" : $"사용된 {name} 흔적을 치웠습니다.";
-            state.AddLog(message);
             return true;
         }
 
@@ -127,7 +125,6 @@ namespace ManagerOfDungeon
 
             PayReinstall(state, trap, price);
             message = $"{def.DisplayName} 재설치 (-{price}솔)";
-            state.AddLog(message);
             return true;
         }
 

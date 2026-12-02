@@ -989,6 +989,42 @@ namespace ManagerOfDungeon
             RefreshRoomNavSide("RoomNavRight", show, game, 1);
         }
 
+        /// <summary>화면 좌표가 양옆 방 화살표 위(조금 넉넉하게)인가: -1 왼쪽 / +1 오른쪽 / 0 아님.</summary>
+        public int RoomNavStepAt(Vector2 screen)
+        {
+            if (IsOverRoomNav("RoomNavLeft", screen))
+                return -1;
+            if (IsOverRoomNav("RoomNavRight", screen))
+                return 1;
+            return 0;
+        }
+
+        bool IsOverRoomNav(string name, Vector2 screen)
+        {
+            var node = FindUi(name) as RectTransform;
+            if (node == null || !node.gameObject.activeInHierarchy)
+                return false;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(node, screen, null, out var local))
+                return false;
+            var r = node.rect;
+            const float pad = 40f;   // 몬스터를 끌면서 맞추기 쉽게 화살표보다 넓게
+            return local.x >= r.xMin - pad && local.x <= r.xMax + pad && local.y >= r.yMin - pad && local.y <= r.yMax + pad;
+        }
+
+        /// <summary>몬스터를 끈 채 화살표 위에 머무는 동안: 그쪽 화살표를 점점 키운다 (t 0~1). step 0이면 원래대로.</summary>
+        public void SetRoomNavCharge(int step, float t)
+        {
+            SetNavScale("RoomNavLeft", step == -1 ? 1f + 0.8f * t : 1f);
+            SetNavScale("RoomNavRight", step == 1 ? 1f + 0.8f * t : 1f);
+        }
+
+        void SetNavScale(string name, float scale)
+        {
+            var node = FindUi(name);
+            if (node != null)
+                node.localScale = new Vector3(scale, scale, 1f);
+        }
+
         void RefreshRoomNavSide(string name, bool show, GameDirector game, int step)
         {
             var node = FindUi(name);

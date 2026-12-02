@@ -71,6 +71,39 @@ namespace ManagerOfDungeon
             return rooms;
         }
 
+        /// <summary>그 방에 배치된 몬스터 수 (방마다 최대 BalanceConfig.MaxMonstersPerRoom).</summary>
+        public int MonstersInRoom(int room)
+        {
+            int n = 0;
+            for (int i = 0; i < monsters.Count; i++)
+            {
+                if (monsters[i] != null && RoomOf(monsters[i]) == room)
+                    n++;
+            }
+            return n;
+        }
+
+        /// <summary>
+        /// 새 몬스터가 들어갈 방: 지금 방(상인 씬에 들어온 방)부터, 가득 찼으면 뒷번호 방 → 마지막 방 다음은 1번 방으로 돌아가며
+        /// 빈 자리가 있는 첫 방. 전체 27마리이거나 모든 방이 가득 찼으면 -1.
+        /// </summary>
+        public int RoomForNewMonster()
+        {
+            if (monsters.Count >= BalanceConfig.MaxMonstersTotal)
+                return -1;
+            var rooms = OwnedRoomsInOrder();
+            if (rooms.Count == 0)
+                return -1;
+            int start = Math.Max(0, rooms.IndexOf(OwnsRoom(activeRoom) ? activeRoom : 0));
+            for (int k = 0; k < rooms.Count; k++)
+            {
+                int room = rooms[(start + k) % rooms.Count];
+                if (MonstersInRoom(room) < BalanceConfig.MaxMonstersPerRoom)
+                    return room;
+            }
+            return -1;
+        }
+
         /// <summary>가진 방 수(기본 방 포함).</summary>
         public int RoomCount => 1 + (ownedRooms != null ? ownedRooms.Count : 0);
 

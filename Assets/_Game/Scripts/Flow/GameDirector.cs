@@ -63,6 +63,11 @@ namespace ManagerOfDungeon
         // 설계 씬: 몬스터를 바로 끌어서 전투 시작 위치를 바꾼다 (2026-12-02). 끌지 않고 떼면 선택.
         Vector2 _dragStartScreen;
         bool _dragMoved;
+        // 설계 씬: 몬스터를 끈 채 화면 양옆 방 화살표 위에 3초 머무르면 그 몬스터를 데리고 옆 방으로 (2026-12-02)
+        const float RoomCarrySeconds = 3f;
+        int _carryStep;
+        float _carryTime;
+        bool _carryArmed = true;   // 방을 넘긴 직후에는 화살표에서 한 번 벗어나야 다시 잰다
         const float DragThresholdPixels = 8f;
         /// <summary>평소 생활 씬(Living)인가: 하루 진행 · 몬스터 돌아다님 · 상인.</summary>
         bool IsLivingScene => !_battleScene && !_designScene;
@@ -327,10 +332,15 @@ namespace ManagerOfDungeon
             }
         }
 
-        /// <summary>상인이 와 있으면 방 왼쪽 위에 상인을 세우고, 없으면 치운다.</summary>
+        /// <summary>
+        /// 방 왼쪽 위에 서 있던 임시 상인 NPC는 쓰지 않는다 (2026-12-02): 상인은 도착 화면 · 편지함으로만 만난다.
+        /// 남아 있으면 치우기만 한다. 다시 세우려면 ShowMerchantNpc를 true로.
+        /// </summary>
+        const bool ShowMerchantNpc = false;
+
         void EnsureMerchantNpc()
         {
-            bool show = MerchantPresent;
+            bool show = ShowMerchantNpc && MerchantPresent;
             if (!show)
             {
                 if (_merchantNpc != null)
@@ -523,8 +533,7 @@ namespace ManagerOfDungeon
         {
             DailyRules.RollHourlyWorries(_state, _communion, m =>
             {
-                _hud.Banner($"{m.name}에게 고민이 생겼습니다");
-                GameEventLog.Add(_state, GameEventLog.KindWorry, $"{m.name}에게 고민이 생겼습니다", m.id);
+                _hud.Banner($"{m.name}에게 고민이 생겼습니다");   // 편지함 편지는 DailyRules가 넣는다
                 // 설계 씬에서는 머리 위 ? 를 띄우지 않는다 (생활 화면으로 돌아가면 보인다)
                 var unit = _phase == GamePhase.Daily && !_designScene ? _combat.FindUnit(m.id) : null;
                 if (unit != null)
@@ -551,6 +560,8 @@ namespace ManagerOfDungeon
 
         void NextDay()
         {
+            // 밤에 잠들면 고민이 사라진다 (시스템 10)
+            DailyRules.ClearAllWorries(_state);
             GameClock.StartNewDay(_state);
             BeginDay();
             _phase = GamePhase.Daily;
@@ -577,6 +588,8 @@ namespace ManagerOfDungeon
             }
 
             _state.invasion.todayTriggered = true;
+            // 용사가 침입하면 고민이 사라진다 (시스템 10)
+            DailyRules.ClearAllWorries(_state);
 
             var party = _state.invasion.party;
             var names = new List<string>();
@@ -732,7 +745,6 @@ namespace ManagerOfDungeon
 
         public void ChooseReturnToDemonRealm()
         {
-            _state.AddLog("마계로 돌아갔다.");
             SaveService.Save(_state, GameSession.ActiveSlot);
             ReturnToMenu();
         }
@@ -740,7 +752,6 @@ namespace ManagerOfDungeon
         public void ChooseStay()
         {
             _state.endless = true;
-            _state.AddLog("이 던전의 마왕으로 남았다. (엔드리스)");
             _hud.HideModal();
             NextDay();
         }
@@ -1370,7 +1381,6 @@ namespace ManagerOfDungeon
                     _state.ownedRooms = new List<int>();
                 _state.ownedRooms.Add(room);
                 message = $"방 {room + 1}을 샀습니다. (-{price}솔)";
-                _state.AddLog(message);
                 SwitchRoom(room);
             }
             else if (_state.activeRoom == room)
@@ -1478,6 +1488,11 @@ namespace ManagerOfDungeon
             }
 
             int room = rooms[next];
+            if (_state.MonstersInRoom(room) >= BalanceConfig.MaxMonstersPerRoom)
+            {
+                SetStatus($"방 {room + 1}이 가득 찼습니다. (방마다 {BalanceConfig.MaxMonstersPerRoom}마리)");
+                return;
+            }
             m.room = room;
             var floor = RoomLayout.FloorFraction(room);
             m.posX = Mathf.Clamp(m.posX, floor.xMin, floor.xMax);
@@ -1558,7 +1573,13 @@ namespace ManagerOfDungeon
             }
 
             if (mouse.leftButton.isPressed)
+            {
+                if (_designScene && !_placingMonsters && _dragMoved)
+                    TickRoomCarry(screen);
                 return;
+            }
+
+            ResetRoomCarry();
 
             // 마우스를 뗐다
             if (_placingMonsters)
@@ -1601,8 +1622,99 @@ namespace ManagerOfDungeon
             return p;
         }
 
+        /// <summary>
+        /// 끌고 있는 몬스터를 화면 양옆 방 화살표 위에 3초 두면: 그 방향 방으로 넘어가며 몬스터도 같이 옮긴다.
+        /// 옮긴 뒤에도 마우스를 누르고 있으면 새 방에서 계속 끌 수 있다. 놓는 순간 그 방 · 그 자리가 저장된다.
+        /// </summary>
+        void TickRoomCarry(Vector2 screen)
+        {
+            int step = _screen != null ? _screen.RoomNavStepAt(screen) : 0;
+            if (step == 0)
+            {
+                _carryArmed = true;
+                ResetRoomCarry();
+                return;
+            }
+            if (!_carryArmed)
+                return;
+
+            if (step != _carryStep)
+            {
+                _carryStep = step;
+                _carryTime = 0f;
+            }
+
+            var m = _dragUnit != null ? _state.FindMonster(_dragUnit.ActorId) : null;
+            if (m == null)
+                return;
+
+            var rooms = OwnedRoomsInOrder();
+            int index = Mathf.Max(0, rooms.IndexOf(Mathf.Clamp(_state.activeRoom, 0, RoomLayout.RoomCount - 1)));
+            int next = index + step;
+            if (next < 0 || next >= rooms.Count)
+            {
+                SetStatus(step < 0 ? "왼쪽에 방이 없습니다." : "오른쪽에 방이 없습니다.");
+                _carryArmed = false;
+                ResetRoomCarry();
+                return;
+            }
+
+            int room = rooms[next];
+            if (_state.MonstersInRoom(room) >= BalanceConfig.MaxMonstersPerRoom)
+            {
+                SetStatus($"방 {room + 1}이 가득 찼습니다. (방마다 {BalanceConfig.MaxMonstersPerRoom}마리)");
+                _carryArmed = false;
+                ResetRoomCarry();
+                return;
+            }
+
+            _carryTime += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(_carryTime / RoomCarrySeconds);
+            _screen?.SetRoomNavCharge(step, t);
+            int left = Mathf.CeilToInt(RoomCarrySeconds - _carryTime);
+            if (left > 0)
+            {
+                SetStatus($"{m.name}을(를) 방 {room + 1}(으)로 옮기는 중… {left}");
+                return;
+            }
+
+            // 넘긴다: 몬스터를 새 방으로 (위치는 같은 비율로 두되 새 방 바닥 안으로)
+            var v = _combat.WorldToViewport(_dragUnit.transform.position);
+            var floor = RoomLayout.FloorFraction(room);
+            m.room = room;
+            m.posX = Mathf.Clamp(v.x, floor.xMin, floor.xMax);
+            m.posY = Mathf.Clamp(v.y, floor.yMin, floor.yMax);
+            string id = m.id;
+
+            ResetRoomCarry();
+            _carryArmed = false;
+            _dragUnit = null;   // 옛 방의 유닛은 SwitchRoom이 치운다
+            SwitchRoom(room);
+
+            // 새 방에서 계속 끌기 (마우스를 아직 누르고 있으므로)
+            var unit = _combat.FindUnit(id);
+            if (unit != null)
+            {
+                _dragUnit = unit;
+                _dragMoved = true;
+                _dragOffset = Vector3.zero;
+                unit.SetSelected(true);
+            }
+            SetStatus($"{m.name}을(를) 방 {room + 1}(으)로 옮겼습니다. 놓을 자리에 내려놓으세요.");
+        }
+
+        void ResetRoomCarry()
+        {
+            if (_carryStep != 0 || _carryTime > 0f)
+                _screen?.SetRoomNavCharge(0, 0f);
+            _carryStep = 0;
+            _carryTime = 0f;
+        }
+
         void EndDrag()
         {
+            ResetRoomCarry();
+            _carryArmed = true;
             if (_dragUnit != null)
                 _dragUnit.SetSelected(false);
             _dragUnit = null;

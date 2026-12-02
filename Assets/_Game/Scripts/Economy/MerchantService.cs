@@ -165,6 +165,21 @@ namespace ManagerOfDungeon
             }
 
             var slot = m.stock[stockIndex];
+
+            // 몬스터: 방마다 9마리 · 전체 27마리 (2026-12-02)
+            int room = -1;
+            if (slot.category == CatMonster)
+            {
+                room = state.RoomForNewMonster();
+                if (room < 0)
+                {
+                    message = state.monsters.Count >= BalanceConfig.MaxMonstersTotal
+                        ? $"더는 몬스터를 데리고 있을 수 없습니다. ({state.monsters.Count}/{BalanceConfig.MaxMonstersTotal}마리)"
+                        : $"모든 방이 가득 찼습니다. (방마다 {BalanceConfig.MaxMonstersPerRoom}마리 · 방을 사면 더 데려올 수 있습니다)";
+                    return false;
+                }
+            }
+
             if (state.sol < slot.price)
             {
                 message = $"솔이 부족합니다. ({slot.price}솔 · 부족 {slot.price - state.sol}솔)";
@@ -175,8 +190,10 @@ namespace ManagerOfDungeon
             slot.sold = true;
             if (slot.category == CatMonster)
             {
-                var monster = AddMonster(state, slot.itemId);
-                message = $"{Josa.Ga(monster.name)} 던전에 들어왔습니다 (-{slot.price}솔)";
+                var monster = AddMonster(state, slot.itemId, room);
+                message = room == state.activeRoom
+                    ? $"{Josa.Ga(monster.name)} 던전에 들어왔습니다 (-{slot.price}솔)"
+                    : $"{Josa.Ga(monster.name)} 방 {room + 1}에 들어왔습니다 · 방 {state.activeRoom + 1}이 가득 참 (-{slot.price}솔)";
             }
             else
             {
@@ -196,7 +213,7 @@ namespace ManagerOfDungeon
             new[] { 0.62f, 0.56f }, new[] { 0.62f, 0.38f }, new[] { 0.78f, 0.78f }, new[] { 0.78f, 0.20f }
         };
 
-        static MonsterState AddMonster(GameState state, string speciesId)
+        static MonsterState AddMonster(GameState state, string speciesId, int room)
         {
             var def = GameDefs.GetMonster(speciesId);
             var m = new MonsterState();
@@ -205,7 +222,7 @@ namespace ManagerOfDungeon
             m.name = UniqueName(state, def != null ? def.DisplayName : speciesId);
             m.weaponId = string.Empty;
             m.armorId = string.Empty;
-            m.room = state.activeRoom;   // 산 몬스터는 지금 보고 있는 방에
+            m.room = room;   // 상인 씬에 들어온 방. 가득 찼으면 GameState.RoomForNewMonster가 고른 다음 방
 
             // 전투 시작 위치: 방 오른쪽에서 다른 몬스터와 겹치지 않는 자리
             float[] spot = FreeSpots[0];

@@ -70,6 +70,7 @@ namespace ManagerOfDungeon
         public const float RewardDeployedRate = 0.15f;
 
         // 교감 (6.3)
+        /// <summary>[사용 안 함] Alpha 시연 때 고민 주제를 하나로 고정하던 값. 2026-12-02부터 DailyRules가 5종 중 무작위로 고른다.</summary>
         public const string AlphaWorryTopic = "WORRY_05";
         public const int MaxLogLines = 40;
 
@@ -92,6 +93,10 @@ namespace ManagerOfDungeon
         // 방 구매 (4.1 · 10.2): 첫 번째 · 두 번째 추가 방 가격. v3.2 검토 숫자 120 / 160 (2026-11-29 사용자 선택).
         // 2026-11-30: 구매 열림. 산 방(_2 · _3 그림)은 방마다 몬스터 · 함정이 따로이고, 침입하면 가진 방을 1번부터 차례로 지나가는 연속 전투.
         public static readonly int[] RoomBuyPrices = { 120, 160 };
+
+        // 몬스터 수 (2026-12-02): 방마다 최대 9마리, 전체 최대 27마리(방 3개 × 9). 방이 1개면 사실상 9마리.
+        public const int MaxMonstersPerRoom = 9;
+        public const int MaxMonstersTotal = 27;
         public static readonly bool RoomPurchaseEnabled = true;
 
         // QA용: 새 게임에 오크·웨어울프를 1마리씩 더 넣는다. 상인(몬스터 구매)이 들어오기 전까지 확인용.

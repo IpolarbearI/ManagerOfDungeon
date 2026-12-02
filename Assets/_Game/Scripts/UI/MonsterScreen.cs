@@ -774,8 +774,7 @@ namespace ManagerOfDungeon
                     GameSession.PendingLevelUps.Add(up);
                 }
 
-                GameSession.Current.AddLog(message);
-                GameSession.PendingStatus = message;
+                GameSession.PendingStatus = message;   // 운영 기록에는 남기지 않는다 (용사 침입 · 상인 방문만)
             }
 
             RefreshGameUi();

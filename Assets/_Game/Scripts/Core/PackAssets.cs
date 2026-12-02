@@ -330,36 +330,20 @@ namespace ManagerOfDungeon
             return TitleSprite(def.IconPath);
         }
 
-        // ── 던전 방 배경 (InternalAssets/dungeon, 2026-11-30) ──
-        // _1 = 기본 방 · _2 / _3 = 설계에서 사는 방. Daily = 일상(생활) · battle = 전투 · normal = 설계.
-        // (파일 이름의 .png.png는 원본 그대로)
-        public const string RoomDaily1 = "Assets/_Game/InternalAssets/dungeon/Daily_background_1.png";
-        public const string RoomDaily2 = "Assets/_Game/InternalAssets/dungeon/Daily_background_2.png";
-        public const string RoomDaily3 = "Assets/_Game/InternalAssets/dungeon/Daily_background_3.png";
+        // ── 던전 방 배경 (InternalAssets/dungeon) ──
+        // _1 = 기본 방 · _2 / _3 = 설계에서 사는 방. (파일 이름의 .png.png는 원본 그대로)
+        // 2026-12-02: 일상 · 설계 · 전투 모두 battle 배경 하나로 통일 (Daily · normal 그림은 폴더에서 지움)
         public const string RoomBattle1 = "Assets/_Game/InternalAssets/dungeon/Dungeon_battle_background_1.png";
         public const string RoomBattle2 = "Assets/_Game/InternalAssets/dungeon/Dungeon_battle_background_2.png.png";
         public const string RoomBattle3 = "Assets/_Game/InternalAssets/dungeon/Dungeon_battle_background_3.png.png";
-        public const string RoomDesign1 = "Assets/_Game/InternalAssets/dungeon/Dungeon_normal_background_1.png.png";
-        public const string RoomDesign2 = "Assets/_Game/InternalAssets/dungeon/Dungeon_normal_background_2.png.png";
-        public const string RoomDesign3 = "Assets/_Game/InternalAssets/dungeon/Dungeon_normal_background_3.png.png";
 
-        static readonly string[] RoomDailyPaths = { RoomDaily1, RoomDaily2, RoomDaily3 };
         static readonly string[] RoomBattlePaths = { RoomBattle1, RoomBattle2, RoomBattle3 };
-        static readonly string[] RoomDesignPaths = { RoomDesign1, RoomDesign2, RoomDesign3 };
 
-        /// <summary>씬 종류 · 방 번호(0 = 기본 방)에 맞는 배경 그림.</summary>
+        /// <summary>방 번호(0 = 기본 방)에 맞는 배경 그림. 씬 종류와 관계없이 battle 배경을 쓴다.</summary>
         public static Sprite RoomBackground(RoomLayout.SceneKind kind, int room)
         {
-            string[] paths;
-            switch (kind)
-            {
-                case RoomLayout.SceneKind.Daily: paths = RoomDailyPaths; break;
-                case RoomLayout.SceneKind.Design: paths = RoomDesignPaths; break;
-                default: paths = RoomBattlePaths; break;
-            }
-
-            room = Mathf.Clamp(room, 0, paths.Length - 1);
-            return TitleSprite(paths[room]);
+            room = Mathf.Clamp(room, 0, RoomBattlePaths.Length - 1);
+            return TitleSprite(RoomBattlePaths[room]);
         }
         public const string UiGoblinFront =
             "Assets/_Game/InternalAssets/Interaction/goblin_front.png";

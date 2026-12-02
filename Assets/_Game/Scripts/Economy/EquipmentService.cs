@@ -38,7 +38,6 @@ namespace ManagerOfDungeon
             }
 
             message = $"{monster.name}: {def.DisplayName} 장착";
-            state.AddLog(message);
             return true;
         }
 
@@ -48,7 +47,6 @@ namespace ManagerOfDungeon
             if (monster == null || string.IsNullOrEmpty(monster.weaponId))
                 return;
             state.inventory.Add(monster.weaponId);
-            state.AddLog($"{monster.name}: 무기 해제");
             monster.weaponId = string.Empty;
         }
 
@@ -58,7 +56,6 @@ namespace ManagerOfDungeon
             if (monster == null || string.IsNullOrEmpty(monster.armorId))
                 return;
             state.inventory.Add(monster.armorId);
-            state.AddLog($"{monster.name}: 방어구 해제");
             monster.armorId = string.Empty;
         }
 

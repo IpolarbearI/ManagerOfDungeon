@@ -33,7 +33,7 @@ namespace ManagerOfDungeon
             MerchantService.RollToday(state);
 
             state.dayStarted = true;
-            state.AddLog($"Day {state.day} 시작 · 총자산 {state.assetSnapshot} · 방어 전투력 {state.defenseSnapshot}");
+            // 운영 기록은 용사 침입 · 상인 방문만 남긴다 (2026-12-02)
         }
 
         /// <summary>Day 1: 12:00에 전사 1명(강화 없음, AI 0)이 한 번만 침입한다.</summary>

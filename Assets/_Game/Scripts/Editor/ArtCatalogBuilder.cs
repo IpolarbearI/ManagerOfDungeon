@@ -59,6 +59,11 @@ namespace ManagerOfDungeon.EditorTools
                     subs.Add(asset);
                 }
 
+                // 런타임 코드가 실제 에셋에 DontSave를 붙여 두면 빌드가 실패하므로 빌드 전에 떼어 낸다
+                ClearDontSave(main);
+                for (int k = 0; k < subs.Count; k++)
+                    ClearDontSave(subs[k]);
+
                 var entry = new ArtCatalog.Entry();
                 entry.path = path;
                 entry.main = main;
@@ -70,6 +75,16 @@ namespace ManagerOfDungeon.EditorTools
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
             Debug.Log("[ArtCatalog] " + list.Count + "개 에셋 등록 완료");
+        }
+
+        static void ClearDontSave(Object asset)
+        {
+            if (asset == null || !EditorUtility.IsPersistent(asset))
+                return;
+            if ((asset.hideFlags & HideFlags.DontSave) == 0)
+                return;
+            asset.hideFlags &= ~HideFlags.DontSave;
+            Debug.Log("[ArtCatalog] DontSave 표시 제거: " + AssetDatabase.GetAssetPath(asset));
         }
 
         static List<string> CollectPaths()

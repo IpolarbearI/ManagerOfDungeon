@@ -2184,7 +2184,6 @@ namespace ManagerOfDungeon
                 font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font != null)
             {
-                font.hideFlags = HideFlags.DontSave;
                 font.RequestCharactersInTexture(
                     "번째구매준비배치완료끌어놓으저장취소상인떠돌이원령의한지뢰벽끈끈이환불재설치슬롯Day방입구코어기사고블린오크웨어울프설계알림고민메뉴코인전투시작점사부터장착가시바닥이유없이화가난다해결다음유대감전략기본공격원거리근거리사거리장비고목활정보용사몬스터선택설치관찰비교종료착용전환행동중함정지형보관함업그레이드기록이전이에게생겼습니다아직없습니다후에생깁니다왼쪽위를눌러하세요의을를AB시연끝났돌아갑니다자동전투조작하지않습니다설치한뒤켜타겟선차와비교하세요준비중입니다사용할수없습니다먼저활을중앙에만abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ▦▲≡▣◆☰◀※♥X<>0123456789:/+%.LvATKHP EXP",
                     32,

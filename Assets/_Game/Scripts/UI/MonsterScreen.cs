@@ -1655,7 +1655,6 @@ namespace ManagerOfDungeon
                 font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font != null)
             {
-                font.hideFlags = HideFlags.DontSave;
                 font.RequestCharactersInTexture(
                     "고블린종족공격력속도이동유대감전략기본전투점사해금이유없이화가나요마왕갑자기무슨있었어머몰라그냥답답하고짜증그래도괜찮아같이있어줄게다음해결책상의고민ABCDEFGHIJKLMNOPQRSTUVWXYZDayEasyIVLvEXP HP<>0123456789.:+ ",
                     32,

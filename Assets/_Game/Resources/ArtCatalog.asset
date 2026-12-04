@@ -1921,6 +1921,21 @@ MonoBehaviour:
     main: {fileID: 2800000, guid: 4d934894898d475a9b1c2afce4405f86, type: 3}
     subAssets:
     - {fileID: 21300000, guid: 4d934894898d475a9b1c2afce4405f86, type: 3}
+  - path: Assets/_Game/InternalAssets/Core.png
+    main: {fileID: 2800000, guid: 6ecd155ea0f06954ab02592563ed7f08, type: 3}
+    subAssets:
+    - {fileID: -7671597976959697636, guid: 6ecd155ea0f06954ab02592563ed7f08, type: 3}
+    - {fileID: -3637644471748950600, guid: 6ecd155ea0f06954ab02592563ed7f08, type: 3}
+    - {fileID: -3334986515298162908, guid: 6ecd155ea0f06954ab02592563ed7f08, type: 3}
+    - {fileID: -2476480405774492896, guid: 6ecd155ea0f06954ab02592563ed7f08, type: 3}
+    - {fileID: 5447440242931325821, guid: 6ecd155ea0f06954ab02592563ed7f08, type: 3}
+    - {fileID: 1170115753450382605, guid: 6ecd155ea0f06954ab02592563ed7f08, type: 3}
+    - {fileID: -5956938092488737198, guid: 6ecd155ea0f06954ab02592563ed7f08, type: 3}
+    - {fileID: 4684391533298346147, guid: 6ecd155ea0f06954ab02592563ed7f08, type: 3}
+  - path: Assets/_Game/InternalAssets/minigame_button_box.png
+    main: {fileID: 2800000, guid: 93006b7f8dbe2c447ad12ab826e2b1cd, type: 3}
+    subAssets:
+    - {fileID: -2050487623316475262, guid: 93006b7f8dbe2c447ad12ab826e2b1cd, type: 3}
   - path: Assets/_Game/InternalAssets/Traps/trap_spike_icon.png
     main: {fileID: 2800000, guid: ba04ab680c8042bb974f5a076a29df0a, type: 3}
     subAssets:
@@ -2306,6 +2321,14 @@ MonoBehaviour:
     main: {fileID: 2800000, guid: 351e635fd25821e4eaf0f600fbb317e1, type: 3}
     subAssets:
     - {fileID: 1029661276091759382, guid: 351e635fd25821e4eaf0f600fbb317e1, type: 3}
+  - path: "Assets/_Game/InternalAssets/\uC6B4\uC601\uAE30\uB85D/log_cell.png"
+    main: {fileID: 2800000, guid: 9aac55f507330a74bbab8b5f0956a9ee, type: 3}
+    subAssets:
+    - {fileID: 1644983427068092415, guid: 9aac55f507330a74bbab8b5f0956a9ee, type: 3}
+  - path: "Assets/_Game/InternalAssets/\uC6B4\uC601\uAE30\uB85D/log_date_cell.png"
+    main: {fileID: 2800000, guid: 65856b8cac9fe8c4886afbad2021c03e, type: 3}
+    subAssets:
+    - {fileID: -762720450158012586, guid: 65856b8cac9fe8c4886afbad2021c03e, type: 3}
   - path: "Assets/_Game/InternalAssets/\uC6B4\uC601\uAE30\uB85D/image 118.png"
     main: {fileID: 2800000, guid: 7ee6bfc8e5a93cc4ba87e08a15b14c44, type: 3}
     subAssets:
@@ -2523,6 +2546,18 @@ MonoBehaviour:
     main: {fileID: 2800000, guid: 199af887e8fc4e9c84196c79797a0a26, type: 3}
     subAssets:
     - {fileID: 21300000, guid: 199af887e8fc4e9c84196c79797a0a26, type: 3}
+  - path: Assets/_Game/InternalAssets/inspect_clean_wide.png
+    main: {fileID: 2800000, guid: 93a2b8c5089c49f8854cfef0651d8042, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: 93a2b8c5089c49f8854cfef0651d8042, type: 3}
+  - path: Assets/_Game/InternalAssets/room_arrow_left.png
+    main: {fileID: 2800000, guid: d14afa44bb18455385d88e0b62db9c3b, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: d14afa44bb18455385d88e0b62db9c3b, type: 3}
+  - path: Assets/_Game/InternalAssets/room_arrow_right.png
+    main: {fileID: 2800000, guid: fc2098f5fef94c668210d61d366df7b6, type: 3}
+    subAssets:
+    - {fileID: 21300000, guid: fc2098f5fef94c668210d61d366df7b6, type: 3}
   - path: Assets/_Game/InternalAssets/inspect_heart.png
     main: {fileID: 2800000, guid: 797048e2a8c940b0914d9033f5372f11, type: 3}
     subAssets:
@@ -2626,18 +2661,144 @@ MonoBehaviour:
     main: {fileID: 2800000, guid: 50f5e5ee128487241b69865136dc2bf1, type: 3}
     subAssets:
     - {fileID: 92625433047143901, guid: 50f5e5ee128487241b69865136dc2bf1, type: 3}
-  - path: Assets/_Game/InternalAssets/dungeon/Daily_background_1.png
-    main: {fileID: 2800000, guid: 47d0f33fe664fa64a8bdc128b928ae58, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uAC80\uC740\uBE75.png"
+    main: {fileID: 2800000, guid: 67925287cbaaf3b47804d36f4a7e2143, type: 3}
     subAssets:
-    - {fileID: 1815957247169664408, guid: 47d0f33fe664fa64a8bdc128b928ae58, type: 3}
-  - path: Assets/_Game/InternalAssets/dungeon/Daily_background_2.png
-    main: {fileID: 2800000, guid: f017d5c97a645b84aacb24e283cbb797, type: 3}
+    - {fileID: 6558006592829064462, guid: 67925287cbaaf3b47804d36f4a7e2143, type: 3}
+    - {fileID: -1808640135686112788, guid: 67925287cbaaf3b47804d36f4a7e2143, type: 3}
+    - {fileID: -7478708604098816417, guid: 67925287cbaaf3b47804d36f4a7e2143, type: 3}
+    - {fileID: 7669187711620394559, guid: 67925287cbaaf3b47804d36f4a7e2143, type: 3}
+    - {fileID: -2803052628927486130, guid: 67925287cbaaf3b47804d36f4a7e2143, type: 3}
+    - {fileID: -8298152284214200011, guid: 67925287cbaaf3b47804d36f4a7e2143, type: 3}
+    - {fileID: 4996712317776181389, guid: 67925287cbaaf3b47804d36f4a7e2143, type: 3}
+    - {fileID: 2852374812836517629, guid: 67925287cbaaf3b47804d36f4a7e2143, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uAC10\uC790\uC218\uD504.png"
+    main: {fileID: 2800000, guid: 12d5767ac5a948f4998bcbc5398b4075, type: 3}
     subAssets:
-    - {fileID: 4290067419247125510, guid: f017d5c97a645b84aacb24e283cbb797, type: 3}
-  - path: Assets/_Game/InternalAssets/dungeon/Daily_background_3.png
-    main: {fileID: 2800000, guid: 4205b63b66d1dd24d8bb81aad8d1ac13, type: 3}
+    - {fileID: 8665059999929608679, guid: 12d5767ac5a948f4998bcbc5398b4075, type: 3}
+    - {fileID: 9091200849197048455, guid: 12d5767ac5a948f4998bcbc5398b4075, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uBC84\uC12F \uC218\uD504.png"
+    main: {fileID: 2800000, guid: e57ba657a1e0e6543a85ee09036e4d09, type: 3}
     subAssets:
-    - {fileID: -2009687971490541666, guid: 4205b63b66d1dd24d8bb81aad8d1ac13, type: 3}
+    - {fileID: 1975192114894656670, guid: e57ba657a1e0e6543a85ee09036e4d09, type: 3}
+    - {fileID: 992606003453493906, guid: e57ba657a1e0e6543a85ee09036e4d09, type: 3}
+    - {fileID: 6852951228989294601, guid: e57ba657a1e0e6543a85ee09036e4d09, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uCE58\uC988.png"
+    main: {fileID: 2800000, guid: 2ffaa7e6bdc3a3f46bd6eef21e8469ba, type: 3}
+    subAssets:
+    - {fileID: -6046797333741770857, guid: 2ffaa7e6bdc3a3f46bd6eef21e8469ba, type: 3}
+    - {fileID: 6262426474173387972, guid: 2ffaa7e6bdc3a3f46bd6eef21e8469ba, type: 3}
+    - {fileID: -7958241342056219699, guid: 2ffaa7e6bdc3a3f46bd6eef21e8469ba, type: 3}
+    - {fileID: -371030860088135300, guid: 2ffaa7e6bdc3a3f46bd6eef21e8469ba, type: 3}
+    - {fileID: 6978916383379137274, guid: 2ffaa7e6bdc3a3f46bd6eef21e8469ba, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uC0B6\uC740 \uB2EC\uAC40.png"
+    main: {fileID: 2800000, guid: f2e96b62c1ffc4445abefb1604d6f4a3, type: 3}
+    subAssets:
+    - {fileID: -2634218644073211383, guid: f2e96b62c1ffc4445abefb1604d6f4a3, type: 3}
+    - {fileID: 6507448516619561838, guid: f2e96b62c1ffc4445abefb1604d6f4a3, type: 3}
+    - {fileID: 3274615986309867731, guid: f2e96b62c1ffc4445abefb1604d6f4a3, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uAD6C\uC6B4 \uB2ED\uB2E4\uB9AC.png"
+    main: {fileID: 2800000, guid: f7a0437cf9aa5f44ab4a53adb4ea1135, type: 3}
+    subAssets:
+    - {fileID: 8224817335879584073, guid: f7a0437cf9aa5f44ab4a53adb4ea1135, type: 3}
+    - {fileID: -185065712484938486, guid: f7a0437cf9aa5f44ab4a53adb4ea1135, type: 3}
+    - {fileID: -4131377527678659125, guid: f7a0437cf9aa5f44ab4a53adb4ea1135, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uD1B5\uAD6C\uC774 \uACE0\uAE30.png"
+    main: {fileID: 2800000, guid: e74667abe89c1524b92061329164c7ca, type: 3}
+    subAssets:
+    - {fileID: 6059306432812566222, guid: e74667abe89c1524b92061329164c7ca, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uC18C\uC2DC\uC9C0.png"
+    main: {fileID: 2800000, guid: 343c45fef8a98ba44b0bf9eb2731bfcb, type: 3}
+    subAssets:
+    - {fileID: -2605181066700312389, guid: 343c45fef8a98ba44b0bf9eb2731bfcb, type: 3}
+    - {fileID: 2936235066627075141, guid: 343c45fef8a98ba44b0bf9eb2731bfcb, type: 3}
+    - {fileID: -6084642451456329299, guid: 343c45fef8a98ba44b0bf9eb2731bfcb, type: 3}
+    - {fileID: 7410545761299633954, guid: 343c45fef8a98ba44b0bf9eb2731bfcb, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uD6C8\uC81C \uACE0\uAE30.png"
+    main: {fileID: 2800000, guid: 631ffa67806a5014c95675b211f2bfd3, type: 3}
+    subAssets:
+    - {fileID: -1791070191549411189, guid: 631ffa67806a5014c95675b211f2bfd3, type: 3}
+    - {fileID: -3709258672544059313, guid: 631ffa67806a5014c95675b211f2bfd3, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uACE0\uAE30\uC2A4\uD29C.png"
+    main: {fileID: 2800000, guid: 0c06de8c920142a41b68bf22f3433efd, type: 3}
+    subAssets:
+    - {fileID: -2339682391550163486, guid: 0c06de8c920142a41b68bf22f3433efd, type: 3}
+    - {fileID: -1930764691547589466, guid: 0c06de8c920142a41b68bf22f3433efd, type: 3}
+    - {fileID: 4285298098360980852, guid: 0c06de8c920142a41b68bf22f3433efd, type: 3}
+    - {fileID: 5353210731033738326, guid: 0c06de8c920142a41b68bf22f3433efd, type: 3}
+    - {fileID: 2937737366534558915, guid: 0c06de8c920142a41b68bf22f3433efd, type: 3}
+    - {fileID: -6986709574555828358, guid: 0c06de8c920142a41b68bf22f3433efd, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uC0DD\uC120\uAD6C\uC774.png"
+    main: {fileID: 2800000, guid: 8f861a856103470479676962935be5f8, type: 3}
+    subAssets:
+    - {fileID: -1128530494361400694, guid: 8f861a856103470479676962935be5f8, type: 3}
+    - {fileID: 457277451386627961, guid: 8f861a856103470479676962935be5f8, type: 3}
+    - {fileID: -2900129175327683666, guid: 8f861a856103470479676962935be5f8, type: 3}
+    - {fileID: 8182546294462258494, guid: 8f861a856103470479676962935be5f8, type: 3}
+    - {fileID: 5640261638338637010, guid: 8f861a856103470479676962935be5f8, type: 3}
+    - {fileID: 7423921354603867271, guid: 8f861a856103470479676962935be5f8, type: 3}
+    - {fileID: -5344001699185861817, guid: 8f861a856103470479676962935be5f8, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uC0DD\uC120 \uC218\uD504.png"
+    main: {fileID: 2800000, guid: af4605ea4f00e904d9947c0a55ef1127, type: 3}
+    subAssets:
+    - {fileID: -6922207032917775228, guid: af4605ea4f00e904d9947c0a55ef1127, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uBC84\uC12F \uAF2C\uCE58.png"
+    main: {fileID: 2800000, guid: b4aab0e23352ff249a252b01ff85a9e7, type: 3}
+    subAssets:
+    - {fileID: 1661205192711985894, guid: b4aab0e23352ff249a252b01ff85a9e7, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uAD6C\uC6B4 \uAC10\uC790.png"
+    main: {fileID: 2800000, guid: 020d08c3e9a11eb4eb80a5dd889bee29, type: 3}
+    subAssets:
+    - {fileID: 8638537001792849783, guid: 020d08c3e9a11eb4eb80a5dd889bee29, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uC0AC\uACFC \uD30C\uC774.png"
+    main: {fileID: 2800000, guid: 8c6bf929467df074e850176456ecdd30, type: 3}
+    subAssets:
+    - {fileID: -39210738271816940, guid: 8c6bf929467df074e850176456ecdd30, type: 3}
+    - {fileID: 6882786306436555227, guid: 8c6bf929467df074e850176456ecdd30, type: 3}
+    - {fileID: -5438069342705929574, guid: 8c6bf929467df074e850176456ecdd30, type: 3}
+    - {fileID: -6007714610350836366, guid: 8c6bf929467df074e850176456ecdd30, type: 3}
+    - {fileID: -5492486901830392610, guid: 8c6bf929467df074e850176456ecdd30, type: 3}
+    - {fileID: 4590526023605607541, guid: 8c6bf929467df074e850176456ecdd30, type: 3}
+    - {fileID: -2377079984108141561, guid: 8c6bf929467df074e850176456ecdd30, type: 3}
+    - {fileID: 8867112209866009217, guid: 8c6bf929467df074e850176456ecdd30, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uAFC0 \uCFE0\uD0A4.png"
+    main: {fileID: 2800000, guid: 2f8d66e34f34dbf41803265d8d96020a, type: 3}
+    subAssets:
+    - {fileID: 6459399926180815772, guid: 2f8d66e34f34dbf41803265d8d96020a, type: 3}
+    - {fileID: 8274836722720297323, guid: 2f8d66e34f34dbf41803265d8d96020a, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uCD08\uCF5C\uB9BF \uCF00\uC774\uD06C.png"
+    main: {fileID: 2800000, guid: cad4f02fc8085ba4ea315ddd127d972f, type: 3}
+    subAssets:
+    - {fileID: 8580452790397448472, guid: cad4f02fc8085ba4ea315ddd127d972f, type: 3}
+    - {fileID: -5806580034581782144, guid: cad4f02fc8085ba4ea315ddd127d972f, type: 3}
+    - {fileID: -7591846084230394439, guid: cad4f02fc8085ba4ea315ddd127d972f, type: 3}
+    - {fileID: 625188981031414108, guid: cad4f02fc8085ba4ea315ddd127d972f, type: 3}
+    - {fileID: 969117764324891466, guid: cad4f02fc8085ba4ea315ddd127d972f, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uC2AC\uB77C\uC784 \uC824\uB9AC.png"
+    main: {fileID: 2800000, guid: f8380dc2d955b904e8df76584d7f5b54, type: 3}
+    subAssets:
+    - {fileID: 5816273616011370373, guid: f8380dc2d955b904e8df76584d7f5b54, type: 3}
+    - {fileID: 9036558382817569472, guid: f8380dc2d955b904e8df76584d7f5b54, type: 3}
+    - {fileID: -3331225423701904773, guid: f8380dc2d955b904e8df76584d7f5b54, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uB9C8\uB825 \uBC84\uC12F \uC2A4\uD29C.png"
+    main: {fileID: 2800000, guid: 70eaa3756fe47b24cb2789cae3e97f12, type: 3}
+    subAssets:
+    - {fileID: 4924313535435385023, guid: 70eaa3756fe47b24cb2789cae3e97f12, type: 3}
+    - {fileID: 4328856474899195602, guid: 70eaa3756fe47b24cb2789cae3e97f12, type: 3}
+    - {fileID: -4906664377162678835, guid: 70eaa3756fe47b24cb2789cae3e97f12, type: 3}
+    - {fileID: -8581293794368808098, guid: 70eaa3756fe47b24cb2789cae3e97f12, type: 3}
+    - {fileID: 7530558985059678931, guid: 70eaa3756fe47b24cb2789cae3e97f12, type: 3}
+    - {fileID: 8508469798973309778, guid: 70eaa3756fe47b24cb2789cae3e97f12, type: 3}
+    - {fileID: -2512871660127878321, guid: 70eaa3756fe47b24cb2789cae3e97f12, type: 3}
+  - path: "Assets/_Game/InternalAssets/food/\uC6A9\uC554 \uB9E4\uC6B4\uD0D5.png"
+    main: {fileID: 2800000, guid: 62451fa3127daba449ff82403d67561f, type: 3}
+    subAssets:
+    - {fileID: 6608774734486670068, guid: 62451fa3127daba449ff82403d67561f, type: 3}
+    - {fileID: -5571988036015932000, guid: 62451fa3127daba449ff82403d67561f, type: 3}
+    - {fileID: 4071804981456108001, guid: 62451fa3127daba449ff82403d67561f, type: 3}
+    - {fileID: 2904556112318380379, guid: 62451fa3127daba449ff82403d67561f, type: 3}
+    - {fileID: -2540476682386690412, guid: 62451fa3127daba449ff82403d67561f, type: 3}
+    - {fileID: 3220284233192898234, guid: 62451fa3127daba449ff82403d67561f, type: 3}
   - path: Assets/_Game/InternalAssets/dungeon/Dungeon_battle_background_1.png
     main: {fileID: 2800000, guid: 8fdbccc08c2b1aa48b9cac832def2432, type: 3}
     subAssets:
@@ -2650,18 +2811,10 @@ MonoBehaviour:
     main: {fileID: 2800000, guid: fa9fc92e39c194844a2fc6d8e96b50c3, type: 3}
     subAssets:
     - {fileID: 4836241893768186357, guid: fa9fc92e39c194844a2fc6d8e96b50c3, type: 3}
-  - path: Assets/_Game/InternalAssets/dungeon/Dungeon_normal_background_1.png.png
-    main: {fileID: 2800000, guid: 6d6ac4d17aafdff43abdc2f5c44ed50e, type: 3}
+  - path: Assets/_Game/InternalAssets/dungeon/Core_Map.png
+    main: {fileID: 2800000, guid: 8e3892d9054bb264690564841dfabf66, type: 3}
     subAssets:
-    - {fileID: 1892395396961271179, guid: 6d6ac4d17aafdff43abdc2f5c44ed50e, type: 3}
-  - path: Assets/_Game/InternalAssets/dungeon/Dungeon_normal_background_2.png.png
-    main: {fileID: 2800000, guid: 8d96ce1d6666055438803a223b78ae24, type: 3}
-    subAssets:
-    - {fileID: -4123436736967628783, guid: 8d96ce1d6666055438803a223b78ae24, type: 3}
-  - path: Assets/_Game/InternalAssets/dungeon/Dungeon_normal_background_3.png.png
-    main: {fileID: 2800000, guid: c1204dee2a5516d4db8c3b4bd1ea626c, type: 3}
-    subAssets:
-    - {fileID: 7213108497787322392, guid: c1204dee2a5516d4db8c3b4bd1ea626c, type: 3}
+    - {fileID: 3461156243284485147, guid: 8e3892d9054bb264690564841dfabf66, type: 3}
   - path: Assets/_Game/InternalAssets/Interaction/goblin_front.png
     main: {fileID: 2800000, guid: 217ab0d25905367488627a1653851ae6, type: 3}
     subAssets:
@@ -2670,6 +2823,129 @@ MonoBehaviour:
     main: {fileID: 2800000, guid: 5f4cd1a760d745bb8f245c1ac3511a8b, type: 3}
     subAssets:
     - {fileID: 21300000, guid: 5f4cd1a760d745bb8f245c1ac3511a8b, type: 3}
+  - path: Assets/_Game/InternalAssets/MonsterInteraction/goblin_happy.png
+    main: {fileID: 2800000, guid: 1972529c2c9aad746970851fa7bbc972, type: 3}
+    subAssets:
+    - {fileID: -8699939929529303271, guid: 1972529c2c9aad746970851fa7bbc972, type: 3}
+    - {fileID: 6433360424975634013, guid: 1972529c2c9aad746970851fa7bbc972, type: 3}
+    - {fileID: -3078751199967837987, guid: 1972529c2c9aad746970851fa7bbc972, type: 3}
+    - {fileID: -4223218538324321608, guid: 1972529c2c9aad746970851fa7bbc972, type: 3}
+  - path: Assets/_Game/InternalAssets/MonsterInteraction/goblin_sad.png
+    main: {fileID: 2800000, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    subAssets:
+    - {fileID: 561080726051652059, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: 5872433113571966078, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: -2971513137343688137, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: -3002165705984782059, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: 2419435321164973869, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: 7577861281442410979, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: -3333963895279309844, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: -3569312710485643172, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: 564034652852259494, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: -7284436119591345213, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: -2231906355126818675, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: -7942206491429413174, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: -6717756626807200103, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: 9220788407421661429, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: 6957509202499588530, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: -925228718029907456, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: 9011380689498109910, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: -6644004661286953117, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: 1389600301804718538, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: -3092329312745220526, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: -3320423441850788177, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: -8612371803158362115, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+    - {fileID: -8755009744798734662, guid: f8d9a9dc8da738549a7916921be004b9, type: 3}
+  - path: Assets/_Game/InternalAssets/MonsterInteraction/goblin_angry.png
+    main: {fileID: 2800000, guid: 6b965d6c07a9fb84587110e808c91bb5, type: 3}
+    subAssets:
+    - {fileID: -5430487540615439039, guid: 6b965d6c07a9fb84587110e808c91bb5, type: 3}
+    - {fileID: 2176859798854503745, guid: 6b965d6c07a9fb84587110e808c91bb5, type: 3}
+    - {fileID: -2549911437514670979, guid: 6b965d6c07a9fb84587110e808c91bb5, type: 3}
+    - {fileID: -4022374883459684384, guid: 6b965d6c07a9fb84587110e808c91bb5, type: 3}
+    - {fileID: -1592539698051981362, guid: 6b965d6c07a9fb84587110e808c91bb5, type: 3}
+    - {fileID: -1333282090222285808, guid: 6b965d6c07a9fb84587110e808c91bb5, type: 3}
+    - {fileID: -935515622582382325, guid: 6b965d6c07a9fb84587110e808c91bb5, type: 3}
+    - {fileID: 8034334504628507192, guid: 6b965d6c07a9fb84587110e808c91bb5, type: 3}
+    - {fileID: 1367960058146191355, guid: 6b965d6c07a9fb84587110e808c91bb5, type: 3}
+    - {fileID: 2423202568222695290, guid: 6b965d6c07a9fb84587110e808c91bb5, type: 3}
+  - path: Assets/_Game/InternalAssets/MonsterInteraction/Ork_normal.png
+    main: {fileID: 2800000, guid: 21ef92cc7a69df64390deadd613dd360, type: 3}
+    subAssets:
+    - {fileID: 8198990615699407971, guid: 21ef92cc7a69df64390deadd613dd360, type: 3}
+    - {fileID: -4679228993146644893, guid: 21ef92cc7a69df64390deadd613dd360, type: 3}
+  - path: Assets/_Game/InternalAssets/MonsterInteraction/Ork_happy.png
+    main: {fileID: 2800000, guid: 728cc4744eabfc0419ff92b110f37d83, type: 3}
+    subAssets:
+    - {fileID: -3806605944805106774, guid: 728cc4744eabfc0419ff92b110f37d83, type: 3}
+    - {fileID: -8843665730780552460, guid: 728cc4744eabfc0419ff92b110f37d83, type: 3}
+    - {fileID: 7991067639610691522, guid: 728cc4744eabfc0419ff92b110f37d83, type: 3}
+    - {fileID: 5921681706856034313, guid: 728cc4744eabfc0419ff92b110f37d83, type: 3}
+    - {fileID: 1729229529605668821, guid: 728cc4744eabfc0419ff92b110f37d83, type: 3}
+    - {fileID: 611513632603118038, guid: 728cc4744eabfc0419ff92b110f37d83, type: 3}
+  - path: Assets/_Game/InternalAssets/MonsterInteraction/Ork_sad.png
+    main: {fileID: 2800000, guid: b1ad3be7a9664154eb462f74e18b3913, type: 3}
+    subAssets:
+    - {fileID: -3868083821889388708, guid: b1ad3be7a9664154eb462f74e18b3913, type: 3}
+    - {fileID: -5413957782202333293, guid: b1ad3be7a9664154eb462f74e18b3913, type: 3}
+    - {fileID: 4436502973979200797, guid: b1ad3be7a9664154eb462f74e18b3913, type: 3}
+    - {fileID: 1198474397654052518, guid: b1ad3be7a9664154eb462f74e18b3913, type: 3}
+    - {fileID: -5182624012240227135, guid: b1ad3be7a9664154eb462f74e18b3913, type: 3}
+    - {fileID: 3557825076291344614, guid: b1ad3be7a9664154eb462f74e18b3913, type: 3}
+    - {fileID: 4300424383595205889, guid: b1ad3be7a9664154eb462f74e18b3913, type: 3}
+    - {fileID: 2978347584953046410, guid: b1ad3be7a9664154eb462f74e18b3913, type: 3}
+    - {fileID: 6388938335956860905, guid: b1ad3be7a9664154eb462f74e18b3913, type: 3}
+    - {fileID: 5385376022575110149, guid: b1ad3be7a9664154eb462f74e18b3913, type: 3}
+    - {fileID: -5385212217137353929, guid: b1ad3be7a9664154eb462f74e18b3913, type: 3}
+    - {fileID: -516039099514669199, guid: b1ad3be7a9664154eb462f74e18b3913, type: 3}
+    - {fileID: -8609181631753043891, guid: b1ad3be7a9664154eb462f74e18b3913, type: 3}
+  - path: Assets/_Game/InternalAssets/MonsterInteraction/Ork_argry.png
+    main: {fileID: 2800000, guid: c61caf75a3b8f314790bf42d7b9538f4, type: 3}
+    subAssets:
+    - {fileID: -8006668289613701511, guid: c61caf75a3b8f314790bf42d7b9538f4, type: 3}
+  - path: Assets/_Game/InternalAssets/MonsterInteraction/Werewolf_normal.png
+    main: {fileID: 2800000, guid: 6ee039ef80319944da892b0bad172352, type: 3}
+    subAssets:
+    - {fileID: 2780915771433493848, guid: 6ee039ef80319944da892b0bad172352, type: 3}
+    - {fileID: 870738767946818679, guid: 6ee039ef80319944da892b0bad172352, type: 3}
+    - {fileID: -1114514193746033091, guid: 6ee039ef80319944da892b0bad172352, type: 3}
+    - {fileID: 305457279423422010, guid: 6ee039ef80319944da892b0bad172352, type: 3}
+  - path: Assets/_Game/InternalAssets/MonsterInteraction/Werewolf_happy.png
+    main: {fileID: 2800000, guid: 6ddedc7cedd823249b185bfd5ccec528, type: 3}
+    subAssets:
+    - {fileID: 9217425341080151272, guid: 6ddedc7cedd823249b185bfd5ccec528, type: 3}
+    - {fileID: -1076352258588619920, guid: 6ddedc7cedd823249b185bfd5ccec528, type: 3}
+    - {fileID: -2674433272729005331, guid: 6ddedc7cedd823249b185bfd5ccec528, type: 3}
+    - {fileID: -5525373158183431161, guid: 6ddedc7cedd823249b185bfd5ccec528, type: 3}
+    - {fileID: -7118715655552726711, guid: 6ddedc7cedd823249b185bfd5ccec528, type: 3}
+    - {fileID: 5535322836318944282, guid: 6ddedc7cedd823249b185bfd5ccec528, type: 3}
+    - {fileID: -2024528092734083741, guid: 6ddedc7cedd823249b185bfd5ccec528, type: 3}
+    - {fileID: 8789782435173475519, guid: 6ddedc7cedd823249b185bfd5ccec528, type: 3}
+    - {fileID: 1247308086108452929, guid: 6ddedc7cedd823249b185bfd5ccec528, type: 3}
+    - {fileID: 9027597779411588842, guid: 6ddedc7cedd823249b185bfd5ccec528, type: 3}
+    - {fileID: 2938957385635322409, guid: 6ddedc7cedd823249b185bfd5ccec528, type: 3}
+    - {fileID: -6045273408617228581, guid: 6ddedc7cedd823249b185bfd5ccec528, type: 3}
+    - {fileID: -3877913421500697784, guid: 6ddedc7cedd823249b185bfd5ccec528, type: 3}
+    - {fileID: -7231144961417631954, guid: 6ddedc7cedd823249b185bfd5ccec528, type: 3}
+  - path: Assets/_Game/InternalAssets/MonsterInteraction/Werewolf_sad.png
+    main: {fileID: 2800000, guid: ee9aa508792553d4c9d4c4b592463733, type: 3}
+    subAssets:
+    - {fileID: 3300004159843363593, guid: ee9aa508792553d4c9d4c4b592463733, type: 3}
+    - {fileID: -7127091052839839622, guid: ee9aa508792553d4c9d4c4b592463733, type: 3}
+    - {fileID: -5464240946651586672, guid: ee9aa508792553d4c9d4c4b592463733, type: 3}
+    - {fileID: 3516940025801281188, guid: ee9aa508792553d4c9d4c4b592463733, type: 3}
+    - {fileID: 4855595814687425560, guid: ee9aa508792553d4c9d4c4b592463733, type: 3}
+    - {fileID: -7577258897029728439, guid: ee9aa508792553d4c9d4c4b592463733, type: 3}
+    - {fileID: -2555876844832605141, guid: ee9aa508792553d4c9d4c4b592463733, type: 3}
+    - {fileID: 6185132573049463212, guid: ee9aa508792553d4c9d4c4b592463733, type: 3}
+    - {fileID: 8577809059231888463, guid: ee9aa508792553d4c9d4c4b592463733, type: 3}
+    - {fileID: -141918811738273818, guid: ee9aa508792553d4c9d4c4b592463733, type: 3}
+    - {fileID: -8017251442528926107, guid: ee9aa508792553d4c9d4c4b592463733, type: 3}
+    - {fileID: 4836295754992964883, guid: ee9aa508792553d4c9d4c4b592463733, type: 3}
+  - path: Assets/_Game/InternalAssets/MonsterInteraction/Werewolf_argry.png
+    main: {fileID: 2800000, guid: 31c9aa1a838138941a9d8b3dbe8df5e0, type: 3}
+    subAssets:
+    - {fileID: 7050621037951821622, guid: 31c9aa1a838138941a9d8b3dbe8df5e0, type: 3}
   - path: Assets/_Game/InternalAssets/merchant/image 194.png
     main: {fileID: 2800000, guid: e8d51d60a03e9f943b14b6fa75d20c54, type: 3}
     subAssets:
@@ -2830,6 +3106,14 @@ MonoBehaviour:
     main: {fileID: 2800000, guid: 240f0c6a8a89797448f28f1fa6866c92, type: 3}
     subAssets:
     - {fileID: 4325122780023628033, guid: 240f0c6a8a89797448f28f1fa6866c92, type: 3}
+  - path: "Assets/_Game/InternalAssets/carriage/\uC815\uAC08\uD55C \uBCF4\uB78F\uBE5B \uB300\uD615 \uB9C8\uCC28-1.png"
+    main: {fileID: 2800000, guid: 301e60c2f700fd14aa9062f637fa1205, type: 3}
+    subAssets:
+    - {fileID: 4462761511914338122, guid: 301e60c2f700fd14aa9062f637fa1205, type: 3}
+  - path: "Assets/_Game/InternalAssets/carriage/\uC815\uAC08\uD55C \uC232\uBE5B \uB300\uD615 \uB36E\uAC1C \uB9C8\uCC28-2.png"
+    main: {fileID: 2800000, guid: c4c9bc26d1f769849b66198ef6f203ad, type: 3}
+    subAssets:
+    - {fileID: 8972636549351768121, guid: c4c9bc26d1f769849b66198ef6f203ad, type: 3}
   - path: Assets/_Game/InternalAssets/Manager of Dungeon (5)/Frame 103.png
     main: {fileID: 2800000, guid: ea1781882cc7d5143b75a58eb20e0c5f, type: 3}
     subAssets:
@@ -2871,11 +3155,14 @@ MonoBehaviour:
     main: {fileID: 2800000, guid: d400de8312456d94b9e46eefeefbf375, type: 3}
     subAssets:
     - {fileID: -6567766516238142780, guid: d400de8312456d94b9e46eefeefbf375, type: 3}
-  - path: Assets/_Game/Audio/Music/dungeon.mp3
-    main: {fileID: 8300000, guid: eb710737e4500744296e93995310a496, type: 3}
+  - path: Assets/_Game/Audio/Music/MainTheme.mp3
+    main: {fileID: 8300000, guid: 1f7de2d07212af3448998a9b961f57b2, type: 3}
     subAssets: []
-  - path: Assets/_Game/Audio/Music/battle.mp3
+  - path: Assets/_Game/Audio/Music/Battle.mp3
     main: {fileID: 8300000, guid: 80e699f63024bc54391ff81bf73f9d45, type: 3}
+    subAssets: []
+  - path: Assets/_Game/Audio/Music/MiniGame.mp3
+    main: {fileID: 8300000, guid: c3624285932a0644586150466766d831, type: 3}
     subAssets: []
   - path: Assets/_Game/Fonts/Galmuri11.ttf
     main: {fileID: 12800000, guid: f001a71c8d1910645b29432696910385, type: 3}

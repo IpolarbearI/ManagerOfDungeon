@@ -28,6 +28,7 @@ namespace ManagerOfDungeon
 
         Font _font;
         StorageView _storageView;
+        OpsLogView _logView;
         Sprite _squareSprite;
         Sprite _circleSprite;
         bool _demoBound;
@@ -1268,6 +1269,14 @@ namespace ManagerOfDungeon
             _host?.CancelSpikePlacement();
             _host?.ClearSelection();
             RefreshDesignDock();
+
+            // 운영 기록(용사 침입 · 상인 방문)으로 표를 다시 그린다 (2026-12-04)
+            if (Application.isPlaying)
+            {
+                if (_logView == null)
+                    _logView = new OpsLogView();
+                _logView.Show(FindUi("LogPanel/Window"), _font, GameSession.Current);
+            }
         }
 
         void CloseLog()

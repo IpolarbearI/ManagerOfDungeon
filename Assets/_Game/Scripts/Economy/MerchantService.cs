@@ -100,6 +100,7 @@ namespace ManagerOfDungeon
             // 늦게 도착한 경우(전투 뒤 등)에도 3시간은 머문다
             m.leaveMinute = System.Math.Min(System.Math.Max(m.leaveMinute, state.clockMinutes + BalanceConfig.MerchantStayMinutes), BalanceConfig.DayEndMinute);
             BuildStock(state);
+            OpsLog.BeginMerchant(state);
             state.AddLog($"떠돌이 상인이 찾아왔습니다. {GameClock.Format(m.leaveMinute)}까지 머뭅니다.");
         }
 
@@ -111,6 +112,7 @@ namespace ManagerOfDungeon
             m.present = false;
             m.doneToday = true;
             m.stock.Clear();
+            OpsLog.EndMerchant(state);
             if (!string.IsNullOrEmpty(reason))
                 state.AddLog(reason);
         }
@@ -187,6 +189,7 @@ namespace ManagerOfDungeon
             }
 
             state.sol -= slot.price;
+            OpsLog.Merchant(state, 0, slot.price);
             slot.sold = true;
             if (slot.category == CatMonster)
             {
@@ -343,6 +346,7 @@ namespace ManagerOfDungeon
             ReturnEquipment(state, monster);
             state.monsters.Remove(monster);
             state.sol += price;
+            OpsLog.Merchant(state, price, 0);
             M(state).soldMonster = true;
             message = $"{Josa.Eul(monster.name)} 상인에게 보냈습니다 (+{price}솔)";
             state.AddLog(message);
@@ -367,6 +371,7 @@ namespace ManagerOfDungeon
             int price = ItemBuyback(id);
             state.inventory.RemoveAt(inventoryIndex);
             state.sol += price;
+            OpsLog.Merchant(state, price, 0);
             var def = GameDefs.GetEquipment(id);
             message = $"{(def != null ? def.DisplayName : id)} 판매 (+{price}솔)";
             state.AddLog(message);

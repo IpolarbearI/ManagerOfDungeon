@@ -44,6 +44,8 @@ namespace ManagerOfDungeon
         public InvasionState invasion = new InvasionState();
         public MerchantState merchant = new MerchantState();
         public List<string> log = new List<string>();
+        /// <summary>운영 기록 창(용사 침입 · 상인 방문, 최대 30줄). OpsLog로만 바꾼다. (2026-12-04)</summary>
+        public List<OpsLogEntry> opsLog = new List<OpsLogEntry>();
         /// <summary>편지함(상단 편지 아이콘)에 뜨는 이벤트. GameEventLog로만 넣는다.</summary>
         public List<GameEventEntry> events = new List<GameEventEntry>();
         /// <summary>지금 쓰는 방: 0 = 기본 방(_1) · 1 = _2 방 · 2 = _3 방 (RoomLayout).</summary>

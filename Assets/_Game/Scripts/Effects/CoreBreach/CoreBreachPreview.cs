@@ -119,8 +119,8 @@ namespace ManagerOfDungeon
             for (int i = 0; i < HeroJobs.Length; i++)
             {
                 float lane = (i - 1) * 0.9f;
-                // 왼쪽 통로 밖에서 들어온다
-                var start = WithCoreMap ? RoomLayout.ToWorld(cam, -0.04f - i * 0.05f, CoreFraction.y) + new Vector3(0f, lane * 0.3f, 0f)
+                // 왼쪽 통로 안쪽에서 나와 코어로 걸어간다 (게임의 코어 방과 같은 자리)
+                var start = WithCoreMap ? RoomLayout.ToWorld(cam, CombatDirector.CoreHeroStartX - i * 0.045f, CombatDirector.CoreHeroLaneY) + new Vector3(0f, lane * 0.3f, 0f)
                     : new Vector3(-9.5f - i * 0.8f, corePos.y + lane, 0f);
                 var spot = new Vector3(corePos.x - half - 0.6f, corePos.y + lane, 0f);
                 var view = GoblinView.SpawnHero(transform, start, HeroJobs[i]);

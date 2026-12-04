@@ -71,6 +71,7 @@ namespace ManagerOfDungeon
             var state = GameSession.Current;
             if (state == null || state.gameOver)
                 return;
+            RefreshFace();
             if (_unlockPopup.IsOpen)
                 return;   // 전략 해금 팝업을 보는 동안은 시간이 흐르지 않는다
 
@@ -379,6 +380,72 @@ namespace ManagerOfDungeon
         // 웨어울프: 픽셀 전신(32×30 틀)을 크게. 발은 책상(윗면 y≈338) 뒤로 들어가고 머리는 상단 바 아래.
         static readonly Vector2 WerewolfPortraitPos = new Vector2(0f, 250f);
         static readonly Vector2 WerewolfPortraitSize = new Vector2(720f, 675f);
+        // 웨어울프 표정 그림(1024×1536 전신): 머리가 상단 바 아래에 오도록
+        static readonly Vector2 WerewolfFacePos = new Vector2(0f, 150f);
+        static readonly Vector2 WerewolfFaceSize = new Vector2(600f, 900f);
+
+        // ── 표정 (2026-12-05) ──
+        // 기본: 고민이 있으면 고민 주제에 맞는 표정(01 선물 · 02 친해지고 싶다 · 04 아픔 = 슬픔, 03 다툼 · 05 이유 없는 화 = 화남), 없으면 보통.
+        // 반응: 음식 선물은 대사가 나오는 동안 선물 표정(기쁨 · 보통 · 울상)을 유지하고 끝난 뒤 ReactionSeconds 동안 더 보여 준다.
+        //       고민을 해결하면 ReactionSeconds 동안 기쁨. 그 뒤 기본 표정으로 돌아간다.
+        const float ReactionSeconds = 4f;
+        MonsterFace _reactionFace = MonsterFace.Normal;
+        bool _reactionHold;
+        float _reactionUntil = -1f;
+        MonsterFace _appliedFace = MonsterFace.Normal;
+
+        MonsterFace CurrentFace()
+        {
+            if (_gameMonster == null)
+                return MonsterFace.Normal;
+            if (_reactionHold || Time.unscaledTime < _reactionUntil)
+                return _reactionFace;
+            return _gameMonster.hasWorry ? WorryFace(_gameMonster.worryTopicId) : MonsterFace.Normal;
+        }
+
+        static MonsterFace WorryFace(string topicId)
+        {
+            switch (topicId)
+            {
+                case WorryCatalog.Worry03:
+                case WorryCatalog.Worry05:
+                    return MonsterFace.Angry;
+                default:
+                    return MonsterFace.Sad;
+            }
+        }
+
+        static MonsterFace FoodFace(FoodMood mood)
+        {
+            return mood == FoodMood.Happy ? MonsterFace.Happy : mood == FoodMood.Sad ? MonsterFace.Sad : MonsterFace.Normal;
+        }
+
+        void HoldReaction(MonsterFace face)
+        {
+            _reactionFace = face;
+            _reactionHold = true;
+            _reactionUntil = -1f;
+            RefreshFace();
+        }
+
+        void ReleaseReaction(MonsterFace face, float seconds)
+        {
+            _reactionFace = face;
+            _reactionHold = false;
+            _reactionUntil = seconds > 0f ? Time.unscaledTime + seconds : -1f;
+            RefreshFace();
+        }
+
+        /// <summary>표정이 바뀌었으면 그림만 다시 건다 (매 프레임 확인).</summary>
+        void RefreshFace()
+        {
+            if (_gameMonster == null)
+                return;
+            if (_reactionUntil > 0f && Time.unscaledTime >= _reactionUntil)
+                _reactionUntil = -1f;
+            if (CurrentFace() != _appliedFace)
+                ApplySpeciesPortrait(_gameMonster.speciesId);
+        }
 
         /// <summary>
         /// 종족별 교감 화면 그림. 고블린 = 전용 전신 그림, 오크 = 팩 초상화 흉상,
@@ -391,8 +458,21 @@ namespace ManagerOfDungeon
             Vector2 pos = GoblinPortraitPos;
             Vector2 size = GoblinPortraitSize;
             Sprite[] frames = null;
+            var face = CurrentFace();
+            _appliedFace = face;
+            var faceSprite = PackAssets.MonsterFaceSprite(speciesId, face);
 
-            if (string.IsNullOrEmpty(speciesId) || GameDefs.IsGoblin(speciesId))
+            if (faceSprite != null)
+            {
+                // 표정 그림(MonsterInteraction): 고블린 · 오크는 같은 1199×1312 전신 틀, 웨어울프는 1024×1536 전신
+                sprite = faceSprite;
+                if (speciesId == GameDefs.Werewolf)
+                {
+                    pos = WerewolfFacePos;
+                    size = WerewolfFaceSize;
+                }
+            }
+            else if (string.IsNullOrEmpty(speciesId) || GameDefs.IsGoblin(speciesId))
             {
                 sprite = PackAssets.GoblinFront();
             }
@@ -841,6 +921,7 @@ namespace ManagerOfDungeon
             _llmCts = new System.Threading.CancellationTokenSource();
             var token = _llmCts.Token;
             _giftFoodId = foodId;
+            HoldReaction(FoodFace(preview.Mood));   // 선물 대사 동안 선물 표정
             var request = _communion.GiveFoodGiftAsync(new CommunionRequest(profile, _gameMonster.CreateBond(), CommunionKind.Gift,
                 topic, string.Empty, state.day, state.monsters.Count - 1), title, preview.Exp, token);
 
@@ -876,6 +957,7 @@ namespace ManagerOfDungeon
             else
             {
                 _giftFoodId = null;
+                ReleaseReaction(MonsterFace.Normal, 0f);
                 _gameLines = new[] { new DialogueLine(_gameMonster.name, result != null && !string.IsNullOrEmpty(result.Error) ? result.Error : "지금은 선물을 받을 수 없어요.") };
                 _gameExp = 0;
             }
@@ -885,7 +967,7 @@ namespace ManagerOfDungeon
             RefreshGameUi();
         }
 
-        /// <summary>선물 후 표정 (기쁨 / 일반 / 울상) · EXP를 몬스터 위에 잠깐 띄운다. 표정 그림이 없어 글자로 대신한다.</summary>
+        /// <summary>선물 후 반응 글자 · EXP를 몬스터 위에 잠깐 띄운다. 표정 자체는 그림(MonsterInteraction)으로 바뀐다.</summary>
         void ShowMoodBubble(FoodGiftResult gift)
         {
             var canvas = FindUi(null);
@@ -941,6 +1023,7 @@ namespace ManagerOfDungeon
                     {
                         _gameMonster.hasWorry = false;
                         _gameMonster.worryTopicId = string.Empty;
+                        ReleaseReaction(MonsterFace.Happy, ReactionSeconds);   // 고민 해결: 잠깐 기쁨
                     }
                 }
 
@@ -965,6 +1048,8 @@ namespace ManagerOfDungeon
                 }
 
                 // 음식 선물: 정상 완료일 때만 음식 1개 소비 · 선호 음식 기록 · 오늘 선물 완료 (준비 대사로 나왔어도 똑같이)
+                if (pending.Kind == CommunionKind.Gift)
+                    ReleaseReaction(_reactionFace, applied ? ReactionSeconds : 0f);   // 선물 표정을 조금 더 보여 주고 기본으로
                 if (pending.Kind == CommunionKind.Gift && !string.IsNullOrEmpty(_giftFoodId))
                 {
                     if (applied)

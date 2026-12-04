@@ -564,7 +564,30 @@ namespace ManagerOfDungeon
             RoomExitReady = false;
             _exiting = false;
             StageHeroEntrance();
+            StageCoreEntrance();
             return _core;
+        }
+
+        // 코어 방에서 용사 파티가 나타나는 곳 (2026-12-04): 화면 왼쪽 끝 밖이 아니라 통로 안쪽에서 나와
+        // 방 가운데 쪽으로 조금 더 들어온다. 세로는 코어 · 통로 높이(0.52)에 맞춘다.
+        public const float CoreHeroStartX = 0.08f;
+        public const float CoreHeroEntryX = 0.24f;
+        public const float CoreHeroLaneY = 0.52f;
+
+        void StageCoreEntrance()
+        {
+            int heroIndex = 0;
+            for (int i = 0; i < _units.Count; i++)
+            {
+                var unit = _units[i];
+                if (unit == null || unit.Team != CombatTeam.Attacker || !unit.IsAlive)
+                    continue;
+                int index = heroIndex++;
+                float lane = CoreHeroLaneY + ((index % 3) - 1) * 0.03f;
+                unit.transform.position = ViewportToWorld(CoreHeroStartX - index * HeroFileGap, lane);
+                unit.SetEntryPoint(ViewportToWorld(CoreHeroEntryX, lane));
+                unit.EntranceMove(Vector3.right);
+            }
         }
 
         /// <summary>코어 방에 들어온 살아 있는 용사들.</summary>

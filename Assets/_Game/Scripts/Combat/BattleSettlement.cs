@@ -138,6 +138,7 @@ namespace ManagerOfDungeon
                     trap.used = true;
             }
 
+            int solBeforeReinstall = state.sol;
             report.TrapsReinstalled = TrapService.AutoReinstall(state, out int failed);
             report.TrapsReinstallFailed = failed;
             if (report.TrapsReinstalled > 0)
@@ -147,6 +148,9 @@ namespace ManagerOfDungeon
 
             state.invasion.lastInvasionDay = state.day;
             state.invasion.todayTriggered = true;
+
+            // 운영 기록: 획득 = 전리품, 손실 = 함정 자동 재설치비 (2026-12-04)
+            OpsLog.Add(state, OpsLog.KindInvasion, report.SolReward, solBeforeReinstall - state.sol);
 
             for (int i = 0; i < report.Lines.Count; i++)
                 state.AddLog(report.Lines[i]);

@@ -194,6 +194,12 @@ namespace ManagerOfDungeon
             "Assets/_Game/InternalAssets/운영기록/image 83.png";
         public const string UiLogThumb =
             "Assets/_Game/InternalAssets/운영기록/image 84.png";
+        /// <summary>운영 기록 표의 빈 칸 하나 (Frame 79에서 잘라 글자를 지운 것, 9-slice 테두리 8px).</summary>
+        public const string UiLogCell =
+            "Assets/_Game/InternalAssets/운영기록/log_cell.png";
+        /// <summary>운영 기록 표의 날짜 칸 (작은 네모 + 날짜 칸, Frame 79에서 잘라 글자를 지운 것, 175×40 그대로 씀).</summary>
+        public const string UiLogDateCell =
+            "Assets/_Game/InternalAssets/운영기록/log_date_cell.png";
         public const string UiLogIcon =
             "Assets/_Game/InternalAssets/운영기록/image 118.png";
         public const string UiLogClose =
@@ -382,6 +388,70 @@ namespace ManagerOfDungeon
         /// <summary>교감 화면 오크 흉상: Fantasy Mega Pack Portraits/orc.png에서 배경을 지우고 4배 확대한 그림.</summary>
         public const string UiOrcFront =
             "Assets/_Game/InternalAssets/Interaction/orc_front.png";
+        // ── 교감 화면 몬스터 표정 (InternalAssets/MonsterInteraction, 2026-12-05) ──
+        // 고블린 기본 표정은 예전 goblin_front.png. 오크 · 웨어울프 파일 이름의 'argry'는 원본 그대로.
+        const string FaceDir = "Assets/_Game/InternalAssets/MonsterInteraction/";
+        public const string FaceGoblinHappy = FaceDir + "goblin_happy.png";
+        public const string FaceGoblinSad = FaceDir + "goblin_sad.png";
+        public const string FaceGoblinAngry = FaceDir + "goblin_angry.png";
+        public const string FaceOrcNormal = FaceDir + "Ork_normal.png";
+        public const string FaceOrcHappy = FaceDir + "Ork_happy.png";
+        public const string FaceOrcSad = FaceDir + "Ork_sad.png";
+        public const string FaceOrcAngry = FaceDir + "Ork_argry.png";
+        public const string FaceWerewolfNormal = FaceDir + "Werewolf_normal.png";
+        public const string FaceWerewolfHappy = FaceDir + "Werewolf_happy.png";
+        public const string FaceWerewolfSad = FaceDir + "Werewolf_sad.png";
+        public const string FaceWerewolfAngry = FaceDir + "Werewolf_argry.png";
+
+        /// <summary>종족 · 표정별 교감 화면 전신 그림 경로. 그 종족 그림이 없으면 null.</summary>
+        public static string MonsterFacePath(string speciesId, MonsterFace face)
+        {
+            if (string.IsNullOrEmpty(speciesId) || GameDefs.IsGoblin(speciesId))
+            {
+                switch (face)
+                {
+                    case MonsterFace.Happy: return FaceGoblinHappy;
+                    case MonsterFace.Sad: return FaceGoblinSad;
+                    case MonsterFace.Angry: return FaceGoblinAngry;
+                    default: return UiGoblinFront;
+                }
+            }
+            if (speciesId == GameDefs.Orc)
+            {
+                switch (face)
+                {
+                    case MonsterFace.Happy: return FaceOrcHappy;
+                    case MonsterFace.Sad: return FaceOrcSad;
+                    case MonsterFace.Angry: return FaceOrcAngry;
+                    default: return FaceOrcNormal;
+                }
+            }
+            if (speciesId == GameDefs.Werewolf)
+            {
+                switch (face)
+                {
+                    case MonsterFace.Happy: return FaceWerewolfHappy;
+                    case MonsterFace.Sad: return FaceWerewolfSad;
+                    case MonsterFace.Angry: return FaceWerewolfAngry;
+                    default: return FaceWerewolfNormal;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>표정 그림. 그 표정이 없으면 기본 표정, 그것도 없으면 null.</summary>
+        public static Sprite MonsterFaceSprite(string speciesId, MonsterFace face)
+        {
+            string path = MonsterFacePath(speciesId, face);
+            var sprite = string.IsNullOrEmpty(path) ? null : TitleSprite(path);
+            if (sprite == null && face != MonsterFace.Normal)
+            {
+                path = MonsterFacePath(speciesId, MonsterFace.Normal);
+                sprite = string.IsNullOrEmpty(path) ? null : TitleSprite(path);
+            }
+            return sprite;
+        }
+
         // ── 상인 몬스터 구매창 (InternalAssets/merchant, Figma 2191×1232 기준 조각) ──
         public const string ShopBackground = "Assets/_Game/InternalAssets/merchant/image 194.png";
         /// <summary>상단 바(남은 체류 · 솔 · 돌아가기)에서 숫자를 지운 판. 숫자는 코드가 그린다.</summary>
@@ -573,6 +643,35 @@ namespace ManagerOfDungeon
         public static Sprite LogScroll() => CacheFull(ref _logScroll, UiLogScroll);
         public static Sprite LogThumb() => CacheFull(ref _logThumb, UiLogThumb);
         public static Sprite LogIcon() => CacheFull(ref _logIcon, UiLogIcon);
+        static Sprite _logCell;
+        /// <summary>운영 기록 칸 (9-slice, 점 필터). Image.Type.Sliced로 쓴다.</summary>
+        public static Sprite LogCell()
+        {
+            if (_logCell == null)
+            {
+                var tex = LoadTexture(UiLogCell);
+                if (tex != null)
+                {
+                    tex.filterMode = FilterMode.Point;
+                    _logCell = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f),
+                        100f, 0, SpriteMeshType.FullRect, new Vector4(8f, 8f, 8f, 8f));
+                }
+            }
+            return _logCell;
+        }
+        static Sprite _logDateCell;
+        /// <summary>운영 기록 날짜 칸 (점 필터).</summary>
+        public static Sprite LogDateCell()
+        {
+            if (_logDateCell == null)
+            {
+                var tex = LoadTexture(UiLogDateCell);
+                if (tex != null)
+                    tex.filterMode = FilterMode.Point;
+                _logDateCell = LoadFullSprite(UiLogDateCell);
+            }
+            return _logDateCell;
+        }
         public static Sprite LogClose() => CacheFull(ref _logClose, UiLogClose);
         public static Sprite LobbyLogo() => CacheFull(ref _lobbyLogo, UiLobbyLogo);
         /// <summary>지금 씬 · 지금 방의 배경 (RoomBackground).</summary>

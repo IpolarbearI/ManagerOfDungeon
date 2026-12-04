@@ -252,12 +252,35 @@ namespace ManagerOfDungeon
 
         void BindButtons()
         {
-            // TODO: 기획서의 별도 튜토리얼 씬(고블린1 vs 전사1)이 생기기 전까지 A1 쇼케이스를 연결
-            Bind("튜토리얼", StartShowcase);
+            // 튜토리얼은 빼는 쪽으로 검토 중이라 버튼만 남기고 비활성 (2026-12-05). 다시 쓰려면 아래 줄을 Bind("튜토리얼", StartShowcase)로.
+            DisableButton("튜토리얼");
             Bind("새 게임", OpenNewGameSlots);
             Bind("이어하기", OpenContinueSlots);
             Bind("환경설정", OpenSettings);
             Bind("종료", Quit);
+        }
+
+        /// <summary>메뉴 버튼을 누를 수 없게 하고 어둡게 보인다(마우스를 올려도 커지지 않음).</summary>
+        void DisableButton(string buttonName)
+        {
+            var child = transform.Find($"{CanvasName}/MenuRoot/Center/Menu/{buttonName}");
+            if (child == null)
+                return;
+
+            var button = child.GetComponent<Button>();
+            if (button != null)
+            {
+                button.onClick.RemoveAllListeners();
+                var colors = button.colors;
+                colors.disabledColor = new Color(0.38f, 0.38f, 0.38f, 0.85f);
+                button.colors = colors;
+                button.interactable = false;
+            }
+
+            var hover = child.GetComponent<LobbyButtonHover>();
+            if (hover != null)
+                hover.enabled = false;
+            child.localScale = Vector3.one;
         }
 
         void Bind(string buttonName, UnityEngine.Events.UnityAction onClick)

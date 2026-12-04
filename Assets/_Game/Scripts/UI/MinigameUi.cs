@@ -289,8 +289,8 @@ namespace ManagerOfDungeon
     /// <summary>"+50솔" 같은 글자를 위로 띄우며 사라지게 한다 (unscaled 시간).</summary>
     public sealed class MinigameFloatUp : MonoBehaviour
     {
-        const float Duration = 1.1f;
-        const float Rise = 70f;
+        public float Duration = 1.1f;
+        public float Rise = 70f;
 
         float _t;
         Vector2 _start;

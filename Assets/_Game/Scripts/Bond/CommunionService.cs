@@ -8,7 +8,8 @@ namespace ManagerOfDungeon
     /// <summary>
     /// 교감 처리 (명세 6.1): 입력 검증 → 프롬프트 생성 → LLM → JSON 검증 → (대화 종료 시) 기억 저장 → EXP 정산.
     /// - LLM 호출은 비동기. 메인 스레드를 막지 않는다.
-    /// - 실제 LLM 요청이 실패(시간 초과·형식 오류)하면 준비된 대사를 보여주되 EXP·기억·기회를 반영하지 않는다.
+    /// - 실제 LLM 요청이 실패(시간 초과·형식 오류)하면 준비된 대사를 보여 준다. 대사만 바뀌고 EXP · 기억 · 횟수는
+    ///   정상 대화와 똑같이 반영한다 (2026-12-04 결정: 명세 6.1의 '폴백 시 미지급'을 대체).
     /// - AI 대화 꺼짐/서버 사용 불가 상태에서는 준비된 대사가 '정상 응답'으로 처리된다(EXP 지급).
     ///   [결정 필요] 명세는 이 경우를 따로 정하지 않음. 저사양 PC 플레이어가 성장할 수 없게 되는 것을 막기 위한 해석.
     /// </summary>
@@ -115,17 +116,32 @@ namespace ManagerOfDungeon
             return BeginAsync(giftRequest, "선물", BondRules.GiftExp, ct);
         }
 
-        /// <summary>대화를 끝까지 봤을 때 1회 호출. EXP·기억·횟수를 한 번에 반영. 폴백이면 아무것도 반영하지 않고 false.</summary>
+        /// <summary>
+        /// 음식 선물 (음식시스템 2026-12-02): EXP = 기본 10 + 취향 보너스(FoodService가 계산).
+        /// 추가 대화 기회가 이미 최대(1)여도 선물은 할 수 있다(기회는 더 늘지 않음, Complete에서 상한 처리).
+        /// 하루 1회 · 음식 소비는 MonsterScreen이 Complete 뒤 FoodService.Commit으로 처리한다.
+        /// </summary>
+        public Task<CommunionResult> GiveFoodGiftAsync(CommunionRequest request, string title, int exp, CancellationToken ct = default)
+        {
+            if (request == null || request.Profile == null || request.Bond == null)
+                return Done(CommunionResult.Fail("선물 대상이 없습니다."));
+
+            var giftRequest = new CommunionRequest(
+                request.Profile,
+                request.Bond,
+                CommunionKind.Gift,
+                request.TopicId,
+                request.PlayerChoice,
+                request.DayIndex,
+                request.OtherMonsterCount);
+            return BeginAsync(giftRequest, string.IsNullOrEmpty(title) ? "음식 선물" : title, exp, ct);
+        }
+
+        /// <summary>대화를 끝까지 봤을 때 1회 호출. EXP·기억·횟수를 한 번에 반영. 폴백(준비 대사)이어도 똑같이 반영한다.</summary>
         public bool Complete()
         {
             if (_pending == null || _pendingResult == null || !_pendingResult.Ok)
                 return false;
-
-            if (_pendingResult.UsedFallback)
-            {
-                ClearPending();
-                return false;
-            }
 
             string actorId = _pending.Profile.ActorId;
             _pending.Bond.AddExp(_pendingResult.ExpGranted);
@@ -214,12 +230,13 @@ namespace ManagerOfDungeon
                 else
                 {
                     Debug.LogWarning($"[LLM] 교감 폴백 ({monsterName}, {request.TopicId}): {failReason}");
+                    // 대사만 준비된 것으로 바꾸고 EXP · 기억은 정상과 같이 준다 (2026-12-04)
                     result = new CommunionResult(
                         true,
                         string.Empty,
                         FallbackLines(request.TopicId, monsterName, request.Profile.Species),
-                        string.Empty,
-                        0,
+                        FakeLlmClient.SummaryFor(request.TopicId),
+                        exp,
                         true,
                         failReason);
                 }

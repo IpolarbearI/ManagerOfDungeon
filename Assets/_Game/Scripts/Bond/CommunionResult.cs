@@ -9,11 +9,11 @@ namespace ManagerOfDungeon
         public string Error { get; }
         public IReadOnlyList<DialogueLine> Lines { get; }
         public string MemorySummary { get; }
-        /// <summary>대화를 끝까지 보면 지급될 EXP. 폴백이면 0.</summary>
+        /// <summary>대화를 끝까지 보면 지급될 EXP. 준비 대사(폴백)여도 같은 값.</summary>
         public int ExpGranted { get; }
         /// <summary>
         /// true = LLM 요청이 실패해서 준비된 대사를 보여주는 중.
-        /// 명세 6.1: EXP·기억 미지급, 일일/추가 기회 미소진(Complete()가 아무것도 반영하지 않음).
+        /// 대사만 준비된 것이고 EXP · 기억 · 횟수는 정상과 똑같이 반영한다 (2026-12-04, 명세 6.1의 미지급 규칙 대체).
         /// </summary>
         public bool UsedFallback { get; }
         public string FallbackReason { get; }

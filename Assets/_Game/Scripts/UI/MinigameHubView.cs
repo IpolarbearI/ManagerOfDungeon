@@ -107,28 +107,35 @@ namespace ManagerOfDungeon
     }
 
     /// <summary>
-    /// 생활 화면의 '미니게임' 아이콘(오른쪽 아래) · '파밍' 아이콘(왼쪽 설계 버튼 위). 자기 캔버스(다른 창보다 아래)에 그린다.
-    /// GameDirector가 생활 씬에서만 붙인다.
+    /// 생활 화면 왼쪽 아래 '설계' 버튼 위에 쌓는 '파밍' · '미니게임' 버튼 (2026-12-04 사용자 요청).
+    /// 설계 버튼과 같은 크기 · 같은 틀(설계 버튼 그림에서 격자만 지운 minigame_button_box.png) · 같은 글자색.
+    /// 설계 버튼이 실제로 그려진 자리를 매 프레임 읽어서 그 바로 위에 1칸(미니게임) · 2칸(파밍)으로 놓는다.
+    /// 자기 캔버스(다른 창보다 아래)에 그린다. GameDirector가 생활 씬에서만 붙인다.
     /// </summary>
     public sealed class MinigameLauncher : MonoBehaviour
     {
         const string CanvasName = "MinigameLauncherCanvas";
-        // 미니게임 아이콘: 오른쪽 아래 (와이어프레임 WF-01, 2026-12-04). 화면 오른쪽 · 아래에서 띄운 거리
-        static readonly Vector2 Position = new Vector2(-40f, 136f);
-        static readonly Vector2 Size = new Vector2(92f, 120f);
-        // 파밍 아이콘: 설계 버튼(아래 136 · 높이 132) 바로 위. 왼쪽 방 화살표(세로 44% · 약 453~498)와 겹치지 않게 286~406 (2026-12-04)
-        static readonly Vector2 FarmPosition = new Vector2(24f, 286f);
+        const string DesignIconPath = "DesignDock/Design/Icon";
+
+        // 설계 버튼 그림(Frame 7의 첫 칸, 81×113 px) 안의 자리 (px, 위에서부터)
+        const float ArtW = 81f;
+        const float ArtH = 113f;
+        const float BoxX = 0f, BoxTop = 28f, BoxSize = 58f;
+        const float CaptionTop = 94f, CaptionH = 17f;
+        const float ElementTop = 28f, ElementBottom = 109f;   // 틀 위 ~ 글자 아래
+        const float StackGap = 12f;                           // 버튼 사이 간격 (px)
+        static readonly Color CaptionColor = new Color(1f, 224f / 255f, 150f / 255f, 1f);
 
         GameDirector _director;
-        GameObject _canvas;
-        GameObject _button;
-        GameObject _farmButton;
-        Text _farmBadge;
+        RectTransform _canvasRect;
+        RectTransform _farm;
+        RectTransform _minigame;
+        Image _designIcon;
 
         public void Bind(GameDirector director, Font font)
         {
             _director = director;
-            if (_canvas != null)
+            if (_canvasRect != null)
                 return;
 
             var canvasGo = new GameObject(CanvasName, typeof(RectTransform));
@@ -141,85 +148,176 @@ namespace ManagerOfDungeon
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
             canvasGo.AddComponent<GraphicRaycaster>();
-            _canvas = canvasGo;
-
-            var go = new GameObject("Minigame", typeof(RectTransform));
-            go.transform.SetParent(canvasGo.transform, false);
-            var rect = (RectTransform)go.transform;
-            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
-            rect.pivot = new Vector2(1f, 0f);
-            rect.anchoredPosition = Position;
-            rect.sizeDelta = Size;
-            _button = go;
+            _canvasRect = (RectTransform)canvasGo.transform;
 
             var f = font != null ? font : PackAssets.KoreanFont();
-            var button = MinigameUi.TextButton(rect, "Icon", f, string.Empty, 16, 2f, 0f, 88f, 88f, () => _director?.OpenMinigameMenu(), out var inner, out _);
-            inner.color = MinigameUi.FillLight;
-            var coin = MinigameUi.Rect(button.transform, "Coin", 16f, 12f, 56f, 56f);
-            var coinImage = coin.gameObject.AddComponent<Image>();
-            coinImage.sprite = MinigameUi.CoinSprite(100);
-            coinImage.preserveAspect = true;
-            coinImage.raycastTarget = false;
-            button.gameObject.AddComponent<MinigameTooltip>().Set(f, "코인 발굴 · 고대 룬 해독 (시간 정지)");
-
-            Caption(rect, f, "미니게임");
-
-            // 파밍
-            var farmGo = new GameObject("Farming", typeof(RectTransform));
-            farmGo.transform.SetParent(canvasGo.transform, false);
-            var farmRect = (RectTransform)farmGo.transform;
-            farmRect.anchorMin = farmRect.anchorMax = Vector2.zero;
-            farmRect.pivot = Vector2.zero;
-            farmRect.anchoredPosition = FarmPosition;
-            farmRect.sizeDelta = Size;
-            _farmButton = farmGo;
-            var farm = MinigameUi.TextButton(farmRect, "Icon", f, string.Empty, 16, 2f, 0f, 88f, 88f, () => _director?.OpenFarming(), out var farmInner, out _);
-            farmInner.color = MinigameUi.FillLight;
-            var meat = MinigameUi.Rect(farm.transform, "Food", 12f, 10f, 64f, 64f);
-            var meatImage = meat.gameObject.AddComponent<Image>();
-            meatImage.sprite = FoodCatalog.Icon(FoodCatalog.RoastDrumstick);
-            meatImage.preserveAspect = true;
-            meatImage.raycastTarget = false;
-            if (meatImage.sprite == null)
-                meatImage.color = new Color(0f, 0f, 0f, 0f);
-            _farmBadge = MinigameUi.Label(farm.transform, "Badge", f, 15, MinigameUi.Accent, TextAnchor.LowerCenter, 0f, 58f, 88f, 26f);
-            var badgeOutline = _farmBadge.gameObject.AddComponent<Outline>();
-            badgeOutline.effectColor = new Color(0.1f, 0.06f, 0.04f, 1f);
-            badgeOutline.effectDistance = new Vector2(1.5f, -1.5f);
-            Caption(farmRect, f, "파밍");
+            // 위 칸 = 파밍, 바로 아래(설계 버튼 위) = 미니게임
+            _minigame = BuildButton(f, "Minigame", "미니게임", MinigameUi.CoinSprite(100), () => _director?.OpenMinigameMenu());
+            _farm = BuildButton(f, "Farming", "파밍", FoodCatalog.Icon(FoodCatalog.RoastDrumstick), () => _director?.OpenFarming());
+            Place(null);
         }
 
-        static void Caption(RectTransform parent, Font f, string label)
+        /// <summary>설계 버튼 그림 한 칸(81×113 px) 크기의 판 안에 틀 · 아이콘 · 글자. 크기는 Place에서 비율로 맞춘다.</summary>
+        RectTransform BuildButton(Font font, string name, string caption, Sprite icon, UnityEngine.Events.UnityAction onClick)
         {
-            var caption = MinigameUi.Label(parent, "Caption", f, 17, MinigameUi.Ink, TextAnchor.MiddleCenter, -8f, 90f, 108f, 28f);
-            caption.text = label;
-            var outline = caption.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.1f, 0.06f, 0.04f, 0.95f);
-            outline.effectDistance = new Vector2(1.5f, -1.5f);
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(_canvasRect, false);
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0f, 1f);   // 왼쪽 위
+
+            // 틀 (누르는 곳)
+            var box = Child(rect, "Box");
+            var boxImage = box.gameObject.AddComponent<Image>();
+            boxImage.sprite = PackAssets.SideButtonBox();
+            if (boxImage.sprite == null)
+                boxImage.color = new Color(0.2f, 0.15f, 0.13f, 1f);
+            var button = box.gameObject.AddComponent<Button>();
+            button.targetGraphic = boxImage;
+            var colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.15f, 1.1f, 1f, 1f);
+            colors.pressedColor = new Color(0.8f, 0.75f, 0.7f, 1f);
+            colors.selectedColor = Color.white;
+            colors.colorMultiplier = 1.2f;
+            colors.fadeDuration = 0.05f;
+            button.colors = colors;
+            var nav = button.navigation;
+            nav.mode = Navigation.Mode.None;
+            button.navigation = nav;
+            button.onClick.AddListener(onClick);
+
+            // 아이콘 (틀 안 가운데)
+            var iconRect = Child(box, "Icon");
+            var iconImage = iconRect.gameObject.AddComponent<Image>();
+            iconImage.sprite = icon;
+            iconImage.preserveAspect = true;
+            iconImage.raycastTarget = false;
+            if (icon == null)
+                iconImage.color = new Color(0f, 0f, 0f, 0f);
+
+            // 글자 (틀 아래)
+            var label = Child(rect, "Caption");
+            var text = label.gameObject.AddComponent<Text>();
+            text.font = font;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = CaptionColor;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.raycastTarget = false;
+            text.text = caption;
+            return rect;
         }
 
-        void Update()
+        static RectTransform Child(Transform parent, string name)
         {
-            if (_button == null)
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            return rt;
+        }
+
+        void LateUpdate()
+        {
+            if (_canvasRect == null)
                 return;
             bool show = _director != null && _director.MinigameButtonVisible;
-            if (_button.activeSelf != show)
-                _button.SetActive(show);
-            if (_farmButton != null && _farmButton.activeSelf != show)
-                _farmButton.SetActive(show);
+            if (_farm.gameObject.activeSelf != show)
+                _farm.gameObject.SetActive(show);
+            if (_minigame.gameObject.activeSelf != show)
+                _minigame.gameObject.SetActive(show);
+            if (show)
+                Place(FindDesignIcon());
+        }
 
-            // 파밍 아이콘 아래 작은 글씨: 원정 중 · 출발 가능
-            if (show && _farmBadge != null)
+        Image FindDesignIcon()
+        {
+            if (_designIcon != null)
+                return _designIcon;
+            var screen = FindAnyObjectByType<DungeonRoomScreen>();
+            if (screen == null)
+                return null;
+            for (int i = 0; i < screen.transform.childCount; i++)
             {
-                var state = _director.State;
-                string badge = string.Empty;
-                if (FarmingService.AwayMonster(state) != null)
-                    badge = "원정 중";
-                else if (FarmingService.CanDispatchNow(state, out _))
-                    badge = "출발 가능";
-                if (_farmBadge.text != badge)
-                    _farmBadge.text = badge;
+                var node = screen.transform.GetChild(i).Find(DesignIconPath);
+                if (node != null && node.gameObject.activeInHierarchy)
+                {
+                    _designIcon = node.GetComponent<Image>();
+                    break;
+                }
             }
+            return _designIcon;
+        }
+
+        /// <summary>
+        /// 설계 버튼 그림이 실제로 그려진 사각형(preserveAspect 반영)을 이 캔버스 좌표로 구해
+        /// 같은 크기의 판을 위로 1칸 · 2칸 올려 놓는다. 설계 버튼을 못 찾으면 예전 자리(왼쪽 아래)에 둔다.
+        /// </summary>
+        void Place(Image design)
+        {
+            float scale;
+            Vector2 topLeft;   // 설계 그림 칸의 왼쪽 위 (캔버스 가운데 기준)
+            if (design != null && design.sprite != null)
+            {
+                var rt = design.rectTransform;
+                var r = rt.rect;
+                var spriteSize = design.sprite.rect.size;
+                float aspect = spriteSize.x / Mathf.Max(1f, spriteSize.y);
+                // Image.preserveAspect와 같은 계산 (피벗 기준으로 남는 자리를 나눈다)
+                if (r.width / Mathf.Max(1f, r.height) > aspect)
+                {
+                    float w = r.height * aspect;
+                    r.x += (r.width - w) * rt.pivot.x;
+                    r.width = w;
+                }
+                else
+                {
+                    float h = r.width / Mathf.Max(0.0001f, aspect);
+                    r.y += (r.height - h) * rt.pivot.y;
+                    r.height = h;
+                }
+                Vector3 worldTopLeft = rt.TransformPoint(new Vector3(r.xMin, r.yMax, 0f));
+                Vector3 worldBottomRight = rt.TransformPoint(new Vector3(r.xMax, r.yMin, 0f));
+                Vector2 a = _canvasRect.InverseTransformPoint(worldTopLeft);
+                Vector2 b = _canvasRect.InverseTransformPoint(worldBottomRight);
+                topLeft = a;
+                scale = Mathf.Abs(a.y - b.y) / ArtH;
+            }
+            else
+            {
+                // 못 찾음: 1920×1080 기준 왼쪽 아래 (설계 버튼 자리 근처)
+                var size = _canvasRect.rect.size;
+                scale = 100f / ArtH;
+                topLeft = new Vector2(-size.x * 0.5f + 34f, -size.y * 0.5f + 268f);
+            }
+
+            float step = (ElementBottom - ElementTop + StackGap) * scale;
+            Layout(_minigame, topLeft + new Vector2(0f, step), scale);
+            Layout(_farm, topLeft + new Vector2(0f, step * 2f), scale);
+        }
+
+        static void Layout(RectTransform element, Vector2 topLeft, float s)
+        {
+            element.anchoredPosition = topLeft;
+            element.sizeDelta = new Vector2(ArtW * s, ArtH * s);
+
+            var box = (RectTransform)element.Find("Box");
+            box.anchoredPosition = new Vector2(BoxX * s, -BoxTop * s);
+            box.sizeDelta = new Vector2(BoxSize * s, BoxSize * s);
+            var icon = (RectTransform)box.Find("Icon");
+            float iconSize = BoxSize * 0.58f * s;
+            icon.anchoredPosition = new Vector2((BoxSize * s - iconSize) * 0.5f, -(BoxSize * s - iconSize) * 0.5f);
+            icon.sizeDelta = new Vector2(iconSize, iconSize);
+
+            var caption = (RectTransform)element.Find("Caption");
+            caption.anchoredPosition = new Vector2(BoxX * s - 10f * s, -CaptionTop * s);
+            caption.sizeDelta = new Vector2((BoxSize + 20f) * s, CaptionH * s);
+            var text = caption.GetComponent<Text>();
+            int fontSize = Mathf.Max(10, Mathf.RoundToInt(14f * s));
+            if (text.fontSize != fontSize)
+                text.fontSize = fontSize;
         }
     }
 }

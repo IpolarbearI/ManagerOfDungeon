@@ -8,7 +8,7 @@ namespace ManagerOfDungeon
     /// <summary>
     /// 준비된 대사 클라이언트. 쓰는 곳:
     /// - AI 대화 꺼짐/LLM 서버 사용 불가 상태(정상 교감으로 처리, EXP 지급)
-    /// - 실제 LLM 요청 실패 시 표시할 폴백 대사(이때는 CommunionService가 EXP를 주지 않음)
+    /// - 실제 LLM 요청 실패 시 표시할 폴백 대사(대사만 이것으로 바뀌고 EXP · 기억은 정상과 같이 준다, 2026-12-04)
     /// - 테스트(SimulatedDelayMs로 지연 흉내)
     /// </summary>
     public sealed class FakeLlmClient : ILlmClient
@@ -91,8 +91,47 @@ namespace ManagerOfDungeon
         /// 종족별 준비 대사. 오크는 과묵하고 투박한 존댓말(CommunionPromptBuilder 오크 말투와 같음).
         /// 웨어울프는 자신만만하고 활기찬 존댓말(사냥 · 추격 이야기를 좋아함).
         /// </summary>
+        // 음식 선물 (2026-12-04): 주제 ID로 표정(기쁨 · 일반 · 울상)을 넘긴다. 실제 LLM에는 주제 글에 음식 이름 · 반응을 적어 보낸다.
+        public const string FoodGiftHappy = "GIFT_FOOD_HAPPY";
+        public const string FoodGiftNormal = "GIFT_FOOD_NORMAL";
+        public const string FoodGiftSad = "GIFT_FOOD_SAD";
+
+        static IReadOnlyList<DialogueLine> FoodGiftLines(string topicId, string species)
+        {
+            string me = !string.IsNullOrEmpty(species) && species.Contains("오크") ? "오크"
+                : !string.IsNullOrEmpty(species) && species.Contains("웨어울프") ? "웨어울프" : "고블린";
+            switch (topicId)
+            {
+                case FoodGiftHappy:
+                    return new[]
+                    {
+                        new DialogueLine(me, "우와, 이거 제가 제일 좋아하는 거예요!"),
+                        new DialogueLine("마왕", "맛있게 먹어."),
+                        new DialogueLine(me, "헤헤, 아껴서 먹을게요!")
+                    };
+                case FoodGiftSad:
+                    return new[]
+                    {
+                        new DialogueLine(me, "아… 이건 좀…"),
+                        new DialogueLine("마왕", "입에 안 맞아?"),
+                        new DialogueLine(me, "아, 아니에요! 마음만은 정말 고마워요…")
+                    };
+                default:
+                    return new[]
+                    {
+                        new DialogueLine(me, "선물이에요? 고맙습니다, 마왕님."),
+                        new DialogueLine("마왕", "입에 맞으면 좋겠네."),
+                        new DialogueLine(me, "잘 먹을게요!")
+                    };
+            }
+        }
+
+        static bool IsFoodGift(string topicId) => topicId == FoodGiftHappy || topicId == FoodGiftNormal || topicId == FoodGiftSad;
+
         public static IReadOnlyList<DialogueLine> LinesFor(string topicId, string species)
         {
+            if (IsFoodGift(topicId))
+                return FoodGiftLines(topicId, species);
             if (!string.IsNullOrEmpty(species) && species.Contains("오크"))
                 return OrcLinesFor(topicId);
             if (!string.IsNullOrEmpty(species) && species.Contains("웨어울프"))
@@ -321,6 +360,12 @@ namespace ManagerOfDungeon
                 return talk.Title + "에 대해 이야기했다.";
             if (WorryCatalog.TryGet(topicId, out var worry))
                 return "고민을 말했다: " + worry.Title;
+            if (topicId == FoodGiftHappy)
+                return "마왕에게 좋아하는 음식을 선물 받았다.";
+            if (topicId == FoodGiftSad)
+                return "마왕에게 입에 안 맞는 음식을 선물 받았다.";
+            if (topicId == FoodGiftNormal)
+                return "마왕에게 음식을 선물 받았다.";
             return "마왕과 짧게 이야기했다.";
         }
     }

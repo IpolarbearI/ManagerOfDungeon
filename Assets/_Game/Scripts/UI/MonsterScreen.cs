@@ -57,6 +57,12 @@ namespace ManagerOfDungeon
         // 교감에서 전략이 열리면 이 화면에서 바로 해금 팝업 (2026-12-02). 떠 있는 동안 게임 시계는 멈춘다.
         readonly StrategyUnlockPopup _unlockPopup = new StrategyUnlockPopup();
 
+        // 관찰(눈) 버튼 (2026-12-04): 누르면 눈 버튼만 남기고 다른 UI를 숨기고, 다시 누르면 보인다
+        bool _observing;
+        // 선물 버튼 = 음식 선물 (음식시스템 2026-12-02 §5)
+        FoodGiftView _foodGift;
+        string _giftFoodId;
+
         void Update()
         {
             if (!Application.isPlaying || !IsGameMode || _leavingInteraction)
@@ -724,6 +730,181 @@ namespace ManagerOfDungeon
             RefreshGameUi();
         }
 
+        // ───────────── 관찰(눈) · 음식 선물 (2026-12-04) ─────────────
+
+        void EnsureButton(string path, UnityEngine.Events.UnityAction action)
+        {
+            var node = FindUi(path);
+            if (node == null)
+                return;
+            var button = node.GetComponent<Button>();
+            if (button == null)
+                button = node.gameObject.AddComponent<Button>();
+            var image = node.GetComponent<Image>();
+            if (image != null)
+            {
+                image.raycastTarget = true;
+                button.targetGraphic = image;
+            }
+            var nav = button.navigation;
+            nav.mode = Navigation.Mode.None;
+            button.navigation = nav;
+            button.onClick.RemoveAllListeners();
+            button.onClick.AddListener(action);
+        }
+
+        /// <summary>눈 버튼: 눈 버튼만 남기고 상단 바 · 대사 창 · 선물 버튼 · 정보 창을 숨긴다 / 다시 누르면 보인다.</summary>
+        void ToggleObserve()
+        {
+            if (!IsGameMode)
+                return;
+            _observing = !_observing;
+            if (_observing && _foodGift != null && _foodGift.IsOpen)
+                _foodGift.Close();
+            ApplyObserve();
+        }
+
+        void ApplyObserve()
+        {
+            if (!IsGameMode)
+                return;
+            SetUiActive("InteractTop", !_observing);
+            SetUiActive("Gift", !_observing);
+            SetUiActive("Dialogue", !_observing && _dialogueOpen);
+            if (_infoPanel != null && _infoPanel.Built)
+                _infoPanel.SetVisible(!_observing);
+        }
+
+        void SetUiActive(string path, bool active)
+        {
+            var node = FindUi(path);
+            if (node != null && node.gameObject.activeSelf != active)
+                node.gameObject.SetActive(active);
+        }
+
+        /// <summary>선물 버튼: 보유 음식 고르기 창.</summary>
+        void OpenFoodGift()
+        {
+            if (!IsGameMode || _leavingInteraction || _observing)
+                return;
+            if (_foodGift != null && _foodGift.IsOpen)
+                return;
+            var canvas = FindUi(null);
+            if (canvas == null)
+                return;
+
+            string blocked = _gameLoading ? "몬스터가 생각하는 중이에요"
+                : _dialogueOpen ? "지금 하던 이야기를 끝낸 뒤 선물할 수 있어요"
+                : _communion != null && _communion.HasPending ? "지금 하던 이야기를 끝낸 뒤 선물할 수 있어요"
+                : null;
+            _foodGift = FoodGiftView.Show(canvas, _font, GameSession.Current, _gameMonster, blocked, StartFoodGift, () => _foodGift = null);
+        }
+
+        /// <summary>
+        /// 음식 선물 (음식시스템 §5): 선호도 계산 → 선물 대사(LLM / 준비 대사) → 끝까지 보면 EXP(10 + 취향 보너스) ·
+        /// 음식 1개 소비 · 선호 음식 기록 · 오늘 선물 완료(AdvanceGameDialogue). 중간에 나가면 아무것도 쓰지 않는다.
+        /// </summary>
+        async void StartFoodGift(string foodId)
+        {
+            _foodGift = null;
+            if (!IsGameMode || _gameLoading || _dialogueOpen)
+                return;
+
+            var state = GameSession.Current;
+            var preview = FoodService.Evaluate(state, _gameMonster, foodId);
+            var food = FoodCatalog.Get(foodId);
+            if (!preview.Ok || food == null)
+            {
+                _gameLines = new[] { new DialogueLine(_gameMonster.name, preview.Ok ? "……" : preview.Error) };
+                _gameExp = 0;
+                _dialogueOpen = true;
+                _dialogueIndex = 0;
+                RefreshGameUi();
+                return;
+            }
+
+            if (_communion == null)
+                _communion = CommunionService.ForGame(state);
+            var def = GameDefs.GetMonster(_gameMonster.speciesId);
+            var profile = new MonsterProfile(_gameMonster.id, def != null ? def.DisplayName : _gameMonster.speciesId, _gameMonster.name, _gameMonster.personalityId);
+
+            string topic = preview.Mood == FoodMood.Happy ? FakeLlmClient.FoodGiftHappy
+                : preview.Mood == FoodMood.Sad ? FakeLlmClient.FoodGiftSad
+                : FakeLlmClient.FoodGiftNormal;
+            string reaction = preview.Mood == FoodMood.Happy ? "아주 좋아하는 맛이라 크게 기뻐한다"
+                : preview.Mood == FoodMood.Sad ? "입에 안 맞아 울상이 되지만 마음은 고마워한다"
+                : preview.Bonus > 0 ? "입에 맞는 편이라 고마워한다"
+                : "그저 그런 맛이지만 예의 바르게 고마워한다";
+            string title = $"음식 선물: {food.DisplayName} ({reaction})";
+
+            CancelLlmRequest();
+            _llmCts = new System.Threading.CancellationTokenSource();
+            var token = _llmCts.Token;
+            _giftFoodId = foodId;
+            var request = _communion.GiveFoodGiftAsync(new CommunionRequest(profile, _gameMonster.CreateBond(), CommunionKind.Gift,
+                topic, string.Empty, state.day, state.monsters.Count - 1), title, preview.Exp, token);
+
+            _gameLoading = true;
+            _gameLines = new[] { new DialogueLine(_gameMonster.name, "……") };
+            _gameExp = 0;
+            _dialogueOpen = true;
+            _dialogueIndex = 0;
+            RefreshGameUi();
+
+            CommunionResult result = null;
+            try
+            {
+                result = await request;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[LLM] 음식 선물 요청 오류: " + e.Message);
+            }
+            finally
+            {
+                _gameLoading = false;
+            }
+
+            if (this == null || token.IsCancellationRequested)
+                return;
+
+            if (result != null && result.Ok)
+            {
+                _gameLines = result.Lines;
+                _gameExp = result.ExpGranted;
+            }
+            else
+            {
+                _giftFoodId = null;
+                _gameLines = new[] { new DialogueLine(_gameMonster.name, result != null && !string.IsNullOrEmpty(result.Error) ? result.Error : "지금은 선물을 받을 수 없어요.") };
+                _gameExp = 0;
+            }
+
+            _dialogueOpen = true;
+            _dialogueIndex = 0;
+            RefreshGameUi();
+        }
+
+        /// <summary>선물 후 표정 (기쁨 / 일반 / 울상) · EXP를 몬스터 위에 잠깐 띄운다. 표정 그림이 없어 글자로 대신한다.</summary>
+        void ShowMoodBubble(FoodGiftResult gift)
+        {
+            var canvas = FindUi(null);
+            if (canvas == null || gift == null)
+                return;
+            string face = gift.Mood == FoodMood.Happy ? "기쁨! ♥" : gift.Mood == FoodMood.Sad ? "울상…" : "냠냠";
+            var color = gift.Mood == FoodMood.Happy ? new Color(1f, 0.55f, 0.6f, 1f)
+                : gift.Mood == FoodMood.Sad ? new Color(0.6f, 0.75f, 1f, 1f)
+                : SkinCream;
+            var bubble = MinigameUi.Label(canvas, "MoodBubble", _font, 44, color, TextAnchor.MiddleCenter, 560f, 230f, 800f, 130f);
+            bubble.text = face + $"\n<size=30>유대감 +{gift.Exp}" + (gift.NewlyDiscovered ? " · 좋아하는 음식 발견!" : string.Empty) + "</size>";
+            var outline = bubble.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.08f, 0.05f, 0.03f, 1f);
+            outline.effectDistance = new Vector2(2f, -2f);
+            var floatUp = bubble.gameObject.AddComponent<MinigameFloatUp>();
+            floatUp.Duration = 2.4f;
+            floatUp.Rise = 60f;
+        }
+
         void CancelLlmRequest()
         {
             if (_llmCts == null)
@@ -751,7 +932,7 @@ namespace ManagerOfDungeon
             {
                 int levelBefore = _gameMonster.bondLevel;
                 bool wasWorry = pending.Kind == CommunionKind.Worry;
-                // 폴백(LLM 실패)이면 Complete()가 false: EXP·기억·기회·고민 상태를 그대로 둔다(명세 6.1).
+                // LLM이 실패해 준비 대사가 나왔어도 EXP · 기억 · 기회 · 고민 해결은 똑같이 반영한다 (2026-12-04).
                 bool applied = _communion.Complete();
                 if (applied)
                 {
@@ -781,6 +962,24 @@ namespace ManagerOfDungeon
                     var canvas = transform.Find(CanvasName);
                     if (unlocked.Count > 0 && canvas != null)
                         _unlockPopup.Show(canvas, _font, unlocked, _gameMonster.name, RefreshGameUi);
+                }
+
+                // 음식 선물: 정상 완료일 때만 음식 1개 소비 · 선호 음식 기록 · 오늘 선물 완료 (준비 대사로 나왔어도 똑같이)
+                if (pending.Kind == CommunionKind.Gift && !string.IsNullOrEmpty(_giftFoodId))
+                {
+                    if (applied)
+                    {
+                        var gift = FoodService.Commit(GameSession.Current, _gameMonster, _giftFoodId);
+                        if (gift.Ok)
+                        {
+                            var food = FoodCatalog.Get(_giftFoodId);
+                            message = $"{_gameMonster.name}에게 {(food != null ? food.DisplayName : "음식")} 선물 · 유대감 +{gift.Exp}"
+                                + (gift.NewlyDiscovered ? " · 좋아하는 음식 발견!" : string.Empty)
+                                + (_gameMonster.bondLevel > levelBefore ? $" · Lv.{_gameMonster.bondLevel} 달성!" : string.Empty);
+                            ShowMoodBubble(gift);
+                        }
+                    }
+                    _giftFoodId = null;
                 }
 
                 GameSession.PendingStatus = message;   // 운영 기록에는 남기지 않는다 (용사 침입 · 상인 방문만)
@@ -873,6 +1072,7 @@ namespace ManagerOfDungeon
             }
 
             ApplyGameSkin(m, state);
+            ApplyObserve();
         }
 
         /// <summary>
@@ -961,6 +1161,8 @@ namespace ManagerOfDungeon
                 // 오른쪽 아래 버튼: 관찰(눈) · 선물
                 SkinButton("Box", PackAssets.UiInteractObserve);
                 SkinButton("Gift", PackAssets.UiInteractGift);
+                EnsureButton("Box", ToggleObserve);
+                EnsureButton("Gift", OpenFoodGift);
             }
 
             // 매번: 제목 · 시각, 옛 상단 요소 숨김, "다음"일 때는 화살표만

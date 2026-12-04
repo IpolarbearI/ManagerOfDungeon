@@ -356,6 +356,7 @@ namespace ManagerOfDungeon
         public void BuildFromState(GameState state, HeroPartyState party)
         {
             EnsureRoots();
+            ClearCore();
             ClearProjectiles();
             ClearChildren(_unitRoot);
             ClearChildren(_trapRoot);
@@ -523,6 +524,75 @@ namespace ManagerOfDungeon
             StageHeroEntrance();
             RoomExitReady = false;
             _exiting = false;
+        }
+
+        // ───────── 코어 방 (2026-12-04) ─────────
+
+        // 코어 그림 · 파괴 연출은 Scripts/Effects/CoreBreach/CoreBreachEffect
+        CoreBreachEffect _core;
+
+        /// <summary>코어 그림의 높이 (월드 단위)</summary>
+        const float CoreHeight = 3.0f;
+
+        /// <summary>
+        /// 가진 방을 모두 뚫었다: 코어 방으로. 지나온 방 기록을 챙기고 몬스터 · 함정을 치운 뒤
+        /// 방 오른쪽에 코어를 세우고, 살아남은 용사를 왼쪽 입구 밖에 세운다. 돌려주는 것은 코어 연출.
+        /// </summary>
+        public CoreBreachEffect EnterCoreRoom()
+        {
+            CarryRoomResult();
+            ClearProjectiles();
+            ClearChildren(_trapRoot);
+            _spikes.Clear();
+            _betaTraps.Clear();
+            _walls.Clear();
+
+            for (int i = _units.Count - 1; i >= 0; i--)
+            {
+                var unit = _units[i];
+                if (unit != null && unit.Team == CombatTeam.Attacker && unit.IsAlive)
+                    continue;
+                if (unit != null)
+                    Destroy(unit.gameObject);
+                _units.RemoveAt(i);
+            }
+
+            ClearCore();
+            // 코어 방 그림(Core_Map) 오른쪽 가운데. 왼쪽 통로로 용사가 들어온다
+            _core = CoreBreachEffect.Spawn(ViewportToWorld(0.70f, 0.52f), _unitRoot != null ? _unitRoot.parent : transform, CoreHeight);
+
+            RoomExitReady = false;
+            _exiting = false;
+            StageHeroEntrance();
+            return _core;
+        }
+
+        /// <summary>코어 방에 들어온 살아 있는 용사들.</summary>
+        public List<CombatUnit> LivingHeroes()
+        {
+            var list = new List<CombatUnit>();
+            for (int i = 0; i < _units.Count; i++)
+            {
+                var unit = _units[i];
+                if (unit != null && unit.Team == CombatTeam.Attacker && unit.IsAlive)
+                    list.Add(unit);
+            }
+            return list;
+        }
+
+        /// <summary>코어 파괴 연출이 끝났다: 방어 실패로 전투를 끝낸다(정산에서 코인 −1).</summary>
+        public void FinishCoreBreach()
+        {
+            LastWinner = CombatTeam.Attacker;
+            EndBattle();
+        }
+
+        /// <summary>코어 오브젝트를 치운다 (전투가 끝나고 방을 다시 그릴 때).</summary>
+        public void ClearCore()
+        {
+            if (_core != null)
+                Destroy(_core.gameObject);
+            _core = null;
         }
 
         /// <summary>지금 방에서 생긴 정산 기록을 쌓아 둔다 (방을 떠날 때).</summary>
@@ -696,8 +766,21 @@ namespace ManagerOfDungeon
             }
         }
 
+        // 벽을 못 세우는 입구 · 출구 앞 구역 (방 기준 0~1 비율)
+        const float EntranceClearX = 0.22f;
+        const float ExitClearX = 0.14f;
+        const float DoorClearHalfY = 0.14f;
+
+        /// <summary>방 기준 비율 사각형 → 월드 사각형.</summary>
+        Rect ViewportRect(float x0, float x1, float y0, float y1)
+        {
+            var a = ViewportToWorld(x0, y0);
+            var b = ViewportToWorld(x1, y1);
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+        }
+
         /// <summary>
-        /// 벽을 world에 세워도 되는가 (4.2 · 5.5): 입구 → 코어 쪽 길이 남고, 몬스터가 갇히지 않아야 한다.
+        /// 벽을 world에 세워도 되는가 (4.2 · 5.5): 입구 · 출구 앞은 비우고, 입구 → 코어 · 출구 쪽 길이 남고, 몬스터가 갇히지 않아야 한다.
         /// </summary>
         public bool CanPlaceWall(Vector3 world, out string reason)
         {
@@ -716,9 +799,24 @@ namespace ManagerOfDungeon
                 }
             }
 
+            // 용사 입구 · 출구 앞은 비워 둔다 (2026-12-04): 입구 바로 앞에 벽이 있으면 방에 들어오는 용사가 갇혀
+            // 전투가 진행되지 않았다. 용사는 왼쪽 밖(x -0.04)에서 들어와 x 0.10에 서고, 다 이기면 오른쪽 밖(x 1.04)으로 나간다.
+            if (rect.Overlaps(ViewportRect(0f, EntranceClearX, 0.5f - DoorClearHalfY, 0.5f + DoorClearHalfY)))
+            {
+                reason = "용사가 들어오는 입구 앞에는 벽을 세울 수 없습니다.";
+                return false;
+            }
+            if (rect.Overlaps(ViewportRect(1f - ExitClearX, 1f, 0.5f - DoorClearHalfY, 0.5f + DoorClearHalfY)))
+            {
+                reason = "용사가 나가는 출구 앞에는 벽을 세울 수 없습니다.";
+                return false;
+            }
+
             Vector2 entrance = ViewportToWorld(0.08f, 0.5f);
             Vector2 core = ViewportToWorld(0.90f, 0.5f);
-            if (!_nav.PathExistsWith(rect, entrance, core, CombatRanges.UnitRadius))
+            Vector2 exit = ViewportToWorld(0.97f, 0.5f);
+            if (!_nav.PathExistsWith(rect, entrance, core, CombatRanges.UnitRadius)
+                || !_nav.PathExistsWith(rect, entrance, exit, CombatRanges.UnitRadius))
             {
                 reason = "입구에서 코어까지 길을 완전히 막을 수 없습니다.";
                 return false;
@@ -1046,9 +1144,16 @@ namespace ManagerOfDungeon
                 }
                 else
                 {
-                    // 마지막 방(코어)까지 뚫렸다
-                    LastWinner = CombatTeam.Attacker;
-                    EndBattle();
+                    // 마지막 방까지 뚫렸다 (2026-12-04): 용사들이 출구로 나가면 GameDirector가 코어 방 · 코어 파괴 연출을 한 뒤
+                    // FinishCoreBreach로 방어 실패를 확정한다
+                    if (!_exiting)
+                        BeginExit();
+                    _exitTimer += dt;
+                    if (HeroesAtExit() || _exitTimer >= ExitTimeout)
+                    {
+                        _inBattle = false;
+                        RoomExitReady = true;
+                    }
                 }
             }
         }

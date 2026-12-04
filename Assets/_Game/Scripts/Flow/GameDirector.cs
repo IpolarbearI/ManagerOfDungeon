@@ -114,6 +114,7 @@ namespace ManagerOfDungeon
                 return;
             }
 
+            RoomLayout.CoreRoomActive = false;   // 코어 방 배경은 전투 연출 중에만 (씬이 바뀌면 끈다)
             _state = GameSession.Current;
             if (_state == null)
             {
@@ -534,7 +535,13 @@ namespace ManagerOfDungeon
             }
 
             if (_combat.RoomExitReady && !_changingRoom)
-                StartCoroutine(AdvanceBattleRoom());
+            {
+                // 다음 방이 있으면 다음 방으로, 마지막 방까지 뚫렸으면 코어 방 · 코어 파괴 연출 (2026-12-04)
+                if (_combat.RoomsAhead > 0)
+                    StartCoroutine(AdvanceBattleRoom());
+                else
+                    StartCoroutine(PlayCoreBreach());
+            }
         }
 
         /// <summary>
@@ -686,6 +693,85 @@ namespace ManagerOfDungeon
             ScreenFader.FadeTo(0f, BattleFadeInSeconds);
         }
 
+        // ───────────── 코어 파괴 연출 (2026-12-04) ─────────────
+        // 연출 자체(흔들림 · 번쩍임 · 산산조각)는 Scripts/Effects/CoreBreach/CoreBreachEffect. 여기서는 순서만 짠다.
+
+        const float CoreWalkTimeout = 7f;
+
+        /// <summary>
+        /// 가진 방을 모두 뚫렸다: 코어 방으로 화면 전환 → 용사들이 코어 앞까지 걸어와 → 코어를 내려치고(CoreBreachEffect)
+        /// → 산산조각 → 방어 실패 결과(코인 −1, BattleSettlement).
+        /// </summary>
+        System.Collections.IEnumerator PlayCoreBreach()
+        {
+            _changingRoom = true;
+            yield return ScreenFader.FadeTo(1f, RoomFadeOutSeconds);
+
+            // 코어 방 배경 (InternalAssets/dungeon/Core_Map.png). 결과 확인(ConfirmResult) · 씬 이동 때 끈다
+            RoomLayout.CoreRoomActive = true;
+            _screen?.RefreshRoomArt();
+            var core = _combat.EnterCoreRoom();
+            SetStatus("용사가 코어 방에 들어섰습니다!");
+            _state.AddLog("용사가 코어 방으로 진입");
+            yield return null;
+            ScreenFader.FadeTo(0f, RoomFadeInSeconds);
+
+            var heroes = _combat.LivingHeroes();
+            Vector3 corePos = core != null ? core.transform.position : _combat.ViewportToWorld(0.8f, 0.5f);
+            float coreHalf = core != null ? core.HalfWidth : 1.2f;
+
+            // 코어 앞 자리: 코어 왼쪽에 위아래로 늘어선다
+            var spots = new List<Vector3>();
+            for (int i = 0; i < heroes.Count; i++)
+            {
+                float lane = (i % 3 - 1) * 0.9f;
+                float back = (i / 3) * 0.9f;
+                spots.Add(new Vector3(corePos.x - coreHalf - 0.6f - back, corePos.y + lane, 0f));
+            }
+
+            // 걸어오기
+            float t = 0f;
+            bool all = heroes.Count == 0;
+            while (!all && t < CoreWalkTimeout)
+            {
+                all = true;
+                for (int i = 0; i < heroes.Count; i++)
+                {
+                    if (heroes[i] != null && !heroes[i].ScriptWalkTo(spots[i], Time.deltaTime))
+                        all = false;
+                }
+                t += Time.deltaTime;
+                yield return null;
+            }
+            for (int i = 0; i < heroes.Count; i++)
+            {
+                if (heroes[i] != null)
+                    heroes[i].ScriptIdle(Vector3.right);
+            }
+
+            SetStatus("용사들이 코어를 공격합니다!");
+            yield return new WaitForSeconds(0.3f);
+
+            if (core != null)
+            {
+                // 내려칠 때마다 용사 공격 모션 → 마지막에 산산조각
+                yield return core.PlayBreak(hit =>
+                {
+                    if (hit == core.Hits - 1)
+                        SetStatus("코어가 파괴되었습니다!");
+                    for (int i = 0; i < heroes.Count; i++)
+                    {
+                        if (heroes[i] != null)
+                            heroes[i].ScriptAttack(corePos - heroes[i].transform.position);
+                    }
+                });
+            }
+            yield return new WaitForSeconds(0.7f);
+
+            _combat.FinishCoreBreach();   // 다음 프레임 TickBattle → FinishBattle → 방어 실패 결과
+            _changingRoom = false;
+        }
+
         void FinishBattle()
         {
             ClearBattleInfo();
@@ -705,6 +791,7 @@ namespace ManagerOfDungeon
         {
             if (_phase != GamePhase.BattleResult)
                 return;
+            RoomLayout.CoreRoomActive = false;   // 코어 방 배경을 끝낸다
 
             _hud.HideModal();
             if (_state.gameOver)
@@ -1278,6 +1365,7 @@ namespace ManagerOfDungeon
             ClearSelection();
             _popupOpen = true;
             ApplyTimeScale();
+            GameMusic.PlayMinigame();   // 미니게임 곡 (닫으면 메인 곡이 멈췄던 자리부터)
             _minigameHub = MinigameHubView.Show(_hud.ModalRoot, _hud.UiFont, _state, OnMinigamePicked, OnMinigameClosed);
         }
 
@@ -1321,6 +1409,7 @@ namespace ManagerOfDungeon
             _minigameHub = null;
             _popupOpen = false;
             ApplyTimeScale();
+            GameMusic.PlayDungeon();
             Refresh();
         }
 

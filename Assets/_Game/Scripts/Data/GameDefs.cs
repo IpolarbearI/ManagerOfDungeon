@@ -302,7 +302,7 @@ namespace ManagerOfDungeon
 
         // 장비 19종: 장비_수정.xlsx (2026-11-29) 수치 그대로. 1틱 = 0.25초.
         // 구매가 (5.4): 능력치형 = 자산가치 × 1.2 · 특수효과형 = × 0.8 (반올림), 되팔기 = 구매가 × 50%.
-        //               고철 검 · 고목 활은 예외로 구매 60 / 되팔기 30 유지.
+        //               고철 검 · 고목 활의 '구매 60 / 되팔기 30' 예외는 폐지 (2026-12-04) → 공식대로 12/6 · 24/12.
         static readonly Dictionary<string, EquipmentDef> Equipment = BuildEquipment();
 
         static Dictionary<string, EquipmentDef> BuildEquipment()
@@ -320,9 +320,9 @@ namespace ManagerOfDungeon
                     Ranged = true, Status = StatusEffect.Burn, DurationTicks = 1, Cooldown = 5f, IconPath = PackAssets.EquipFirePotion },
                 new EquipmentDef { SpecNo = 5, Id = ShortMorningstar, DisplayName = "손잡이가 너무 짧은 모닝스타", Slot = EquipmentSlot.Weapon, FixedValue = 15,
                     Status = StatusEffect.Stun, DurationTicks = 4, Cooldown = -1f, OncePerTarget = true, IconPath = PackAssets.EquipShortMorningstar },
-                new EquipmentDef { SpecNo = 6, Id = ScrapSword, DisplayName = "고철 검", Slot = EquipmentSlot.Weapon, FixedValue = 10, BuyPrice = 60, SellPrice = 30,
+                new EquipmentDef { SpecNo = 6, Id = ScrapSword, DisplayName = "고철 검", Slot = EquipmentSlot.Weapon, FixedValue = 10,
                     AtkPercent = 0.15f, IconPath = PackAssets.EquipScrapSword },
-                new EquipmentDef { SpecNo = 7, Id = OldWoodBow, DisplayName = "고목 활", Slot = EquipmentSlot.Weapon, FixedValue = 20, BuyPrice = 60, SellPrice = 30,
+                new EquipmentDef { SpecNo = 7, Id = OldWoodBow, DisplayName = "고목 활", Slot = EquipmentSlot.Weapon, FixedValue = 20,
                     AtkPercent = 0.10f, Ranged = true, ShootsArrow = true, IconPath = PackAssets.EquipOldWoodBow },
                 new EquipmentDef { SpecNo = 8, Id = HeroSword, DisplayName = "용사의 검", Slot = EquipmentSlot.Weapon, FixedValue = 40,
                     HpPercent = 0.50f, AtkPercent = 0.20f, Status = StatusEffect.Invincible, DurationTicks = 12, Cooldown = -1f, TriggerHpPercent = 0.20f,
@@ -461,8 +461,19 @@ namespace ManagerOfDungeon
                     if (!string.IsNullOrEmpty(item.displayName))
                         eq.DisplayName = item.displayName;
                     eq.FixedValue = item.assetValue;
-                    eq.BuyPrice = item.buyPrice;
-                    eq.SellPrice = item.sellPrice;
+                    // 아이템 에셋의 가격이 0이면 공식(자산가치 × 1.2 / × 0.8, 되팔기 50%)으로 계산한다
+                    if (item.buyPrice > 0)
+                    {
+                        eq.BuyPrice = item.buyPrice;
+                        eq.SellPrice = item.sellPrice > 0 ? item.sellPrice
+                            : (int)System.Math.Round(item.buyPrice * 0.5, System.MidpointRounding.AwayFromZero);
+                    }
+                    else
+                    {
+                        double rate = eq.IsSpecial ? 0.8 : 1.2;
+                        eq.BuyPrice = (int)System.Math.Round(eq.FixedValue * rate, System.MidpointRounding.AwayFromZero);
+                        eq.SellPrice = (int)System.Math.Round(eq.BuyPrice * 0.5, System.MidpointRounding.AwayFromZero);
+                    }
                 }
                 else if (Traps.TryGetValue(item.id, out var trap))
                 {

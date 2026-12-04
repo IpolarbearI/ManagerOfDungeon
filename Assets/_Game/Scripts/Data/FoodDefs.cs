@@ -61,7 +61,6 @@ namespace ManagerOfDungeon
             F(7, RoastMeat, "통구이 고기", 2, 0, 2, 8, PackAssets.FoodRoastMeat),
             F(8, Sausage, "소시지", 1, 1, 1, 8, PackAssets.FoodSausage),
             F(9, SmokedMeat, "훈제 고기", 1, 0, 3, 9, PackAssets.FoodSmokedMeat),
-            // 고기 스튜 전용 그림이 없어 닭다리 그림을 쓴다 (2026-12-04)
             F(10, MeatStew, "고기 스튜", 2, 1, 1, 6, PackAssets.FoodMeatStew),
             F(11, GrilledFish, "생선구이", 0, 1, 2, 7, PackAssets.FoodGrilledFish),
             F(12, FishSoup, "생선 수프", 0, 2, 2, 5, PackAssets.FoodFishSoup),

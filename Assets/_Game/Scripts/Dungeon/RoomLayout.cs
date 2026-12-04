@@ -18,12 +18,20 @@ namespace ManagerOfDungeon
 
         public const int RoomCount = 3;
 
+        /// <summary>
+        /// 코어 방 (2026-12-04): 가진 방을 모두 뚫렸을 때 코어 파괴 연출이 벌어지는 방. 그림 InternalAssets/dungeon/Core_Map.png.
+        /// 가진 방 목록과는 따로이고, CoreRoomActive인 동안만 ActiveRoom이 이 번호가 된다.
+        /// </summary>
+        public const int CoreRoomIndex = 3;
+        public static bool CoreRoomActive { get; set; }
+
         /// <summary>방 그림 픽셀 크기(_1 · _2 · _3). 씬마다 1px 차이가 있어 기준값을 고정한다.</summary>
         static readonly Vector2[] RoomPixels =
         {
             new Vector2(1672f, 941f),
             new Vector2(1448f, 1086f),
             new Vector2(1932f, 814f),
+            new Vector2(1536f, 1024f),   // 코어 방 (Core_Map)
         };
 
         // 몬스터가 돌아다니고 함정을 놓는 바닥 = 방 그림 가장자리에서 이만큼(px, 기본 방 기준) 안쪽.
@@ -38,6 +46,8 @@ namespace ManagerOfDungeon
         {
             get
             {
+                if (CoreRoomActive)
+                    return CoreRoomIndex;
                 if (!GameSession.IsGame)
                     return 0;
                 return Mathf.Clamp(GameSession.Current.activeRoom, 0, RoomCount - 1);
@@ -57,7 +67,7 @@ namespace ManagerOfDungeon
             }
         }
 
-        public static Vector2 PixelSize(int room) => RoomPixels[Mathf.Clamp(room, 0, RoomCount - 1)];
+        public static Vector2 PixelSize(int room) => RoomPixels[Mathf.Clamp(room, 0, RoomPixels.Length - 1)];
 
         /// <summary>카메라가 움직이기 전 원래 자리(방 중심).</summary>
         public static Vector2 Center(Camera cam)

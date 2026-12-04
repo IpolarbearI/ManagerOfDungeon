@@ -79,6 +79,10 @@ namespace ManagerOfDungeon
         /// <summary>방 구매 버튼 (Frame 34에서 위쪽 "$100" 글자를 지운 판, 가격은 코드가 그린다).</summary>
         public const string UiRoomBuy = "Assets/_Game/InternalAssets/Traps/room_buy.png";
         public const string UiSlotBox = "Assets/_Game/InternalAssets/Traps/slot_box.png";
+        /// <summary>생활 화면 '파밍' · '미니게임' 버튼 틀: 설계 버튼 그림(Frame 7 첫 칸)에서 격자 · 글자를 지운 빈 틀 (58×58, 2026-12-04)</summary>
+        /// <summary>코어 (InternalAssets/Core.png, 2026-12-04): 방을 모두 뚫리면 코어 방에서 용사가 깨는 연출</summary>
+        public const string UiCore = "Assets/_Game/InternalAssets/Core.png";
+        public const string UiSideButtonBox = "Assets/_Game/InternalAssets/minigame_button_box.png";
         public const string SpikeIcon = "Assets/_Game/InternalAssets/Traps/trap_spike_icon.png";
         public const string SpiritTrapIcon = "Assets/_Game/InternalAssets/Traps/trap_spirit_icon.png";
         public const string MineIcon = "Assets/_Game/InternalAssets/Traps/trap_mine_icon.png";
@@ -331,8 +335,8 @@ namespace ManagerOfDungeon
         public const string FoodRoastMeat = "Assets/_Game/InternalAssets/food/통구이 고기.png";
         public const string FoodSausage = "Assets/_Game/InternalAssets/food/소시지.png";
         public const string FoodSmokedMeat = "Assets/_Game/InternalAssets/food/훈제 고기.png";
-        /// <summary>고기 스튜: 전용 그림이 없어 닭다리 그림(이름 없던 exec-…png)을 복사해 둔 것.</summary>
-        public const string FoodMeatStew = "Assets/_Game/InternalAssets/food/고기 스튜.png";
+        /// <summary>고기 스튜 전용 그림 (2026-12-04 추가된 고기스튜.png)</summary>
+        public const string FoodMeatStew = "Assets/_Game/InternalAssets/food/고기스튜.png";
         public const string FoodGrilledFish = "Assets/_Game/InternalAssets/food/생선구이.png";
         public const string FoodFishSoup = "Assets/_Game/InternalAssets/food/생선 수프.png";
         public const string FoodMushroomSkewer = "Assets/_Game/InternalAssets/food/버섯 꼬치.png";
@@ -360,11 +364,16 @@ namespace ManagerOfDungeon
         public const string RoomBattle2 = "Assets/_Game/InternalAssets/dungeon/Dungeon_battle_background_2.png.png";
         public const string RoomBattle3 = "Assets/_Game/InternalAssets/dungeon/Dungeon_battle_background_3.png.png";
 
+        /// <summary>코어 방 배경 (2026-12-04): 방을 모두 뚫리면 코어 파괴 연출이 벌어지는 방</summary>
+        public const string RoomCore = "Assets/_Game/InternalAssets/dungeon/Core_Map.png";
+
         static readonly string[] RoomBattlePaths = { RoomBattle1, RoomBattle2, RoomBattle3 };
 
         /// <summary>방 번호(0 = 기본 방)에 맞는 배경 그림. 씬 종류와 관계없이 battle 배경을 쓴다.</summary>
         public static Sprite RoomBackground(RoomLayout.SceneKind kind, int room)
         {
+            if (room == RoomLayout.CoreRoomIndex)
+                return TitleSprite(RoomCore);
             room = Mathf.Clamp(room, 0, RoomBattlePaths.Length - 1);
             return TitleSprite(RoomBattlePaths[room]);
         }
@@ -414,10 +423,13 @@ namespace ManagerOfDungeon
             "Assets/_Game/InternalAssets/Interaction/desk.png";
         public const string UiInteractionBackground =
             "Assets/_Game/InternalAssets/interaction_background_1920x1080.png";
+        // 배경 음악 (Audio/Music, 2026-12-04 교체): 메인(생활 · 설계) · 전투 · 미니게임
         public const string AudioDungeon =
-            "Assets/_Game/Audio/Music/dungeon.mp3";
+            "Assets/_Game/Audio/Music/MainTheme.mp3";
         public const string AudioBattle =
-            "Assets/_Game/Audio/Music/battle.mp3";
+            "Assets/_Game/Audio/Music/Battle.mp3";
+        public const string AudioMinigame =
+            "Assets/_Game/Audio/Music/MiniGame.mp3";
         // ── 폰트 (Fonts) ── 게임 UI 전체 기본 = Galmuri11(픽셀 폰트). 아트의 N 자리 숫자도 이 폰트로 쓴다.
         public const string FontGalmuri =
             "Assets/_Game/Fonts/Galmuri11.ttf";
@@ -569,6 +581,22 @@ namespace ManagerOfDungeon
         public static Sprite OrcFront() => CacheFull(ref _orcFront, UiOrcFront);
         static Sprite _slotBox;
         /// <summary>격자 없는 빈 네모 칸 (없으면 기존 버튼 틀).</summary>
+        static Sprite _coreSprite;
+        /// <summary>코어 그림 한 장 전체 (Core.png).</summary>
+        public static Sprite CoreSprite() => CacheFull(ref _coreSprite, UiCore);
+        static Sprite _sideButtonBox;
+        /// <summary>'파밍' · '미니게임' 버튼 틀 (픽셀 그림이라 점 필터로).</summary>
+        public static Sprite SideButtonBox()
+        {
+            if (_sideButtonBox == null)
+            {
+                var tex = LoadTexture(UiSideButtonBox);
+                if (tex != null)
+                    tex.filterMode = FilterMode.Point;
+                _sideButtonBox = LoadFullSprite(UiSideButtonBox);
+            }
+            return _sideButtonBox;
+        }
         public static Sprite SlotBox() => Or(CacheFull(ref _slotBox, UiSlotBox), UiButtonBox());
         public static Sprite Desk() => CacheFull(ref _desk, UiDesk);
         public static Sprite InteractionBackground() => CacheFull(ref _interactionBackground, UiInteractionBackground);
@@ -729,6 +757,7 @@ namespace ManagerOfDungeon
 
         public static AudioClip DungeonBgm() => LoadAudio(AudioDungeon);
         public static AudioClip BattleBgm() => LoadAudio(AudioBattle);
+        public static AudioClip MinigameBgm() => LoadAudio(AudioMinigame);
 
         public static AudioClip LoadAudio(string path)
         {

@@ -1977,6 +1977,42 @@ namespace ManagerOfDungeon
             _hpFill.transform.localScale = new Vector3(Mathf.Max(0.001f, ratio), 0.08f, 1f);
         }
 
+        // ───────── 코어 파괴 연출용 (GameDirector가 직접 움직인다, 전투 판정 없음) ─────────
+
+        /// <summary>연출: 목표 지점으로 한 프레임 걷는다. 도착하면 true.</summary>
+        public bool ScriptWalkTo(Vector3 target, float deltaTime)
+        {
+            target.z = transform.position.z;
+            Vector3 to = target - transform.position;
+            float step = MoveSpeed * CombatRanges.MoveSpeedScale * deltaTime;
+            if (to.magnitude <= Mathf.Max(0.05f, step))
+            {
+                transform.position = target;
+                SetMoving(false, to);
+                return true;
+            }
+            Vector3 dir = to.normalized;
+            transform.position += dir * step;
+            Face(dir);
+            SetMoving(true, dir);
+            return false;
+        }
+
+        /// <summary>연출: 그 방향으로 한 번 공격 모션.</summary>
+        public void ScriptAttack(Vector3 direction)
+        {
+            Face(direction);
+            SetMoving(false, direction);
+            PlayAttack();
+        }
+
+        /// <summary>연출: 제자리에서 그 방향을 본다.</summary>
+        public void ScriptIdle(Vector3 direction)
+        {
+            Face(direction);
+            SetMoving(false, direction);
+        }
+
         /// <summary>입장 연출: 해당 방향으로 달리는 모습.</summary>
         public void EntranceMove(Vector3 direction)
         {

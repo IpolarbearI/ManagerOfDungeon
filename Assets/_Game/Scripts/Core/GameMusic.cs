@@ -6,18 +6,22 @@ namespace ManagerOfDungeon
     /// <summary>
     /// 배경 음악 (씬이 바뀌어도 살아 있는 오브젝트 하나).
     /// 곡마다 AudioSource를 따로 둔다 (2026-12-04):
-    /// - 일상(dungeon) 곡은 다른 곡으로 바뀌거나 멈출 때 '일시정지'만 한다 → 전투 · 교감에서 돌아오면 멈췄던 자리부터 이어서 나온다.
-    /// - 전투(battle) 곡은 매번 처음부터.
+    /// - 일상(dungeon) 곡은 다른 곡으로 바뀌거나 멈출 때 멈춘 자리(샘플 위치)를 기억한다 → 전투 · 교감 · 미니게임에서 돌아오면 그 자리부터 이어서 나온다.
+    /// - 전투(battle) · 미니게임(minigame) 곡은 매번 처음부터.
+    /// 곡 파일: Audio/Music/MainTheme.mp3(메인 = 생활 · 설계) · Battle.mp3 · MiniGame.mp3 (PackAssets)
     /// 같은 곡을 다시 틀라고 해도(씬 이동마다 호출) 이미 나오고 있으면 아무것도 하지 않는다.
     /// </summary>
     public sealed class GameMusic : MonoBehaviour
     {
         const string DungeonTrack = "dungeon";
         const string BattleTrack = "battle";
+        const string MinigameTrack = "minigame";
 
         static GameMusic _instance;
 
         readonly Dictionary<string, AudioSource> _sources = new Dictionary<string, AudioSource>();
+        /// <summary>이어 듣는 곡이 멈춘 자리 (샘플 위치). 씬이 바뀌면서 AudioSource 위치가 0으로 돌아가도 여기서 되살린다.</summary>
+        static readonly Dictionary<string, int> _resumeSamples = new Dictionary<string, int>();   // static: 음악 오브젝트가 다시 만들어져도 남는다
         string _track = string.Empty;
 
         public static void PlayDungeon()
@@ -28,6 +32,12 @@ namespace ManagerOfDungeon
         public static void PlayBattle()
         {
             Ensure().Play(BattleTrack, PackAssets.BattleBgm());
+        }
+
+        /// <summary>미니게임(선택 화면 · 코인 발굴) 곡. 매번 처음부터, 끝나면 PlayDungeon으로 메인 곡을 이어서.</summary>
+        public static void PlayMinigame()
+        {
+            Ensure().Play(MinigameTrack, PackAssets.MinigameBgm());
         }
 
         /// <summary>음악을 멈춘다(교감 화면 등). 일상 곡은 일시정지라 나중에 이어서 나온다.</summary>
@@ -91,9 +101,8 @@ namespace ManagerOfDungeon
                 if (pair.Key == keep || pair.Value == null || !pair.Value.isPlaying)
                     continue;
                 if (Resumable(pair.Key))
-                    pair.Value.Pause();
-                else
-                    pair.Value.Stop();
+                    _resumeSamples[pair.Key] = pair.Value.timeSamples;   // 멈춘 자리를 직접 기억해 둔다
+                pair.Value.Stop();
             }
         }
 
@@ -124,6 +133,12 @@ namespace ManagerOfDungeon
 
         void OnDestroy()
         {
+            // 혹시 음악 오브젝트가 사라져도 일상 곡 자리는 남겨 둔다
+            foreach (var pair in _sources)
+            {
+                if (pair.Value != null && pair.Value.isPlaying && Resumable(pair.Key))
+                    _resumeSamples[pair.Key] = pair.Value.timeSamples;
+            }
             if (_instance == this)
                 _instance = null;
         }
@@ -147,20 +162,26 @@ namespace ManagerOfDungeon
 
             if (source.clip != clip)
             {
-                // 처음 틀거나 곡 파일이 바뀌었다: 처음부터
+                // 처음 틀거나(또는 씬 이동 중 곡을 다시 읽어 와) 클립이 바뀌었다
+                source.Stop();
                 source.clip = clip;
-                source.time = 0f;
-                source.Play();
+            }
+            else if (source.isPlaying)
+            {
                 return;
             }
 
-            if (source.isPlaying)
-                return;
-
-            if (Resumable(track) && source.time > 0f)
-                source.UnPause();   // 멈췄던 자리부터
-            else
+            // 이어 듣는 곡: 기억해 둔 자리부터 (교감 화면 · 전투 · 미니게임에서 돌아올 때)
+            if (Resumable(track) && _resumeSamples.TryGetValue(track, out int samples) && samples > 0 && samples < clip.samples)
+            {
+                source.timeSamples = samples;
                 source.Play();
+                source.timeSamples = samples;   // 오디오 데이터를 다시 읽는 중이어도 자리가 맞도록 한 번 더
+                return;
+            }
+
+            source.time = 0f;
+            source.Play();
         }
     }
 }

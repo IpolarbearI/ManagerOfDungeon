@@ -152,7 +152,9 @@ namespace ManagerOfDungeon
             // 전투로 넘어가다 검은 막이 남았으면(전투 씬이 아닌 곳에 도착) 걷어 낸다. 전투 씬은 입장 연출이 걷는다.
             if (!_battleScene && ScreenFader.Alpha > 0f)
                 ScreenFader.FadeTo(0f, 0.4f);
-            GameMusic.PlayDungeon();
+            // 전투 씬은 입장 연출이 전투 곡을 튼다(여기서 일상 곡을 잠깐 틀지 않는다)
+            if (!_battleScene)
+                GameMusic.PlayDungeon();
             ApplyTimeScale();
             if (_phase == GamePhase.GameOver)
             {

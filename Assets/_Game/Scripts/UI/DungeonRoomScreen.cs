@@ -95,7 +95,10 @@ namespace ManagerOfDungeon
         {
             if (Application.isPlaying)
             {
-                GameMusic.PlayBattle();
+                // 본 게임에서는 GameDirector가 곡을 고른다(생활 · 설계 = 일상 곡, 침입 = 전투 곡).
+                // 여기서 전투 곡을 틀면 생활 · 설계 씬에 들어올 때마다 일상 곡이 끊겼다 (2026-12-04)
+                if (!GameSession.IsGame)
+                    GameMusic.PlayBattle();
                 BindDemo();
             }
         }

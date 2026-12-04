@@ -406,6 +406,8 @@ namespace ManagerOfDungeon
                 var m = state.monsters[i];
                 if (m == null || state.RoomOf(m) != room)
                     continue;
+                if (FarmingService.IsAway(state, m))
+                    continue;   // 파밍 원정 중: 던전에 없다 (방어전 불참, 2026-12-04)
                 var def = GameDefs.GetMonster(m.speciesId);
                 var monster = def != null ? def.CreateMonster(m.name) : new Goblin(m.name);
                 monster.SetBondLevel(m.bondLevel);

@@ -1,0 +1,444 @@
+fileFormatVersion: 2
+guid: eeece9429845b40409e2d9880cc985c3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 109474929238271835
+    second: ManagerofDungeon Logo_0
+  - first:
+      213: -5905039055530373755
+    second: ManagerofDungeon Logo_1
+  - first:
+      213: -6312382894172053130
+    second: ManagerofDungeon Logo_2
+  - first:
+      213: -1315992752687239611
+    second: ManagerofDungeon Logo_3
+  - first:
+      213: -3428327416140209855
+    second: ManagerofDungeon Logo_4
+  - first:
+      213: 2099978066706107342
+    second: ManagerofDungeon Logo_5
+  - first:
+      213: 8711635982990940240
+    second: ManagerofDungeon Logo_6
+  - first:
+      213: -6767348661435711116
+    second: ManagerofDungeon Logo_7
+  - first:
+      213: -5379102683471312672
+    second: ManagerofDungeon Logo_8
+  - first:
+      213: -5111278202624288672
+    second: ManagerofDungeon Logo_9
+  - first:
+      213: 6423409886768367277
+    second: ManagerofDungeon Logo_10
+  - first:
+      213: -2524625199623707885
+    second: ManagerofDungeon Logo_11
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ManagerofDungeon Logo_0
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 598
+        width: 872
+        height: 1511
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b57ee0d3edee48100800000000000000
+      internalID: 109474929238271835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ManagerofDungeon Logo_1
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 592
+        width: 23
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58dcd46e3461d0ea0800000000000000
+      internalID: -5905039055530373755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ManagerofDungeon Logo_2
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 592
+        width: 16
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6716f92c339e568a0800000000000000
+      internalID: -6312382894172053130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ManagerofDungeon Logo_3
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 192
+        width: 554
+        height: 691
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54ea6195097acbde0800000000000000
+      internalID: -1315992752687239611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ManagerofDungeon Logo_4
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 89
+        width: 787
+        height: 1693
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 141ea3b01622c60d0800000000000000
+      internalID: -3428327416140209855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ManagerofDungeon Logo_5
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 470
+        width: 8
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecb012eecee942d10800000000000000
+      internalID: 2099978066706107342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ManagerofDungeon Logo_6
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 415
+        width: 7
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0589fa235c2f5e870800000000000000
+      internalID: 8711635982990940240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ManagerofDungeon Logo_7
+      rect:
+        serializedVersion: 2
+        x: 975
+        y: 140
+        width: 68
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 471c8e35f3c8512a0800000000000000
+      internalID: -6767348661435711116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ManagerofDungeon Logo_8
+      rect:
+        serializedVersion: 2
+        x: 1043
+        y: 152
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e8875deb969955b0800000000000000
+      internalID: -5379102683471312672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ManagerofDungeon Logo_9
+      rect:
+        serializedVersion: 2
+        x: 1055
+        y: 155
+        width: 24
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 068d1603e871119b0800000000000000
+      internalID: -5111278202624288672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ManagerofDungeon Logo_10
+      rect:
+        serializedVersion: 2
+        x: 1645
+        y: 154
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da68f836249842950800000000000000
+      internalID: 6423409886768367277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ManagerofDungeon Logo_11
+      rect:
+        serializedVersion: 2
+        x: 1705
+        y: 150
+        width: 12
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 313ed69c1cab6fcd0800000000000000
+      internalID: -2524625199623707885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ManagerofDungeon Logo_0: 109474929238271835
+      ManagerofDungeon Logo_1: -5905039055530373755
+      ManagerofDungeon Logo_10: 6423409886768367277
+      ManagerofDungeon Logo_11: -2524625199623707885
+      ManagerofDungeon Logo_2: -6312382894172053130
+      ManagerofDungeon Logo_3: -1315992752687239611
+      ManagerofDungeon Logo_4: -3428327416140209855
+      ManagerofDungeon Logo_5: 2099978066706107342
+      ManagerofDungeon Logo_6: 8711635982990940240
+      ManagerofDungeon Logo_7: -6767348661435711116
+      ManagerofDungeon Logo_8: -5379102683471312672
+      ManagerofDungeon Logo_9: -5111278202624288672
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

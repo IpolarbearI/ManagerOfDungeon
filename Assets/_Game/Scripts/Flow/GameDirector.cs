@@ -79,6 +79,13 @@ namespace ManagerOfDungeon
         bool _merchantChanged;
         bool _merchantClosingAll;
         EventMailView _mail;
+        // 미니게임 (2026-12-04): 생활 화면 '미니게임' 아이콘 → 고르기 → 코인 발굴. 열린 동안 시계 정지
+        MinigameLauncher _minigameLauncher;
+        MinigameHubView _minigameHub;
+        CoinDigView _coinDig;
+        // 몬스터 파밍 (2026-12-04): 생활 화면 '파밍' 아이콘 → 몬스터 고르기 → 20:00 귀환 결과 창
+        FarmingView _farming;
+        FarmingResultView _farmingResult;
         GoblinView _merchantNpc;
         bool _dropLivingPositions;
 
@@ -120,6 +127,14 @@ namespace ManagerOfDungeon
                 _hud = gameObject.AddComponent<GameHud>();
             _hud.Bind(this);
             _bound = true;
+
+            if (IsLivingScene)
+            {
+                _minigameLauncher = GetComponent<MinigameLauncher>();
+                if (_minigameLauncher == null)
+                    _minigameLauncher = gameObject.AddComponent<MinigameLauncher>();
+                _minigameLauncher.Bind(this, _hud.UiFont);
+            }
 
             if (!_state.dayStarted)
                 BeginDay();
@@ -211,7 +226,15 @@ namespace ManagerOfDungeon
 
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if (_merchantWindow != null && _merchantWindow.IsOpen)
+                if (_farmingResult != null && _farmingResult.IsOpen)
+                    _farmingResult.Close();
+                else if (_farming != null && _farming.IsOpen)
+                    _farming.HandleEscape();
+                else if (_coinDig != null && _coinDig.IsOpen)
+                    _coinDig.HandleEscape();       // 그만두기 확인 · 결과 창 닫기
+                else if (_minigameHub != null && _minigameHub.IsOpen)
+                    _minigameHub.Close();
+                else if (_merchantWindow != null && _merchantWindow.IsOpen)
                     _merchantWindow.Close();
                 else if (_placingMonsters)
                     CancelMonsterPlacement();
@@ -284,6 +307,13 @@ namespace ManagerOfDungeon
             var tick = GameClock.Advance(_state, dt);
             for (int i = 0; i < tick.HoursPassed; i++)
                 OnGameHour();
+
+            // 파밍: 20:00 귀환 → 결과 창(생활 화면). 설계 씬에서 돌아왔으면 생활 화면에 오면 띄운다
+            CheckFarmingReturn();
+            if (IsLivingScene && !_popupOpen)
+                ShowFarmingResult();
+            if (_popupOpen)
+                return;
 
             if (InvasionScheduler.IsDue(_state))
             {
@@ -562,6 +592,9 @@ namespace ManagerOfDungeon
         {
             // 밤에 잠들면 고민이 사라진다 (시스템 10)
             DailyRules.ClearAllWorries(_state);
+            // 파밍 몬스터가 아직 안 돌아왔으면(20:00 판정을 놓친 경우) 날이 바뀌기 전에 돌려보낸다
+            if (FarmingService.ShouldReturn(_state))
+                FarmingService.Return(_state);
             GameClock.StartNewDay(_state);
             BeginDay();
             _phase = GamePhase.Daily;
@@ -1223,6 +1256,145 @@ namespace ManagerOfDungeon
             Refresh();
         }
 
+        // ───────────── 미니게임 (미니게임_파밍 기획서 v1.2) ─────────────
+
+        bool MinigameOpen => (_minigameHub != null && _minigameHub.IsOpen) || (_coinDig != null && _coinDig.IsOpen);
+
+        /// <summary>생활 화면 '미니게임' 아이콘을 보일까: 평소(하루 진행 중) 생활 씬에서만.</summary>
+        public bool MinigameButtonVisible =>
+            _bound && IsLivingScene && _phase == GamePhase.Daily && !_goingToBattle && !_leavingToLiving;
+
+        /// <summary>'미니게임' 아이콘: 코인 발굴 / 고대 룬 해독 고르기 창. 열리는 순간부터 시계가 멈춘다.</summary>
+        public void OpenMinigameMenu()
+        {
+            if (!CanEdit || !IsLivingScene || MinigameOpen || MerchantSceneOpen || _hud == null || _hud.ModalRoot == null)
+                return;
+            if (_mail != null && _mail.IsOpen)
+                return;
+
+            CancelSpikePlacement();
+            ClearSelection();
+            _popupOpen = true;
+            ApplyTimeScale();
+            _minigameHub = MinigameHubView.Show(_hud.ModalRoot, _hud.UiFont, _state, OnMinigamePicked, OnMinigameClosed);
+        }
+
+        void OnMinigamePicked(MinigameKind kind)
+        {
+            _minigameHub = null;
+            switch (kind)
+            {
+                case MinigameKind.CoinDig:
+                    if (!MinigameService.CanCoinDigToday(_state) || _hud == null || _hud.ModalRoot == null)
+                    {
+                        OnMinigameClosed();
+                        return;
+                    }
+                    _coinDig = CoinDigView.Show(_hud.ModalRoot, _hud.UiFont, _state, OnCoinDigComplete, OnCoinDigClosed);
+                    break;
+                default:
+                    OnMinigameClosed();
+                    break;
+            }
+        }
+
+        /// <summary>발굴 한 판이 끝났다(코인 모두 · 붕괴): 솔 지급 + 오늘 1회 사용.</summary>
+        void OnCoinDigComplete(int sol)
+        {
+            MinigameService.CompleteCoinDig(_state, sol);
+            Refresh();
+        }
+
+        void OnCoinDigClosed(int sol, bool finished)
+        {
+            _coinDig = null;
+            OnMinigameClosed();
+            if (_hud != null)
+                _hud.Banner(finished ? $"코인 발굴 · +{sol}솔" : "발굴을 그만두었습니다 · 오늘 기회는 남아 있습니다");
+        }
+
+        /// <summary>미니게임 창이 모두 닫혔다: 던전 화면으로 돌아오고 시계를 다시 움직인다.</summary>
+        void OnMinigameClosed()
+        {
+            _minigameHub = null;
+            _popupOpen = false;
+            ApplyTimeScale();
+            Refresh();
+        }
+
+        // ───────────── 몬스터 파밍 (미니게임_파밍 기획서 v1.2 §5) ─────────────
+
+        bool FarmingOpen => (_farming != null && _farming.IsOpen) || (_farmingResult != null && _farmingResult.IsOpen);
+
+        /// <summary>'파밍' 아이콘: 몬스터 고르기 창. 열린 동안 시계가 멈춘다.</summary>
+        public void OpenFarming()
+        {
+            if (!CanEdit || !IsLivingScene || MinigameOpen || FarmingOpen || MerchantSceneOpen || _hud == null || _hud.ModalRoot == null)
+                return;
+            if (_mail != null && _mail.IsOpen)
+                return;
+
+            CancelSpikePlacement();
+            ClearSelection();
+            _popupOpen = true;
+            ApplyTimeScale();
+            _farming = FarmingView.Show(_hud.ModalRoot, _hud.UiFont, _state, OnFarmingDispatch, OnFarmingClosed);
+        }
+
+        bool OnFarmingDispatch(string monsterId)
+        {
+            bool ok = FarmingService.Dispatch(_state, monsterId, out string message);
+            if (_hud != null && !string.IsNullOrEmpty(message))
+                _hud.Banner(message);
+            return ok;
+        }
+
+        void OnFarmingClosed()
+        {
+            _farming = null;
+            _popupOpen = false;
+            ApplyTimeScale();
+            RebuildRoom();   // 보낸 몬스터를 방에서 뺀다
+        }
+
+        /// <summary>20:00이 되면 원정 몬스터가 돌아온다: 보상 지급 · 방에 다시 세운다.</summary>
+        void CheckFarmingReturn()
+        {
+            if (!FarmingService.ShouldReturn(_state))
+                return;
+            var result = FarmingService.Return(_state);
+            if (result == null)
+                return;
+            RebuildRoom();
+            if (!IsLivingScene && _hud != null)
+                _hud.Banner($"{Josa.Ga(result.MonsterName)} 파밍에서 돌아왔습니다 · 생활 화면에서 결과를 볼 수 있습니다");
+        }
+
+        /// <summary>아직 보여 주지 않은 파밍 결과가 있으면 결과 창을 띄운다(그동안 시계 정지).</summary>
+        void ShowFarmingResult()
+        {
+            if (!IsLivingScene || _popupOpen || FarmingOpen || MinigameOpen || MerchantSceneOpen || _hud == null || _hud.ModalRoot == null)
+                return;
+            if (_phase != GamePhase.Daily || _goingToBattle || _leavingToLiving)
+                return;
+            var result = FarmingService.PendingResult(_state);
+            if (result == null)
+                return;
+
+            ClearSelection();
+            _popupOpen = true;
+            ApplyTimeScale();
+            _farmingResult = FarmingResultView.Show(_hud.ModalRoot, _hud.UiFont, result, () =>
+            {
+                _farmingResult = null;
+                FarmingService.MarkResultShown(_state);
+                _popupOpen = false;
+                ApplyTimeScale();
+                Refresh();
+            });
+            Refresh();
+        }
+
         string MailActionLabel(GameEventEntry entry)
         {
             if (entry == null || _phase != GamePhase.Daily)
@@ -1829,6 +2001,12 @@ namespace ManagerOfDungeon
         {
             if (!CanEdit)
                 return;
+            var target = _state.FindMonster(monsterId);
+            if (target != null && FarmingService.IsAway(_state, target))
+            {
+                _hud?.Banner($"{Josa.Eun(target.name)} 파밍 원정 중입니다 · {GameClock.Format(FarmingService.ReturnMinute)} 귀환");
+                return;
+            }
 
             GameSession.InteractionMonsterId = monsterId;
 

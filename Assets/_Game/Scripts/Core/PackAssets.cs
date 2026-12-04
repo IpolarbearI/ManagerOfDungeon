@@ -321,6 +321,29 @@ namespace ManagerOfDungeon
         public const string EquipHeroHeavyArmor = "Assets/_Game/InternalAssets/equipicon/equip/armors/Hero_s_Heavy_Armor.png";
         public const string EquipArcherLeatherArmor = "Assets/_Game/InternalAssets/equipicon/equip/armors/Archer_s_Leather_Armor.png";
 
+        // ── 음식 아이콘 20종 (InternalAssets/food, 2026-12-04) ── 경로는 FoodCatalog가 쓴다
+        public const string FoodBlackBread = "Assets/_Game/InternalAssets/food/검은빵.png";
+        public const string FoodPotatoSoup = "Assets/_Game/InternalAssets/food/감자수프.png";
+        public const string FoodMushroomSoup = "Assets/_Game/InternalAssets/food/버섯 수프.png";
+        public const string FoodCheese = "Assets/_Game/InternalAssets/food/치즈.png";
+        public const string FoodBoiledEgg = "Assets/_Game/InternalAssets/food/삶은 달걀.png";
+        public const string FoodRoastDrumstick = "Assets/_Game/InternalAssets/food/구운 닭다리.png";
+        public const string FoodRoastMeat = "Assets/_Game/InternalAssets/food/통구이 고기.png";
+        public const string FoodSausage = "Assets/_Game/InternalAssets/food/소시지.png";
+        public const string FoodSmokedMeat = "Assets/_Game/InternalAssets/food/훈제 고기.png";
+        /// <summary>고기 스튜: 전용 그림이 없어 닭다리 그림(이름 없던 exec-…png)을 복사해 둔 것.</summary>
+        public const string FoodMeatStew = "Assets/_Game/InternalAssets/food/고기 스튜.png";
+        public const string FoodGrilledFish = "Assets/_Game/InternalAssets/food/생선구이.png";
+        public const string FoodFishSoup = "Assets/_Game/InternalAssets/food/생선 수프.png";
+        public const string FoodMushroomSkewer = "Assets/_Game/InternalAssets/food/버섯 꼬치.png";
+        public const string FoodBakedPotato = "Assets/_Game/InternalAssets/food/구운 감자.png";
+        public const string FoodApplePie = "Assets/_Game/InternalAssets/food/사과 파이.png";
+        public const string FoodHoneyCookie = "Assets/_Game/InternalAssets/food/꿀 쿠키.png";
+        public const string FoodChocolateCake = "Assets/_Game/InternalAssets/food/초콜릿 케이크.png";
+        public const string FoodSlimeJelly = "Assets/_Game/InternalAssets/food/슬라임 젤리.png";
+        public const string FoodManaMushroomStew = "Assets/_Game/InternalAssets/food/마력 버섯 스튜.png";
+        public const string FoodLavaSpicyStew = "Assets/_Game/InternalAssets/food/용암 매운탕.png";
+
         /// <summary>장비 아이콘 (equipicon). 정의에 경로가 없으면 null.</summary>
         public static Sprite EquipIcon(string equipmentId)
         {

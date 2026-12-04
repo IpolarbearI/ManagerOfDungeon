@@ -35,6 +35,12 @@ namespace ManagerOfDungeon
         public List<MonsterState> monsters = new List<MonsterState>();
         public List<TrapState> traps = new List<TrapState>();
         public List<string> inventory = new List<string>();
+        /// <summary>보유 음식 (종류별 수량, 합계 최대 50). FoodService로만 바꾼다. (음식시스템 2026-12-02)</summary>
+        public List<FoodStack> foods = new List<FoodStack>();
+        /// <summary>미니게임 하루 이용 기록 (코인 발굴 · 룬 해독). MinigameService로만 바꾼다. (2026-12-04)</summary>
+        public MinigameState minigame = new MinigameState();
+        /// <summary>몬스터 파밍(하루 1마리 파견). FarmingService로만 바꾼다. (2026-12-04)</summary>
+        public FarmingState farming = new FarmingState();
         public InvasionState invasion = new InvasionState();
         public MerchantState merchant = new MerchantState();
         public List<string> log = new List<string>();
@@ -188,6 +194,17 @@ namespace ManagerOfDungeon
         public string worryTopicId;
         public List<MemoryState> memories = new List<MemoryState>();
 
+        // 음식 취향 (음식시스템 2026-12-02): 단 · 신 · 쓴 · 짠 0~10, 처음 필요할 때 FoodService.EnsureTaste가 만든다
+        public bool tasteSet;
+        public int tasteSweet;
+        public int tasteSour;
+        public int tasteBitter;
+        public int tasteSalty;
+        /// <summary>마지막으로 음식 선물을 받은 게임일 (하루 1회). 0 = 받은 적 없음.</summary>
+        public int foodGiftDay;
+        /// <summary>공개된 선호 음식 id (선물해 본 음식 중 선호도 50 이상).</summary>
+        public List<string> likedFoods = new List<string>();
+
         public BondProgress CreateBond()
         {
             return new BondProgress(bondLevel, bondExp);
@@ -260,6 +277,44 @@ namespace ManagerOfDungeon
         /// <summary>고민: 몬스터 id</summary>
         public string targetId;
         public bool read;
+    }
+
+    /// <summary>미니게임 하루 이용 기록.</summary>
+    [Serializable]
+    public sealed class MinigameState
+    {
+        /// <summary>코인 발굴을 마친(끝까지 한) 게임일. 0 = 아직 안 함.</summary>
+        public int coinDigDay;
+        /// <summary>마지막 코인 발굴에서 얻은 솔 (결과 표시용).</summary>
+        public int coinDigLastSol;
+    }
+
+    /// <summary>몬스터 파밍 상태 (FarmingService). status: 0 없음 · 1 원정 중 · 2 돌아옴.</summary>
+    [Serializable]
+    public sealed class FarmingState
+    {
+        public int status;
+        /// <summary>보낸 게임일</summary>
+        public int day;
+        public string monsterId = string.Empty;
+        public string monsterName = string.Empty;
+        public float departMinute;
+        // 마지막 귀환 결과 (결과 창용)
+        public bool lastSuccess;
+        public int lastSol;
+        public int lastOverflowSol;
+        public List<string> lastFoods = new List<string>();
+        public List<string> lastOverflow = new List<string>();
+        /// <summary>귀환 결과 창을 이미 보여 줬나</summary>
+        public bool resultShown = true;
+    }
+
+    /// <summary>보유 음식 한 종류 (id = FoodCatalog "F001"~"F020").</summary>
+    [Serializable]
+    public sealed class FoodStack
+    {
+        public string id;
+        public int count;
     }
 
     [Serializable]

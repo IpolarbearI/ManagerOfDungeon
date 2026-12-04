@@ -24,6 +24,8 @@ namespace ManagerOfDungeon
             float total = BalanceConfig.CoreValue + RoomsValue(state) + DefensePowerExact(state) + state.sol;
             if (BalanceConfig.InventoryCountsAsAsset)
                 total += InventoryValue(state);
+            // 보유 음식은 총자산에 들어간다 (음식시스템 §1). 종류별 수치 미확정 → 지금은 0.
+            total += FoodService.AssetValue(state);
             return total;
         }
 

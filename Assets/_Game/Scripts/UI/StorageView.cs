@@ -6,7 +6,8 @@ using UnityEngine.UI;
 namespace ManagerOfDungeon
 {
     /// <summary>
-    /// 보관함 창 안의 실제 아이템 목록(GameState.inventory 기준) · 스크롤 · 상세 정보.
+    /// 보관함 창 안의 실제 아이템 목록(GameState.inventory · 음식은 GameState.foods 기준) · 스크롤 · 상세 정보.
+    /// 음식은 종류마다 한 칸에 묶고 칸 오른쪽 아래에 수량을 띄운다 (합계 최대 50, 2026-12-04).
     /// 기존 보관함 창(DungeonRoomScreen.CreateStoragePanel)의 Grid / Scroll / Thumb / Detail 노드 위에 런타임에 붙는다.
     /// 좌표는 보관함 아트(Frame 6 = 659×475, Frame 29 = 372×439) 좌상단 기준 픽셀.
     /// </summary>
@@ -50,6 +51,9 @@ namespace ManagerOfDungeon
         Image _selected;
         readonly List<Image> _slotImages = new List<Image>();
         readonly List<Image> _iconImages = new List<Image>();
+        readonly List<Text> _countLabels = new List<Text>();
+        readonly Dictionary<string, int> _foodCounts = new Dictionary<string, int>();
+        int _foodTotal;
 
         Image _detailIcon;
         Text _detailName;
@@ -79,6 +83,20 @@ namespace ManagerOfDungeon
             }
 
             _all = state != null ? new List<string>(state.inventory) : new List<string>();
+            _foodCounts.Clear();
+            _foodTotal = 0;
+            if (state != null && state.foods != null)
+            {
+                for (int i = 0; i < state.foods.Count; i++)
+                {
+                    var stack = state.foods[i];
+                    if (stack == null || stack.count <= 0 || !FoodCatalog.IsFood(stack.id))
+                        continue;
+                    _all.Add(stack.id);
+                    _foodCounts[stack.id] = stack.count;
+                    _foodTotal += stack.count;
+                }
+            }
             ApplyTab(_tab, true);
         }
 
@@ -107,6 +125,8 @@ namespace ManagerOfDungeon
         /// <summary>아이템이 들어갈 탭. 아이템 데이터의 분류 → 없으면 장비 슬롯 → 그 외는 기타.</summary>
         public static int TabOf(string itemId)
         {
+            if (FoodCatalog.IsFood(itemId))
+                return TabFood;
             var item = ItemDatabase.Get(itemId);
             if (item != null)
             {
@@ -333,6 +353,11 @@ namespace ManagerOfDungeon
                 var sprite = has ? IconOf(_items[i]) : null;
                 icon.sprite = sprite;
                 icon.enabled = sprite != null;
+
+                var count = _countLabels[i];
+                int n = has && _foodCounts.TryGetValue(_items[i], out int c) ? c : 0;
+                count.text = n > 0 ? "×" + n : string.Empty;
+                count.enabled = n > 0;
             }
 
             if (_selected == null)
@@ -370,8 +395,17 @@ namespace ManagerOfDungeon
             iconImage.preserveAspect = true;
             iconImage.raycastTarget = false;
 
+            // 음식 수량 (칸 오른쪽 아래)
+            var countRt = Rect("Count", slot, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, -66f), new Vector2(52f, 24f));
+            var countText = Label(countRt, 18, TextAnchor.LowerRight, Cream);
+            var shadow = countRt.gameObject.AddComponent<Outline>();
+            shadow.effectColor = new Color(0.15f, 0.08f, 0.05f, 0.9f);
+            shadow.effectDistance = new Vector2(1.5f, -1.5f);
+            countText.enabled = false;
+
             _slotImages.Add(image);
             _iconImages.Add(iconImage);
+            _countLabels.Add(countText);
         }
 
         void Select(int index)
@@ -408,7 +442,21 @@ namespace ManagerOfDungeon
                 _detailValue.text = string.Empty;
                 _detailInfo.text = _tab <= TabArmor
                     ? "장착하지 않은 장비가 이곳에 보관됩니다."
-                    : "아직 이 분류의 아이템이 없습니다.";
+                    : _tab == TabFood
+                        ? $"음식 보관 {_foodTotal}/{FoodService.MaxFoodHeld}\n파밍 · 상인에게서 얻은 음식이 이곳에 보관됩니다."
+                        : "아직 이 분류의 아이템이 없습니다.";
+                return;
+            }
+
+            var food = FoodCatalog.Get(itemId);
+            if (food != null)
+            {
+                int held = _foodCounts.TryGetValue(itemId, out int c) ? c : 0;
+                _detailIcon.sprite = IconOf(itemId);
+                _detailIcon.enabled = _detailIcon.sprite != null;
+                _detailName.text = food.DisplayName;
+                _detailValue.text = $"자산가치 {food.AssetValue} · {held}개";
+                _detailInfo.text = $"분류 - 음식 · 보관 {_foodTotal}/{FoodService.MaxFoodHeld}\n맛: {food.TasteSummary}";
                 return;
             }
 
@@ -453,6 +501,9 @@ namespace ManagerOfDungeon
         /// <summary>아이템 데이터의 아이콘, 없으면 기존 팩 아이콘으로 대신.</summary>
         public static Sprite IconOf(string itemId)
         {
+            var food = FoodCatalog.Icon(itemId);
+            if (food != null)
+                return food;
             var icon = ItemDatabase.Icon(itemId);
             if (icon != null)
                 return icon;

@@ -36,6 +36,9 @@ namespace ManagerOfDungeon
             Current = CreateNewState(seed);
             Current.slotId = SaveService.FirstSlot;
             Current.sol = TestSol;
+            // 테스트: 음식 20종을 1개씩 넣어 둔다 (보관함 · 선물 확인용, 2026-12-04)
+            foreach (var food in FoodCatalog.All)
+                FoodService.Add(Current, food.Id, 1);
             TestMode = true;
             TestMerchantEveryDay = merchantEveryDay;
             PendingLevelUps.Clear();

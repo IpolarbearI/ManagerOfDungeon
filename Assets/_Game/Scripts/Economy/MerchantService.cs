@@ -323,6 +323,12 @@ namespace ManagerOfDungeon
                 return false;
             }
 
+            if (FarmingService.IsAway(state, monster))
+            {
+                reason = "파밍 원정 중인 몬스터는 팔 수 없습니다.";
+                return false;
+            }
+
             return monster != null;
         }
 
@@ -380,6 +386,12 @@ namespace ManagerOfDungeon
             if (state.monsters.Count <= 1)
             {
                 message = "마지막 몬스터는 추방할 수 없습니다.";
+                return false;
+            }
+
+            if (FarmingService.IsAway(state, monster))
+            {
+                message = "파밍 원정 중인 몬스터는 추방할 수 없습니다.";
                 return false;
             }
 

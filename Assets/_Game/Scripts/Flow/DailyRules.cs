@@ -29,6 +29,10 @@ namespace ManagerOfDungeon
                     continue;
                 }
 
+                // [임시] 파밍 원정 중에는 고민이 생기지 않는다 (교감할 수 없으므로)
+                if (FarmingService.IsAway(state, m))
+                    continue;
+
                 communion.TickWorryHour(m.id);
                 if (!state.rng.Percent(m.worryChance))
                     continue;

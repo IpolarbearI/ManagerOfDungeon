@@ -83,6 +83,18 @@ namespace ManagerOfDungeon
         /// <summary>코어 (InternalAssets/Core.png, 2026-12-04): 방을 모두 뚫리면 코어 방에서 용사가 깨는 연출</summary>
         public const string UiCore = "Assets/_Game/InternalAssets/Core.png";
         public const string UiSideButtonBox = "Assets/_Game/InternalAssets/minigame_button_box.png";
+
+        // 미니게임 화면 (2026-12-09): minigame/Frame 167(선택) · 169(코인 발굴) 시안에서 잘라 정리 → MinigameArt
+        public const string MgSelectBg = "Assets/_Game/InternalAssets/minigame/ui/mg_select_bg.png";
+        public const string MgDigBg = "Assets/_Game/InternalAssets/minigame/ui/mg_dig_bg.png";
+        public const string MgTileDirt = "Assets/_Game/InternalAssets/minigame/ui/mg_tile_dirt.png";
+        public const string MgTileDug = "Assets/_Game/InternalAssets/minigame/ui/mg_tile_dug.png";
+        public const string MgTileCrack = "Assets/_Game/InternalAssets/minigame/ui/mg_tile_crack.png";
+        public const string MgTileCrackWarn = "Assets/_Game/InternalAssets/minigame/ui/mg_tile_crack_warn.png";
+        public const string MgCoin = "Assets/_Game/InternalAssets/minigame/ui/mg_coin.png";
+        public const string MgPlate = "Assets/_Game/InternalAssets/minigame/ui/mg_plate.png";
+        public const string MgPlateGlow = "Assets/_Game/InternalAssets/minigame/ui/mg_plate_glow.png";
+        public const string MgPanel = "Assets/_Game/InternalAssets/minigame/ui/mg_panel.png";
         public const string SpikeIcon = "Assets/_Game/InternalAssets/Traps/trap_spike_icon.png";
         public const string SpiritTrapIcon = "Assets/_Game/InternalAssets/Traps/trap_spirit_icon.png";
         public const string MineIcon = "Assets/_Game/InternalAssets/Traps/trap_mine_icon.png";

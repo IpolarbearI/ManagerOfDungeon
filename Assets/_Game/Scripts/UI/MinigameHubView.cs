@@ -46,6 +46,12 @@ namespace ManagerOfDungeon
         void Build(Transform canvasRoot, Font font, GameState state, System.Action<MinigameKind> onPick, System.Action onClose)
         {
             _onClose = onClose;
+            if (MinigameArt.SelectReady)
+            {
+                BuildArt(canvasRoot, font, state, onPick);
+                return;
+            }
+
             var stage = MinigameUi.WfStage(canvasRoot, "MinigameSelect", out _root);
             MinigameUi.WfHud(stage, font, state);
 
@@ -68,6 +74,55 @@ namespace ManagerOfDungeon
                 "준비 중", false, false, null);
 
             MinigameUi.WfBtn(stage, "Back", font, "◀ 뒤로가기", 26, 60f, 1080f - 50f - 76f, 260f, 76f, Close);
+        }
+
+        // ───────────── 그림 화면 (2026-12-09, InternalAssets/minigame Frame 167) ─────────────
+        // 배경에 카드 · 아이콘 · 이름 · 설명 · 입장 판이 그려져 있다. 코드는 바뀌는 것만 쓴다:
+        // 위 상태 줄 숫자, 카드 아래 '오늘 남은 횟수', 입장 판 글자(입장 / 오늘 완료 / 준비 중)와 누르는 곳, 왼쪽 아래 '돌아가기'.
+
+        // 카드 · 입장 판 자리 (시안 1920×1080 기준)
+        const float ArtCardW = 368f;
+        const float ArtCountY = 684f, ArtCountH = 32f;
+        const float ArtEnterY = 800f, ArtEnterW = 247f, ArtEnterH = 40f;
+        static readonly float[] ArtCardX = { 572f, 985f };    // 왼쪽(코인 발굴) · 오른쪽(고대 룬 해독) 카드 안쪽
+        static readonly float[] ArtEnterX = { 630f, 1043f };
+
+        void BuildArt(Transform canvasRoot, Font font, GameState state, System.Action<MinigameKind> onPick)
+        {
+            var stage = MinigameArt.Stage(canvasRoot, "MinigameSelect", MinigameArt.SelectBg, out _root);
+            MinigameArt.Hud(stage, font, state, true);
+
+            bool digDone = !MinigameService.CanCoinDigToday(state);
+            string digCount = GameSession.TestMode
+                ? "오늘 남은 횟수 제한 없음"
+                : digDone ? "오늘 완료" : $"오늘 남은 횟수 1/{MinigameService.CoinDigPerDay}";
+            ArtCard(stage, font, 0, digCount, digDone ? MinigameArt.Red : MinigameArt.Gold,
+                digDone ? "오늘 완료" : "입장", !digDone,
+                () =>
+                {
+                    CloseSilently();
+                    onPick?.Invoke(MinigameKind.CoinDig);
+                });
+
+            // 고대 룬 해독: 퍼즐 방식이 정해질 때까지 준비 중 (기획서 v1.2 §4)
+            ArtCard(stage, font, 1, "준비 중 · 퍼즐 방식 결정 대기", MinigameArt.Soft, "준비 중", false, null);
+
+            MinigameArt.PlateButton(stage, "Back", font, "◀ 돌아가기", 24, 60f, 990f, 251f, 58f, Close, out _);
+        }
+
+        static void ArtCard(RectTransform stage, Font font, int index, string count, Color countColor,
+            string enterLabel, bool enabled, UnityEngine.Events.UnityAction onEnter)
+        {
+            var left = MinigameArt.Label(stage, "Count" + index, font, 26, countColor, TextAnchor.MiddleCenter,
+                ArtCardX[index], ArtCountY, ArtCardW, ArtCountH);
+            left.text = $"<b>{count}</b>";
+
+            var button = MinigameArt.HotSpot(stage, "Enter" + index, ArtEnterX[index], ArtEnterY, ArtEnterW, ArtEnterH, onEnter);
+            button.interactable = enabled;
+            var label = MinigameArt.Label(button.transform, "Label", font, 22,
+                enabled ? MinigameArt.Cream : MinigameArt.Soft * new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleCenter,
+                0f, 0f, ArtEnterW, ArtEnterH);
+            label.text = enterLabel;
         }
 
         static void Card(RectTransform stage, Font font, float x, string name, string desc, string left, bool done,

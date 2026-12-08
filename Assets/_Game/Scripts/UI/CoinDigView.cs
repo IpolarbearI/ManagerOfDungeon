@@ -65,6 +65,32 @@ namespace ManagerOfDungeon
         GameObject _toast;
         GameObject _result;
 
+        // ── 그림 화면 (2026-12-09, InternalAssets/minigame Frame 169) ──
+        // 배경에 도구 판 · 안내 · 연출 상태 칩 · 균열 게이지 틀 · '나가기' 판이 그려져 있다.
+        // 코드는 발굴판(10×8, 시안의 흙 · 균열 · 코인 칸 그림), 선택 표시, 게이지 채움, 숫자만 그린다.
+        const float ArtTile = 90f;
+        const float ArtGap = 6f;
+        const float ArtBoardX = 474f, ArtBoardY = 130f, ArtBoardW = 972f, ArtBoardH = 858f;   // 시안의 9×8 칸을 덮는 판
+        const float ArtGridLeft = 9f, ArtGridTop = 48f;                                       // 판 안 칸 시작
+        const float ArtToolX = 199f, ArtToolW = 247f, ArtToolH = 90f;
+        static readonly float[] ArtToolY = { 139f, 246f };                                    // 곡괭이 · 망치 판
+        static readonly float[] ArtChipY = { 511f, 590f, 670f, 750f, 830f };                  // 연출 상태 칩 5개
+        const float ArtChipH = 58f;
+        const float ArtGaugeX = 1478f, ArtGaugeY = 193f, ArtGaugeW = 244f, ArtGaugeH = 8f;
+
+        bool _art;
+        Text[] _artHud;
+        readonly Image[] _artTile = new Image[CoinDigGame.Columns * CoinDigGame.Rows];
+        readonly Image[] _artHover = new Image[CoinDigGame.Columns * CoinDigGame.Rows];
+        readonly GameObject[] _artToolGlow = new GameObject[2];
+        readonly Button[] _artTool = new Button[2];
+        readonly List<GameObject> _artChipGlow = new List<GameObject>();
+        Image _artGauge;
+        Text _artCrack;
+        Text _artSol;
+        Text _artFound;
+        Text _artKinds;
+
         public bool IsOpen => _root != null;
 
         /// <param name="onComplete">판이 끝났을 때 1회(얻은 솔). 여기서 솔 지급 · 오늘 이용 처리를 한다.</param>
@@ -110,6 +136,14 @@ namespace ManagerOfDungeon
             _onClosed = onClosed;
             _game = new CoinDigGame(state != null ? state.rng : null);
 
+            if (MinigameArt.DigReady)
+            {
+                _art = true;
+                BuildArt(canvasRoot);
+                Refresh();
+                return;
+            }
+
             _stage = MinigameUi.WfStage(canvasRoot, "CoinDig", out _root);
             _driver = _root.AddComponent<CoinDigDriver>();
             _hud = MinigameUi.WfHud(_stage, _font, state);
@@ -121,6 +155,140 @@ namespace ManagerOfDungeon
             BuildGrid();
             BuildInfoPanel();
             Refresh();
+        }
+
+        void BuildArt(Transform canvasRoot)
+        {
+            _stage = MinigameArt.Stage(canvasRoot, "CoinDig", MinigameArt.DigBg, out _root);
+            _driver = _root.AddComponent<CoinDigDriver>();
+            _artHud = MinigameArt.Hud(_stage, _font, _state, false);
+
+            // 도구 (배경의 곡괭이 · 망치 판 위에 선택 틀 + 누르는 곳)
+            for (int i = 0; i < 2; i++)
+            {
+                var tool = i == 0 ? DigTool.Pickaxe : DigTool.Hammer;
+                _artToolGlow[i] = MinigameArt.Glow(_stage, "ToolGlow" + i, ArtToolX, ArtToolY[i], ArtToolW, ArtToolH);
+                _artTool[i] = MinigameArt.HotSpot(_stage, "Tool" + i, ArtToolX, ArtToolY[i], ArtToolW, ArtToolH, () => SetTool(tool));
+            }
+
+            // 연출 상태 칩: 지금 상태에 선택 틀 (표시 전용)
+            for (int i = 0; i < ArtChipY.Length; i++)
+                _artChipGlow.Add(MinigameArt.Glow(_stage, "ChipGlow" + i, ArtToolX, ArtChipY[i], ArtToolW, ArtChipH));
+
+            // 발굴판: 시안의 9×8 칸을 덮는 판 위에 10×8 칸
+            var board = MinigameUi.Box(_stage, "Board", ArtBoardX, ArtBoardY, ArtBoardW, ArtBoardH, new Color(0.42f, 0.29f, 0.18f, 1f));
+            MinigameUi.Box(board.transform, "Inner", 3f, 3f, ArtBoardW - 6f, ArtBoardH - 6f, new Color(0.09f, 0.07f, 0.055f, 0.98f));
+            _gridFrame = board.rectTransform;
+            _shake = board.gameObject.AddComponent<MinigameShake>();
+
+            for (int y = 0; y < CoinDigGame.Rows; y++)
+            for (int x = 0; x < CoinDigGame.Columns; x++)
+            {
+                int cell = y * CoinDigGame.Columns + x;
+                int cx = x, cy = y;
+                var tile = MinigameArt.Img(board.transform, $"T{x}_{y}", MinigameArt.TileDirt,
+                    ArtGridLeft + x * (ArtTile + ArtGap), ArtGridTop + y * (ArtTile + ArtGap), ArtTile, ArtTile);
+                tile.raycastTarget = true;
+                _artTile[cell] = tile;
+
+                var hover = MinigameUi.Box(tile.transform, "Hover", 0f, 0f, ArtTile, ArtTile, new Color(1f, 0.92f, 0.7f, 0.35f));
+                hover.enabled = false;
+                _artHover[cell] = hover;
+
+                var button = tile.gameObject.AddComponent<Button>();
+                button.transition = Selectable.Transition.None;
+                var nav = button.navigation;
+                nav.mode = Navigation.Mode.None;
+                button.navigation = nav;
+                button.onClick.AddListener(() => OnCell(cx, cy));
+                tile.gameObject.AddComponent<CoinDigCellHover>().Bind(this, cell);
+            }
+
+            // 오른쪽: 균열 게이지 채움 · 숫자 (틀과 제목 글자는 배경)
+            _artGauge = MinigameUi.Box(_stage, "GaugeFill", ArtGaugeX, ArtGaugeY, 0f, ArtGaugeH, MinigameArt.Teal);
+            _artCrack = MinigameArt.Label(_stage, "Crack", _font, 24, MinigameArt.Soft, TextAnchor.MiddleLeft, 1468f, 220f, 220f, 34f);
+            _artSol = MinigameArt.Label(_stage, "Sol", _font, 30, MinigameArt.Cream, TextAnchor.MiddleLeft, 1508f, 343f, 220f, 40f);
+            _artFound = MinigameArt.Label(_stage, "Found", _font, 24, MinigameArt.Gold, TextAnchor.MiddleLeft, 1468f, 395f, 300f, 34f);
+            _artKinds = MinigameArt.Label(_stage, "Kinds", _font, 21, MinigameArt.Cream, TextAnchor.MiddleLeft, 1438f, 437f, 330f, 34f);
+
+            // '나가기(횟수 유지)' 판 (글자는 배경)
+            MinigameArt.HotSpot(_stage, "Exit", 1473f, 486f, 247f, 62f, Close);
+        }
+
+        /// <summary>그림 칸: 흙(균열이 오를수록 금 간 칸이 늘어난다) / 걷힘 / 코인.</summary>
+        void PaintArtTile(int cell, bool hover)
+        {
+            var tile = _artTile[cell];
+            if (tile == null)
+                return;
+            int x = cell % CoinDigGame.Columns;
+            int y = cell / CoinDigGame.Columns;
+            bool dirt = _game.HasDirt(x, y);
+            var coin = dirt ? null : _game.CoinAt(x, y);
+
+            Sprite sprite;
+            if (!dirt)
+                sprite = MinigameArt.TileDug;
+            else if (LooksCracked(cell))
+                sprite = _game.Crack >= CoinDigGame.DangerCrack && MinigameArt.TileCrackWarn != null
+                    ? MinigameArt.TileCrackWarn
+                    : MinigameArt.TileCrack != null ? MinigameArt.TileCrack : MinigameArt.TileDirt;
+            else
+                sprite = MinigameArt.TileDirt;
+            if (tile.sprite != sprite)
+                tile.sprite = sprite;
+            _artHover[cell].enabled = hover;
+
+            if (coin != null && _tileCoin[cell] == null)
+                _tileCoin[cell] = BuildArtCoin(tile.transform, coin.Value);
+        }
+
+        /// <summary>균열 게이지만큼 남은 흙 칸 일부에 금이 보인다 (칸마다 정해진 순서, 최대 약 60%). 보이기만 하고 규칙은 없다.</summary>
+        bool LooksCracked(int cell)
+        {
+            int crack = Mathf.Min(_game.Crack, CoinDigGame.CrackLimit);
+            if (crack <= 0)
+                return false;
+            int threshold = crack * 60 / CoinDigGame.CrackLimit;
+            return (cell * 37 + 11) % 100 < threshold;
+        }
+
+        GameObject BuildArtCoin(Transform tile, int value)
+        {
+            var root = MinigameUi.Rect(tile, "Coin", 0f, 0f, ArtTile, ArtTile);
+            var icon = MinigameArt.Img(root, "Icon", MinigameArt.Coin != null ? MinigameArt.Coin : MinigameUi.CoinSprite(value), 17f, 12f, 56f, 53f);
+            icon.preserveAspect = true;
+            // 10 = 구리 · 50 = 은 · 100 = 금(그림 그대로)
+            icon.color = value >= 100 ? Color.white : value >= 50 ? new Color(0.84f, 0.9f, 1f, 1f) : new Color(1f, 0.72f, 0.55f, 1f);
+            var text = MinigameArt.Label(root, "Value", _font, 20, MinigameArt.Gold, TextAnchor.MiddleCenter, 0f, 64f, ArtTile, 24f);
+            text.text = $"<b>{value}</b>";
+            return root.gameObject;
+        }
+
+        void RefreshArt(int stateIndex, int crack)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                bool on = (i == 0 ? DigTool.Pickaxe : DigTool.Hammer) == _tool;
+                if (_artToolGlow[i] != null)
+                    _artToolGlow[i].SetActive(on);
+            }
+            for (int i = 0; i < _artChipGlow.Count; i++)
+                _artChipGlow[i].SetActive(i == stateIndex);
+
+            if (_artGauge != null)
+            {
+                _artGauge.rectTransform.sizeDelta = new Vector2(ArtGaugeW * crack / CoinDigGame.CrackLimit, ArtGaugeH);
+                _artGauge.color = crack >= CoinDigGame.DangerCrack ? MinigameArt.Red : MinigameArt.Teal;
+            }
+            if (_artCrack != null)
+                _artCrack.text = $"{crack}/{CoinDigGame.CrackLimit}";
+            if (_artSol != null)
+                _artSol.text = $"$ {_game.CollectedSol}";
+            if (_artFound != null)
+                _artFound.text = $"<b>발견한 코인 {_game.CollectedCount}개</b>";
+            if (_artKinds != null)
+                _artKinds.text = $"10솔 ×{_game.CountCollected(10)}   50솔 ×{_game.CountCollected(50)}   100솔 ×{_game.CountCollected(100)}";
         }
 
         void BuildToolPanel()
@@ -246,6 +414,11 @@ namespace ManagerOfDungeon
         /// <summary>칸 색: 흙 / 걷힘 / 코인(값 표시) / 마우스 범위.</summary>
         void PaintTile(int cell, bool hover)
         {
+            if (_art)
+            {
+                PaintArtTile(cell, hover);
+                return;
+            }
             if (_tileLine[cell] == null)
                 return;
             int x = cell % CoinDigGame.Columns;
@@ -303,8 +476,8 @@ namespace ManagerOfDungeon
 
         void PopCoin(CoinDigGame.Coin coin)
         {
-            float px = 4f + coin.X * (Tile + Gap) + 4f;
-            float py = 4f + coin.Y * (Tile + Gap) + 4f;
+            float px = _art ? ArtGridLeft + coin.X * (ArtTile + ArtGap) : 4f + coin.X * (Tile + Gap) + 4f;
+            float py = _art ? ArtGridTop + coin.Y * (ArtTile + ArtGap) : 4f + coin.Y * (Tile + Gap) + 4f;
             var pop = MinigameUi.Label(_gridFrame, "Pop", _font, 32, MinigameUi.WfAmber, TextAnchor.MiddleCenter, px - 40f, py + 20f, Tile + 80f, 48f);
             pop.text = $"<b>+{coin.Value}솔</b>";
             var outline = pop.gameObject.AddComponent<Outline>();
@@ -321,8 +494,11 @@ namespace ManagerOfDungeon
                 return;
             _completed = true;
             ShowHover(-1);
-            _pickaxe.Interactable = false;
-            _hammer.Interactable = false;
+            if (_pickaxe != null) _pickaxe.Interactable = false;
+            if (_hammer != null) _hammer.Interactable = false;
+            for (int i = 0; i < _artTool.Length; i++)
+                if (_artTool[i] != null)
+                    _artTool[i].interactable = false;
             if (_game.Collapsed)
                 _shake?.Shake(0.6f, 12f);
 
@@ -338,6 +514,11 @@ namespace ManagerOfDungeon
             if (_root == null || _toast != null || _result != null)
                 return;
             const float w = 760f, h = 220f;
+            if (_art)
+            {
+                ShowArtToast();
+                return;
+            }
             var box = MinigameUi.WfPanelBox(_stage, "Toast", (1920f - w) * 0.5f, 520f - 30f, w, h, new Color(0f, 0f, 0f, 0.85f), MinigameUi.WfAmber);
             _toast = box.parent.gameObject;
             var text = MinigameUi.Label(box, "Text", _font, 40, MinigameUi.WfText, TextAnchor.MiddleCenter, 0f, 18f, w - 6f, 60f);
@@ -345,11 +526,51 @@ namespace ManagerOfDungeon
             MinigameUi.WfBtn(box, "ShowResult", _font, "결과 보기", 28, (w - 6f) * 0.5f - 140f, 106f, 280f, 80f, ShowResult, true);
         }
 
+        void ShowArtToast()
+        {
+            const float w = 760f, h = 270f;
+            var panel = MinigameArt.Img(_stage, "Toast", MinigameArt.Panel, (1920f - w) * 0.5f, 430f, w, h, true);
+            panel.raycastTarget = true;
+            _toast = panel.gameObject;
+            var text = MinigameArt.Label(panel.transform, "Text", _font, 40, _game.Collapsed ? MinigameArt.Red : MinigameArt.Gold,
+                TextAnchor.MiddleCenter, 0f, 46f, w, 64f);
+            text.text = _game.Collapsed ? "<b>지반이 붕괴한다!</b>" : "<b>코인을 모두 발굴했다!</b>";
+            MinigameArt.PlateButton(panel.transform, "ShowResult", _font, "결과 보기", 26, (w - 251f) * 0.5f, 150f, 251f, 58f, ShowResult, out _);
+        }
+
+        void ShowArtResult()
+        {
+            var stage = MinigameArt.Stage(_root.transform, "Result", MinigameArt.DigBg, out _result);
+            MinigameUi.Stretch(stage, "Dim").gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.62f);
+            MinigameArt.Hud(stage, _font, _state, false);
+
+            const float w = 800f, h = 660f, x = 560f, y = 200f;
+            var panel = MinigameArt.Img(stage, "Panel", MinigameArt.Panel, x, y, w, h, true);
+            var t = panel.transform;
+            bool clear = !_game.Collapsed;
+            var title = MinigameArt.Label(t, "Title", _font, 48, clear ? MinigameArt.Green : MinigameArt.Red, TextAnchor.MiddleCenter, 0f, 50f, w, 70f);
+            title.text = clear ? "<b>발굴 성공</b>" : "<b>지반 붕괴로 종료</b>";
+            var icon = MinigameArt.Img(t, "Coin", MinigameArt.Coin != null ? MinigameArt.Coin : MinigameUi.CoinSprite(100), w * 0.5f - 40f, 140f, 80f, 76f);
+            icon.preserveAspect = true;
+            var coins = MinigameArt.Label(t, "Coins", _font, 26, MinigameArt.Cream, TextAnchor.MiddleCenter, 30f, 232f, w - 60f, 80f);
+            coins.text = $"코인 {_game.CollectedCount}개\n10솔 ×{_game.CountCollected(10)}  /  50솔 ×{_game.CountCollected(50)}  /  100솔 ×{_game.CountCollected(100)}";
+            var sol = MinigameArt.Label(t, "Sol", _font, 56, MinigameArt.Gold, TextAnchor.MiddleCenter, 0f, 322f, w, 84f);
+            sol.text = $"<b>+{_game.CollectedSol} 솔</b>";
+            var day = MinigameArt.Label(t, "Day", _font, 24, MinigameArt.Soft, TextAnchor.MiddleCenter, 0f, 414f, w, 44f);
+            day.text = GameSession.TestMode ? "테스트 판 · 횟수 제한 없음" : $"오늘의 발굴 완료 ({MinigameService.CoinDigPerDay}/{MinigameService.CoinDigPerDay})";
+            MinigameArt.PlateButton(t, "Return", _font, "던전으로 복귀", 26, (w - 280f) * 0.5f, 520f, 280f, 64f, Close, out _);
+        }
+
         /// <summary>WF-05 발굴 결과.</summary>
         void ShowResult()
         {
             if (_root == null || _result != null)
                 return;
+            if (_art)
+            {
+                ShowArtResult();
+                return;
+            }
 
             var stage = MinigameUi.WfStage(_root.transform, "Result", out _result);
             MinigameUi.WfHud(stage, _font, _state);
@@ -383,6 +604,8 @@ namespace ManagerOfDungeon
                 _chips[i].On = i == stateIndex;
 
             int crack = Mathf.Min(_game.Crack, CoinDigGame.CrackLimit);
+            if (_art)
+                RefreshArt(stateIndex, crack);
             if (_crackFill != null)
             {
                 float full = ((RectTransform)_crackFill.transform.parent).sizeDelta.x;

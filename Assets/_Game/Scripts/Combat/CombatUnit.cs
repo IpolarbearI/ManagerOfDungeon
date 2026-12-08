@@ -1779,12 +1779,86 @@ namespace ManagerOfDungeon
         float _floatStart;
         const float FloatDuration = 2.2f;
 
+        // 고민 ? 는 체력바 숫자 바로 위에 붙인다 (12-08: 0.55 → 0.27, 몬스터에 더 가깝게)
+        const float WorryIconY = 0.27f;
+
         public void SetWorryIcon(bool show)
         {
             if (show && _worryIcon == null)
+            {
                 _worryIcon = CreateHeadText("WorryIcon", "?", new Color(1f, 0.82f, 0.25f, 1f), 0.11f);
+                _worryIcon.transform.localPosition = new Vector3(0f, WorryIconY, 0f);
+            }
             if (_worryIcon != null)
                 _worryIcon.gameObject.SetActive(show);
+        }
+
+        public bool WorryIconVisible => _worryIcon != null && _worryIcon.gameObject.activeInHierarchy;
+
+        /// <summary>월드 좌표가 머리 위 ? 를 눌렀는지. 글자가 작아서 판정은 넉넉하게 잡는다.</summary>
+        public bool HitWorryIcon(Vector3 world)
+        {
+            if (!WorryIconVisible)
+                return false;
+            var renderer = _worryIcon.GetComponent<MeshRenderer>();
+            if (renderer == null)
+                return false;
+            var bounds = renderer.bounds;
+            bounds.Expand(new Vector3(Mathf.Max(0f, 0.5f - bounds.size.x), Mathf.Max(0f, 0.5f - bounds.size.y), 10f));
+            world.z = bounds.center.z;
+            return bounds.Contains(world);
+        }
+
+        // ───────────── 이름표 (생활 씬: 유저가 정한 몬스터 이름, 발밑) ─────────────
+
+        TextMesh _nameTag;
+        TextMesh _nameShadow;
+
+        public void SetNameTag(string text)
+        {
+            bool show = !string.IsNullOrEmpty(text);
+            if (!show)
+            {
+                if (_nameTag != null)
+                {
+                    _nameTag.gameObject.SetActive(false);
+                    _nameShadow.gameObject.SetActive(false);
+                }
+                return;
+            }
+
+            if (_nameTag == null)
+            {
+                _nameShadow = CreateNameText("NameTagShadow", new Color(0f, 0f, 0f, 0.85f), 33, new Vector3(0.018f, -0.1f - 0.018f, 0f));
+                _nameTag = CreateNameText("NameTag", Color.white, 34, new Vector3(0f, -0.1f, 0f));
+            }
+
+            if (_nameTag.text != text)
+            {
+                _nameTag.text = text;
+                _nameShadow.text = text;
+            }
+            _nameTag.gameObject.SetActive(true);
+            _nameShadow.gameObject.SetActive(true);
+        }
+
+        TextMesh CreateNameText(string objectName, Color color, int order, Vector3 localPosition)
+        {
+            var go = new GameObject(objectName);
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = localPosition;
+            go.transform.localScale = new Vector3(0.06f, 0.06f, 1f);
+            var mesh = go.AddComponent<TextMesh>();
+            mesh.anchor = TextAnchor.UpperCenter;
+            mesh.alignment = TextAlignment.Center;
+            mesh.fontSize = 42;
+            mesh.characterSize = 0.45f;
+            mesh.color = color;
+            var renderer = go.GetComponent<MeshRenderer>();
+            if (renderer != null)
+                renderer.sortingOrder = order;
+            ApplyWorldFont(mesh, renderer, PackAssets.KoreanFont());
+            return mesh;
         }
 
         public void ShowFloatingText(string text, Color color)

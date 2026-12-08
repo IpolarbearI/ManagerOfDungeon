@@ -114,11 +114,15 @@ namespace ManagerOfDungeon
             go.transform.SetParent(parent, false);
             go.transform.position = worldPosition;
 
-            float targetHeight = 1.1f;
+            // 12-08: 오크와 같은 키로. 예전에는 오크 그림 캔버스 전체(256px, 위아래 빈칸 포함)에 맞춰서
+            // 실제 보이는 오크(옆모습 약 176px)보다 1.6배쯤 컸다. 이제 보이는 키끼리 맞춘다.
+            const float OrcVisibleFraction = 176f / 256f;   // orc/idle/left_0.png: 보이는 키 / 캔버스
+            const float WerewolfVisiblePixels = 30f;        // Idle/west/frame_00.png: 보이는 키(px)
+            float targetHeight = 1.05f;
             var orc = PackAssets.LoadSprite(PackAssets.OrcIdle);
             if (orc != null)
-                targetHeight = Mathf.Clamp(orc.bounds.size.y * 0.76f * 1.05f, 0.6f, 2.5f);
-            float scale = targetHeight / (WerewolfArt.BodyPixels / 100f);
+                targetHeight = Mathf.Clamp(orc.bounds.size.y * OrcVisibleFraction * 0.76f, 0.5f, 2.5f);
+            float scale = targetHeight / (WerewolfVisiblePixels / 100f);
             go.transform.localScale = new Vector3(scale, scale, 1f);
 
             var renderer = go.AddComponent<SpriteRenderer>();

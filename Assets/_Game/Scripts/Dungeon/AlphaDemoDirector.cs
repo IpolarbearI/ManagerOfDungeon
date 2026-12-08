@@ -111,6 +111,11 @@ namespace ManagerOfDungeon
         }
 
         /// <summary>A1 시연은 가시 바닥만 설치한다.</summary>
+        /// <summary>시연에는 일괄 제거가 없다 (설계 씬 전용).</summary>
+        public void OnRemoveAllTraps()
+        {
+        }
+
         public void BeginTrapPlacement(string trapId)
         {
             if (trapId == GameDefs.SpikeFloor)

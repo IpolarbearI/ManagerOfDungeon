@@ -63,6 +63,8 @@ namespace ManagerOfDungeon
         /// <summary>함정·지형 설치 시작 (Beta). 시연은 가시 바닥만.</summary>
         void BeginTrapPlacement(string trapId);
         void CancelSpikePlacement();
+        /// <summary>함정 팔레트 '일괄 제거': 지금 보는 방의 함정(지형 제외)을 확인 후 모두 철거.</summary>
+        void OnRemoveAllTraps();
         void ClearSelection();
 
         // 설계 씬 (일상 · 설계 분리)

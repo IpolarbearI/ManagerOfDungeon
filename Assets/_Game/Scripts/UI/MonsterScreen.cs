@@ -74,19 +74,23 @@ namespace ManagerOfDungeon
             RefreshFace();
             if (_unlockPopup.IsOpen)
                 return;   // 전략 해금 팝업을 보는 동안은 시간이 흐르지 않는다
+            if (GameSession.Tutorial)
+                return;   // 튜토리얼: 게임 시계 · 침입 판정이 멈춰 있다
 
             var tick = GameClock.Advance(state, Time.deltaTime);
             if (tick.HoursPassed > 0)
             {
                 var communion = _communion ?? CommunionService.ForGame(state);
                 for (int i = 0; i < tick.HoursPassed; i++)
-                {
-                    DailyRules.RollHourlyWorries(state, communion, m =>
-                    {
-                        if (m != _gameMonster)
-                            GameSession.PendingStatus = $"{m.name}에게 고민이 생겼습니다";
-                    });
-                }
+                    DailyRules.RollHourlyWorries(state, communion);
+            }
+
+            // 고민 대사가 준비된 몬스터의 고민을 띄운다 (2026-12-08, WorryPrefetch)
+            var ready = WorryPrefetch.Poll(state);
+            for (int i = 0; i < ready.Count; i++)
+            {
+                if (ready[i] != _gameMonster)
+                    GameSession.PendingStatus = $"{ready[i].name}에게 고민이 생겼습니다";
             }
 
             int minute = Mathf.FloorToInt(state.clockMinutes);
@@ -751,8 +755,21 @@ namespace ManagerOfDungeon
             CancelLlmRequest();
             _llmCts = new System.Threading.CancellationTokenSource();
             var token = _llmCts.Token;
-            if (_gameMonster.hasWorry)
+            if (_gameMonster.hasWorry
+                && WorryPrefetch.TryGet(state, _gameMonster, out var prepared)
+                && _communion.AdoptPrepared(WorryPrefetch.CreateRequest(state, _gameMonster, _gameMonster.worryTopicId), prepared))
             {
+                // 고민이 뜰 때 미리 받아 둔 대사: 기다림 없이 바로 보여 준다 (2026-12-08)
+                _gameLines = prepared.Lines;
+                _gameExp = prepared.ExpGranted;
+                _dialogueOpen = true;
+                _dialogueIndex = 0;
+                RefreshGameUi();
+                return;
+            }
+            else if (_gameMonster.hasWorry)
+            {
+                // 저장에서 불러온 고민 등 미리 받은 대사가 없으면 예전처럼 지금 요청한다
                 request = _communion.StartWorryAsync(new CommunionRequest(profile, _gameMonster.CreateBond(), CommunionKind.Worry,
                     _gameMonster.worryTopicId, string.Empty, state.day, state.monsters.Count - 1), token);
             }
@@ -1023,6 +1040,8 @@ namespace ManagerOfDungeon
                     {
                         _gameMonster.hasWorry = false;
                         _gameMonster.worryTopicId = string.Empty;
+                        WorryPrefetch.Forget(_gameMonster.id);
+                        TutorialRun.Notify(TutorialSignal.WorryResolved);
                         ReleaseReaction(MonsterFace.Happy, ReactionSeconds);   // 고민 해결: 잠깐 기쁨
                     }
                 }

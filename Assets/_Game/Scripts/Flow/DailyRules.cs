@@ -12,7 +12,9 @@ namespace ManagerOfDungeon
         /// 주제 (2026-12-02, 기획 v3.2 6.4 · 시스템 10): 고민 5종 중 지금 생길 수 있는 것에서 같은 확률로 무작위.
         /// WORRY_02 · 03(친해지고 싶다 · 다퉜다)은 다른 몬스터가 있어야 생긴다.
         /// </summary>
-        public static void RollHourlyWorries(GameState state, CommunionService communion, System.Action<MonsterState> onWorry)
+        // 2026-12-08: 고민이 정해지면 바로 띄우지 않고 LLM 고민 대사를 먼저 받는다(WorryPrefetch).
+        // 대사가 준비되면 WorryPrefetch.Poll이 고민을 띄운다(hasWorry · 편지). 그래서 여기서는 콜백이 없다.
+        public static void RollHourlyWorries(GameState state, CommunionService communion)
         {
             int others = state.monsters.Count - 1;
             for (int i = 0; i < state.monsters.Count; i++)
@@ -33,6 +35,10 @@ namespace ManagerOfDungeon
                 if (FarmingService.IsAway(state, m))
                     continue;
 
+                // 고민 대사를 받는 중이면 다시 판정하지 않는다
+                if (WorryPrefetch.IsPreparing(m))
+                    continue;
+
                 communion.TickWorryHour(m.id);
                 if (!state.rng.Percent(m.worryChance))
                     continue;
@@ -41,10 +47,7 @@ namespace ManagerOfDungeon
                 if (string.IsNullOrEmpty(topic))
                     continue;
 
-                m.hasWorry = true;
-                m.worryTopicId = topic;
-                GameEventLog.Add(state, GameEventLog.KindWorry, $"{m.name}에게 고민이 생겼습니다", m.id);
-                onWorry?.Invoke(m);
+                WorryPrefetch.Begin(state, communion, m, topic);
             }
         }
 
@@ -70,6 +73,7 @@ namespace ManagerOfDungeon
         /// </summary>
         public static int ClearAllWorries(GameState state)
         {
+            WorryPrefetch.CancelAll();   // 대사를 받는 중이던 고민도 함께 사라진다
             if (state == null)
                 return 0;
             int cleared = 0;

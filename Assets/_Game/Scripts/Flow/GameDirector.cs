@@ -97,7 +97,7 @@ namespace ManagerOfDungeon
         public MonsterState SelectedMonster => _state != null ? _state.FindMonster(_selectedMonsterId) : null;
         public TrapState SelectedTrap => _state != null ? _state.FindTrap(_selectedTrapId) : null;
         public bool CanEdit => _bound && _phase == GamePhase.Daily && !_paused && !_popupOpen;
-        public bool CanSave => _phase == GamePhase.Daily && !GameSession.TestMode;
+        public bool CanSave => _phase == GamePhase.Daily && !GameSession.TestMode && !GameSession.Tutorial;
 
         // ───────────── 시작 ─────────────
 
@@ -307,9 +307,22 @@ namespace ManagerOfDungeon
 
         void TickDaily(float dt)
         {
+            if (GameSession.Tutorial)
+            {
+                // 튜토리얼: 시계 · 상인 · 침입 판정은 멈춰 두고, 안내가 띄운 고민과 '용사 부르기'만 처리한다
+                PollPreparedWorries();
+                if (TutorialRun.ConsumeInvasionRequest())
+                {
+                    TutorialRun.EnsureParty(_state);
+                    StartInvasion();
+                }
+                return;
+            }
+
             var tick = GameClock.Advance(_state, dt);
             for (int i = 0; i < tick.HoursPassed; i++)
                 OnGameHour();
+            PollPreparedWorries();
 
             // 파밍: 20:00 귀환 → 결과 창(생활 화면). 설계 씬에서 돌아왔으면 생활 화면에 오면 띄운다
             CheckFarmingReturn();
@@ -570,15 +583,26 @@ namespace ManagerOfDungeon
 
         void OnGameHour()
         {
-            DailyRules.RollHourlyWorries(_state, _communion, m =>
+            // 고민이 정해지면 LLM 대사를 먼저 받고, 다 받으면 PollPreparedWorries가 띄운다 (2026-12-08)
+            DailyRules.RollHourlyWorries(_state, _communion);
+            Refresh();
+        }
+
+        /// <summary>고민 대사가 준비된 몬스터의 고민을 띄운다: 배너 · 머리 위 ? (편지함 편지는 WorryPrefetch가 넣는다).</summary>
+        void PollPreparedWorries()
+        {
+            var ready = WorryPrefetch.Poll(_state);
+            if (ready.Count == 0)
+                return;
+            for (int i = 0; i < ready.Count; i++)
             {
-                _hud.Banner($"{m.name}에게 고민이 생겼습니다");   // 편지함 편지는 DailyRules가 넣는다
+                var m = ready[i];
+                _hud.Banner($"{m.name}에게 고민이 생겼습니다");
                 // 설계 씬에서는 머리 위 ? 를 띄우지 않는다 (생활 화면으로 돌아가면 보인다)
                 var unit = _phase == GamePhase.Daily && !_designScene ? _combat.FindUnit(m.id) : null;
                 if (unit != null)
                     unit.SetWorryIcon(true);
-            });
-
+            }
             Refresh();
         }
 
@@ -778,6 +802,8 @@ namespace ManagerOfDungeon
             _combat.StopBattle();
             var result = _combat.CollectResult();
             _lastReport = BattleSettlement.Apply(_state, result);
+            if (GameSession.Tutorial)
+                TutorialRun.NotifyBattle(result.DefendersWon);
             // 전투가 끝나면 전투 전에 보던 방으로 (배경은 결과 화면 뒤라 그대로 두고, 확인 후 다시 그린다)
             _state.activeRoom = _state.OwnsRoom(_viewRoomBeforeBattle) ? _viewRoomBeforeBattle : 0;
             _phase = GamePhase.BattleResult;
@@ -794,6 +820,12 @@ namespace ManagerOfDungeon
             RoomLayout.CoreRoomActive = false;   // 코어 방 배경을 끝낸다
 
             _hud.HideModal();
+            if (GameSession.Tutorial)
+            {
+                // 튜토리얼: 결과를 봤으면 끝. 안내 창의 '메인 메뉴로'가 판을 버리고 로비로 간다.
+                TutorialRun.Notify(TutorialSignal.ResultConfirmed);
+                return;
+            }
             if (_state.gameOver)
             {
                 _phase = GamePhase.GameOver;
@@ -1040,6 +1072,20 @@ namespace ManagerOfDungeon
                 return;
             }
 
+            // 생활 씬: 머리 위 고민 ? 를 누르면 바로 교감 화면으로
+            if (IsLivingScene && _phase == GamePhase.Daily)
+            {
+                for (int i = 0; i < _combat.Units.Count; i++)
+                {
+                    var u = _combat.Units[i];
+                    if (u != null && u.Team == CombatTeam.Defender && u.HitWorryIcon(world))
+                    {
+                        OpenMonsterScreen(u.ActorId);
+                        return;
+                    }
+                }
+            }
+
             var unit = _combat.PickUnit(world, 0.95f);
             if (unit != null && unit.Team == CombatTeam.Defender)
             {
@@ -1074,10 +1120,12 @@ namespace ManagerOfDungeon
             }
 
             var v = _combat.WorldToViewport(world);
-            TrapService.TryBuy(_state, _placingTrapId, v.x, v.y, out var message);
+            bool bought = TrapService.TryBuy(_state, _placingTrapId, v.x, v.y, out var message);
             CancelSpikePlacement();
             RebuildRoom();
             SetStatus(message);
+            if (bought)
+                TutorialRun.Notify(TutorialSignal.TrapPlaced);
         }
 
         void MoveSelectedMonsterTo(Vector3 world)
@@ -1118,6 +1166,7 @@ namespace ManagerOfDungeon
             }
             _screen?.HideDesignMenus();
             Refresh();
+            TutorialRun.Notify(TutorialSignal.MonsterSelected);
         }
 
         static void SetWanderHold(CombatUnit unit, bool hold)
@@ -1351,7 +1400,8 @@ namespace ManagerOfDungeon
 
         /// <summary>생활 화면 '미니게임' 아이콘을 보일까: 평소(하루 진행 중) 생활 씬에서만.</summary>
         public bool MinigameButtonVisible =>
-            _bound && IsLivingScene && _phase == GamePhase.Daily && !_goingToBattle && !_leavingToLiving;
+            _bound && IsLivingScene && _phase == GamePhase.Daily && !_goingToBattle && !_leavingToLiving
+            && !GameSession.Tutorial;   // 튜토리얼에서는 미니게임 · 파밍을 가르치지 않는다
 
         /// <summary>'미니게임' 아이콘: 코인 발굴 / 고대 룬 해독 고르기 창. 열리는 순간부터 시계가 멈춘다.</summary>
         public void OpenMinigameMenu()
@@ -1558,6 +1608,11 @@ namespace ManagerOfDungeon
         {
             if (!IsLivingScene || !CanEdit)
                 return;
+            if (GameSession.Tutorial && !TutorialRun.AllowsDesign)
+            {
+                _hud?.Banner(TutorialRun.BlockedMessage);
+                return;
+            }
 
             CancelSpikePlacement();
             ClearSelection();
@@ -2022,6 +2077,53 @@ namespace ManagerOfDungeon
                 _combat.SetTrapZoneHighlight(false);
         }
 
+        /// <summary>
+        /// 설계 씬 함정 팔레트의 '일괄 제거' (2026-12-08): 지금 보는 방의 함정을 모두 철거한다.
+        /// 벽 · 끈끈이 같은 지형은 남긴다. 환불은 하나씩 철거할 때와 같다. 확인 창이 떠 있는 동안 시계는 멈춘다.
+        /// </summary>
+        public void OnRemoveAllTraps()
+        {
+            if (!_designScene || !CanEdit || _hud == null)
+                return;
+
+            CancelSpikePlacement();
+            int room = _state.activeRoom;
+            int count = TrapService.CountTrapsInRoom(_state, room, out int refund);
+            string where = _state.RoomCount > 1 ? $"방 {room + 1}" : "이 방";
+            if (count == 0)
+            {
+                SetStatus($"{where}에는 치울 함정이 없습니다.");
+                return;
+            }
+
+            _popupOpen = true;
+            ApplyTimeScale();
+            _hud.ShowConfirm(
+                "함정 일괄 제거",
+                $"{where}에 설치된 함정 {count}개를 모두 철거합니다.\n\n" +
+                "· 아직 발동하지 않은 함정은 낸 금액을 돌려받습니다.\n" +
+                "· 발동하고 남은 흔적은 환불 없이 치웁니다.\n" +
+                "· 벽 · 끈끈이 같은 지형은 그대로 둡니다.\n\n" +
+                $"환불: +{refund}솔",
+                "모두 제거",
+                () =>
+                {
+                    _popupOpen = false;
+                    ApplyTimeScale();
+                    ClearSelection();
+                    int removed = TrapService.RemoveAllTrapsInRoom(_state, room, out int refunded);
+                    RebuildRoom();
+                    SetStatus(refunded > 0
+                        ? $"함정 {removed}개를 철거했습니다. (+{refunded}솔 환불)"
+                        : $"함정 {removed}개를 철거했습니다.");
+                },
+                () =>
+                {
+                    _popupOpen = false;
+                    ApplyTimeScale();
+                });
+        }
+
         public void OnCardPrimary()
         {
             if (!CanEdit)
@@ -2092,6 +2194,11 @@ namespace ManagerOfDungeon
         {
             if (!CanEdit)
                 return;
+            if (GameSession.Tutorial && !TutorialRun.AllowsCommunion)
+            {
+                _hud?.Banner(TutorialRun.BlockedMessage);
+                return;
+            }
             var target = _state.FindMonster(monsterId);
             if (target != null && FarmingService.IsAway(_state, target))
             {
@@ -2136,7 +2243,7 @@ namespace ManagerOfDungeon
         {
             if (!CanSave)
             {
-                SetStatus("전투 중에는 저장할 수 없습니다.");
+                SetStatus(GameSession.Tutorial ? "튜토리얼은 저장하지 않습니다." : "전투 중에는 저장할 수 없습니다.");
                 return;
             }
 
@@ -2276,10 +2383,28 @@ namespace ManagerOfDungeon
                 _flock.Add(wander);
                 wander.Init(view, area, _flock);
             }
+
+            RefreshLivingNameTags();
+        }
+
+        /// <summary>생활 씬: 몬스터 발밑에 유저가 정한 이름을 띄운다 (설계 · 전투 씬에서는 쓰지 않는다).</summary>
+        void RefreshLivingNameTags()
+        {
+            if (_combat == null || _state == null || !IsLivingScene)
+                return;
+            for (int i = 0; i < _combat.Units.Count; i++)
+            {
+                var u = _combat.Units[i];
+                if (u == null || u.Team != CombatTeam.Defender)
+                    continue;
+                var m = _state.FindMonster(u.ActorId);
+                u.SetNameTag(m != null ? m.name : u.UnitName);
+            }
         }
 
         void Refresh()
         {
+            RefreshLivingNameTags();
             if (_screen != null)
                 _screen.RefreshDemoUi();
         }

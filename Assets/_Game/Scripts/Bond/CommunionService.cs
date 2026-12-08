@@ -192,6 +192,30 @@ namespace ManagerOfDungeon
             _pendingResult = null;
         }
 
+        /// <summary>
+        /// 고민 대사 미리 받기 (2026-12-08, WorryPrefetch): 대사만 만들어 돌려주고 진행 중 대화(Pending)는 건드리지 않는다.
+        /// 교감 화면에서 AdoptPrepared로 이 결과를 그대로 대화로 연다.
+        /// </summary>
+        public Task<CommunionResult> PrepareWorryAsync(CommunionRequest request, CancellationToken ct = default)
+        {
+            if (request == null || request.Profile == null || request.Bond == null)
+                return Done(CommunionResult.Fail("대화 대상이 없습니다."));
+            if (!WorryCatalog.TryGet(request.TopicId, out var topic))
+                return Done(CommunionResult.Fail("알 수 없는 고민입니다."));
+            return GenerateAsync(request, topic.Title, BondRules.WorryExp, ct);
+        }
+
+        /// <summary>미리 받은 고민 대사로 바로 대화를 연다(LLM 호출 없음). 끝까지 보면 Complete로 정산.</summary>
+        public bool AdoptPrepared(CommunionRequest request, CommunionResult result)
+        {
+            if (_busy || request == null || result == null || !result.Ok)
+                return false;
+            _pending = request;
+            _pendingResult = result;
+            _pendingDay = request.DayIndex;
+            return true;
+        }
+
         async Task<CommunionResult> BeginAsync(CommunionRequest request, string title, int exp, CancellationToken ct)
         {
             if (_busy)
@@ -201,6 +225,25 @@ namespace ManagerOfDungeon
             try
             {
                 ClearPending();
+                var result = await GenerateAsync(request, title, exp, ct);
+                if (result == null || !result.Ok)
+                    return result ?? CommunionResult.Fail("대화가 취소되었습니다.");
+
+                _pending = request;
+                _pendingResult = result;
+                _pendingDay = request.DayIndex;
+                return result;
+            }
+            finally
+            {
+                _busy = false;
+            }
+        }
+
+        /// <summary>프롬프트 → LLM → JSON 검증. 실패하면 준비된 대사. 진행 중 대화 상태는 바꾸지 않는다.</summary>
+        async Task<CommunionResult> GenerateAsync(CommunionRequest request, string title, int exp, CancellationToken ct)
+        {
+            {
                 var memories = _memory.GetRecent(request.Profile.ActorId);
                 var prompt = _prompts.Build(request, memories, title);
                 string monsterName = request.Profile.Name;
@@ -241,14 +284,7 @@ namespace ManagerOfDungeon
                         failReason);
                 }
 
-                _pending = request;
-                _pendingResult = result;
-                _pendingDay = request.DayIndex;
                 return result;
-            }
-            finally
-            {
-                _busy = false;
             }
         }
 

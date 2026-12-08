@@ -11,7 +11,7 @@ namespace ManagerOfDungeon
         const string CanvasName = "DungeonCanvas";
         // 설계 씬 '배치' 버튼: 일단 숨김 (다시 쓰려면 true)
         const bool ShowPlaceButton = false;
-        const int UiVersion = 28;   // 28: 상인 버튼 삭제(상인은 편지함 · 첫 도착으로만) · 27: 함정·지형 버튼도 방 구매처럼 위 가격 · 아래 이름 · 26: 지형 팔레트에 방 구매 버튼 2개   // 22: 함정·지형 팔레트 · 23: 상인 버튼 · 24: 코어 강화 버튼 숨김 · 25: 설계 씬 배치 버튼
+        const int UiVersion = 29;   // 29: 함정 팔레트 끝에 '일괄 제거' 버튼 · 28: 상인 버튼 삭제(상인은 편지함 · 첫 도착으로만) · 27: 함정·지형 버튼도 방 구매처럼 위 가격 · 아래 이름 · 26: 지형 팔레트에 방 구매 버튼 2개   // 22: 함정·지형 팔레트 · 23: 상인 버튼 · 24: 코어 강화 버튼 숨김 · 25: 설계 씬 배치 버튼
         const float Frame61Width = 2191f;
         const float Frame61Height = 124f;
 
@@ -189,9 +189,39 @@ namespace ManagerOfDungeon
             // 상인 버튼은 없다 (2026-12-02): 상인은 처음 왔을 때 자동으로, 그 뒤로는 상단 편지함에서 만난다.
 
             CreatePalette(dock.transform, "TrapPalette", 96f, GameDefs.TrapPalette);
+            CreateClearAllButton(dock.transform.Find("TrapPalette"));
             CreatePalette(dock.transform, "TerrainPalette", 188f, GameDefs.TerrainPalette);
             CreateRoomBuyButtons(dock.transform.Find("TerrainPalette"));
         }
+
+        /// <summary>
+        /// 함정 팔레트 오른쪽 끝 '일괄 제거' (2026-12-08, 설계 씬 전용): 지금 보는 방의 함정을 확인 후 모두 철거.
+        /// 모양은 다른 팔레트 칸과 같고, 칸 안에 빨간 ×, 위 가격 자리는 비운다.
+        /// </summary>
+        void CreateClearAllButton(Transform palette)
+        {
+            if (palette == null)
+                return;
+
+            int index = GameDefs.TrapPalette.Length;
+            CreatePaletteButton(palette, ClearAllName, "일괄 제거", 0, 92f * index);
+            var button = palette.Find(ClearAllName);
+            if (button == null)
+                return;
+
+            var price = button.Find("Price") != null ? button.Find("Price").GetComponent<Text>() : null;
+            if (price != null)
+                price.text = string.Empty;
+            var icon = button.Find("Icon");
+            if (icon != null)
+                CreateCenteredText(icon, "×", 40, new Color(0.92f, 0.28f, 0.22f, 1f));
+
+            var rect = palette as RectTransform;
+            if (rect != null)
+                rect.sizeDelta = new Vector2(120f + 92f * index, rect.sizeDelta.y);
+        }
+
+        const string ClearAllName = "ClearAll";
 
         /// <summary>지형 팔레트 오른쪽 끝에 방 구매 버튼 2개 (Frame 34). 가격은 BalanceConfig.RoomBuyPrices.</summary>
         void CreateRoomBuyButtons(Transform palette)
@@ -525,6 +555,7 @@ namespace ManagerOfDungeon
                 string id = GameDefs.TrapPalette[i];
                 BindButton($"DesignDock/TrapPalette/{id}/Icon", () => _host.BeginTrapPlacement(id));
             }
+            BindButton($"DesignDock/TrapPalette/{ClearAllName}/Icon", () => _host.OnRemoveAllTraps());
 
             for (int i = 0; i < GameDefs.TerrainPalette.Length; i++)
             {
@@ -588,6 +619,7 @@ namespace ManagerOfDungeon
             // 함정 · 지형 팔레트: 격자 없는 빈 네모 칸 안에 함정 아이콘
             for (int i = 0; i < GameDefs.TrapPalette.Length; i++)
                 ApplyButtonFrame($"DesignDock/TrapPalette/{GameDefs.TrapPalette[i]}/Icon", PackAssets.SlotBox(), true);
+            ApplyButtonFrame($"DesignDock/TrapPalette/{ClearAllName}/Icon", PackAssets.SlotBox(), true);
             for (int i = 0; i < GameDefs.TerrainPalette.Length; i++)
                 ApplyButtonFrame($"DesignDock/TerrainPalette/{GameDefs.TerrainPalette[i]}/Icon", PackAssets.SlotBox(), true);
             try
@@ -1419,6 +1451,7 @@ namespace ManagerOfDungeon
             SetActive("DesignDock", !inBattle);
             SetActive("DesignDock/DesignMenu", _designMenuOpen && !inBattle && !overlay);
             SetActive("DesignDock/TrapPalette", _designMenuOpen && _trapPaletteOpen && !inBattle && !overlay);
+            SetActive($"DesignDock/TrapPalette/{ClearAllName}", designScene);   // 일괄 제거는 설계 씬에서만
             SetActive("DesignDock/TerrainPalette", _designMenuOpen && _terrainPaletteOpen && !inBattle && !overlay);
             RefreshRoomBuyLabels();
             SetActive("StoragePanel", _storageOpen && !inBattle);

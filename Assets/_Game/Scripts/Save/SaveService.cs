@@ -69,8 +69,8 @@ namespace ManagerOfDungeon
         {
             if (state == null || !IsValidSlot(slot))
                 return false;
-            if (GameSession.TestMode)
-                return false;   // 던전 테스트 판은 저장하지 않는다 (진짜 슬롯을 덮어쓰지 않게)
+            if (GameSession.TestMode || GameSession.Tutorial)
+                return false;   // 던전 테스트 · 튜토리얼 판은 저장하지 않는다 (진짜 슬롯을 덮어쓰지 않게)
 
             try
             {

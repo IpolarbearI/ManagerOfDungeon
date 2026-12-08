@@ -252,8 +252,8 @@ namespace ManagerOfDungeon
 
         void BindButtons()
         {
-            // 튜토리얼은 빼는 쪽으로 검토 중이라 버튼만 남기고 비활성 (2026-12-05). 다시 쓰려면 아래 줄을 Bind("튜토리얼", StartShowcase)로.
-            DisableButton("튜토리얼");
+            // 튜토리얼 (2026-12-08): 고블린 선택 → 고민 · 교감 → 가시 바닥 설치 → 자동전투 (TutorialRun)
+            Bind("튜토리얼", StartTutorial);
             Bind("새 게임", OpenNewGameSlots);
             Bind("이어하기", OpenContinueSlots);
             Bind("환경설정", OpenSettings);
@@ -295,6 +295,11 @@ namespace ManagerOfDungeon
 
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(onClick);
+            // 예전에 비활성으로 저장된 버튼(튜토리얼 등)도 다시 누를 수 있게
+            button.interactable = true;
+            var hover = child.GetComponent<LobbyButtonHover>();
+            if (hover != null)
+                hover.enabled = true;
         }
 
         void ApplyFonts()
@@ -490,6 +495,14 @@ namespace ManagerOfDungeon
             }
 
             _slots = SaveSlotPicker.Show(canvas, _font, SaveSlotPicker.Mode.Continue, SaveService.LatestSlot(), ContinueSlot);
+        }
+
+        static void StartTutorial()
+        {
+            if (!Application.isPlaying)
+                return;
+            GameSession.StartTutorial();
+            LoadScene(GameSession.LivingScene);
         }
 
         static void StartNewGame(int slot)

@@ -100,6 +100,59 @@ namespace ManagerOfDungeon
             return true;
         }
 
+        /// <summary>
+        /// 그 방의 함정(지형 제외)을 센다: 개수와 모두 치우면 돌려받을 솔 (2026-12-08 일괄 제거).
+        /// </summary>
+        public static int CountTrapsInRoom(GameState state, int room, out int refund)
+        {
+            refund = 0;
+            int count = 0;
+            if (state == null)
+                return 0;
+            for (int i = 0; i < state.traps.Count; i++)
+            {
+                var trap = state.traps[i];
+                if (!IsRemovableTrap(state, trap, room))
+                    continue;
+                count++;
+                refund += RefundFor(trap);
+            }
+
+            return count;
+        }
+
+        /// <summary>
+        /// 일괄 제거: 그 방의 함정을 모두 철거한다(벽 · 끈끈이 같은 지형은 그대로).
+        /// 환불은 하나씩 철거할 때와 같다 — 미발동 = 마지막으로 낸 금액, 발동한 흔적 = 0.
+        /// </summary>
+        public static int RemoveAllTrapsInRoom(GameState state, int room, out int refund)
+        {
+            refund = 0;
+            int removed = 0;
+            if (state == null)
+                return 0;
+            for (int i = state.traps.Count - 1; i >= 0; i--)
+            {
+                var trap = state.traps[i];
+                if (!IsRemovableTrap(state, trap, room))
+                    continue;
+                refund += RefundFor(trap);
+                state.traps.RemoveAt(i);
+                removed++;
+            }
+
+            state.sol += refund;
+            return removed;
+        }
+
+        static bool IsRemovableTrap(GameState state, TrapState trap, int room)
+        {
+            if (trap == null || state.RoomOf(trap) != room)
+                return false;
+            var def = GameDefs.GetTrap(trap.trapId);
+            return def == null || !def.Terrain;
+        }
+
         public static bool TryReinstall(GameState state, string trapStateId, out string message)
         {
             var trap = state.FindTrap(trapStateId);

@@ -353,6 +353,16 @@ namespace ManagerOfDungeon
             _pause?.Hide();
         }
 
+        /// <summary>확인 창: [확인 문구] [취소]. 어느 쪽을 눌러도 창은 닫힌다.</summary>
+        public void ShowConfirm(string title, string body, string okLabel, System.Action onOk, System.Action onCancel)
+        {
+            ShowModal(title, body, new[] { okLabel, "취소" }, new UnityAction[]
+            {
+                () => { HideModal(); onOk?.Invoke(); },
+                () => { HideModal(); onCancel?.Invoke(); }
+            });
+        }
+
         void ShowModal(string title, string body, string[] labels, UnityAction[] actions)
         {
             _modalTitle.text = title;

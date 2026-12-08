@@ -20,6 +20,41 @@ namespace ManagerOfDungeon
         public static bool IsGame => Mode == SessionMode.Game && Current != null;
 
         /// <summary>
+        /// 튜토리얼 판 (2026-12-08, TutorialRun): 방 1개 · 고블린 1마리 · 시계 정지 · 저장하지 않음.
+        /// 메인 메뉴로 나가거나 다른 판을 시작하면 끝난다.
+        /// </summary>
+        public static bool Tutorial => TutorialRun.Active && Current != null;
+
+        const int TutorialSeed = 20261208;
+
+        /// <summary>메인 메뉴 '튜토리얼': 튜토리얼 판을 만들고 안내를 시작한다. 부른 쪽이 생활 씬을 연다.</summary>
+        public static void StartTutorial()
+        {
+            WorryPrefetch.CancelAll();
+            Mode = SessionMode.Game;
+            TestMode = false;
+            TestMerchantEveryDay = false;
+            PendingLevelUps.Clear();
+            LivingPositions.Clear();
+            PendingInvasion = false;
+            PendingStatus = string.Empty;
+            InteractionMonsterId = string.Empty;
+
+            var state = CreateNewState(TutorialSeed);
+            // 고블린 1마리만 (QA용 시작 몬스터는 빼고)
+            if (state.monsters.Count > 1)
+                state.monsters.RemoveRange(1, state.monsters.Count - 1);
+            var goblin = state.monsters[0];
+            goblin.name = "고블린";
+            goblin.bondExp = TutorialRun.StartBondExp;   // 고민 하나로 Lv.2 → 전략 해금 팝업
+            state.sol = BalanceConfig.StartSol;          // 가시 바닥 하나 값. 저장하지 않으니 실제 솔은 쓰지 않는다
+            state.slotId = SaveService.FirstSlot;
+            Current = state;
+
+            TutorialRun.Begin(goblin.id);
+        }
+
+        /// <summary>
         /// 던전 테스트 (Scenes/Test/DungeonTest, 2026-12-02): 솔 무한 · 코인(목숨) 무한 · 저장하지 않음.
         /// 기능 확인용. 새 게임 · 불러오기 · 메뉴로 나가면 꺼진다.
         /// </summary>
@@ -32,6 +67,8 @@ namespace ManagerOfDungeon
         /// <summary>던전 테스트 판을 시작한다 (저장 슬롯은 쓰지 않는다).</summary>
         public static void StartTestGame(int seed, bool merchantEveryDay)
         {
+            WorryPrefetch.CancelAll();
+            TutorialRun.End();
             Mode = SessionMode.Game;
             Current = CreateNewState(seed);
             Current.slotId = SaveService.FirstSlot;
@@ -87,6 +124,8 @@ namespace ManagerOfDungeon
         /// <summary>새 게임을 slot(1~3)에 시작한다. 그 슬롯의 이전 저장은 첫 자동저장(Day 1 06:00) 때 덮어쓴다.</summary>
         public static void StartNewGame(int seed, int slot = SaveService.FirstSlot)
         {
+            WorryPrefetch.CancelAll();
+            TutorialRun.End();
             Mode = SessionMode.Game;
             TestMode = false;
             Current = CreateNewState(seed);
@@ -108,6 +147,8 @@ namespace ManagerOfDungeon
             var state = SaveService.Load(slot);
             if (state == null)
                 return false;
+            WorryPrefetch.CancelAll();
+            TutorialRun.End();
             Mode = SessionMode.Game;
             TestMode = false;
             Current = state;
@@ -117,6 +158,8 @@ namespace ManagerOfDungeon
 
         public static void Clear()
         {
+            WorryPrefetch.CancelAll();
+            TutorialRun.End();
             PendingLevelUps.Clear();
             LivingPositions.Clear();
             PendingInvasion = false;

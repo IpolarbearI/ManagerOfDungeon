@@ -777,6 +777,10 @@ namespace ManagerOfDungeon
             {
                 var topics = TalkCatalog.All;
                 string topicId = topics[state.rng.Range(0, topics.Count)].Id;
+                // 던전 테스트 패널에서 주제를 골랐으면 그것으로 (한 번만)
+                if (GameSession.TestMode && TalkCatalog.TryGet(GameSession.TestTalkTopicId, out _))
+                    topicId = GameSession.TestTalkTopicId;
+                GameSession.TestTalkTopicId = string.Empty;
                 request = _communion.StartTalkAsync(new CommunionRequest(profile, _gameMonster.CreateBond(), CommunionKind.Talk,
                     topicId, string.Empty, state.day, state.monsters.Count - 1), token);
             }

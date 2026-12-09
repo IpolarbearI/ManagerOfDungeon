@@ -1052,6 +1052,8 @@ namespace ManagerOfDungeon
                 return;
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
                 return;
+            if (GameSession.TestMode && DungeonTestPanel.BlocksPointer(mouse.position.ReadValue()))
+                return;   // 던전 테스트 패널 위 클릭은 게임에 넘기지 않는다
 
             var cam = Camera.main;
             if (cam == null)
@@ -2304,6 +2306,14 @@ namespace ManagerOfDungeon
         }
 
         /// <summary>기존 교감 화면(Monster 씬)으로 이동. 그동안 게임 시간은 멈춰 있다.</summary>
+        /// <summary>던전 테스트 패널: 고른 몬스터와 바로 교감 화면으로 (생활 씬 · 평소 상태에서만).</summary>
+        public void OpenCommunionForTest(string monsterId)
+        {
+            if (!GameSession.TestMode || !IsLivingScene)
+                return;
+            OpenMonsterScreen(monsterId);
+        }
+
         void OpenMonsterScreen(string monsterId)
         {
             if (!CanEdit)

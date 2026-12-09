@@ -63,6 +63,8 @@ namespace ManagerOfDungeon
         public const int TestSol = 99999;
         /// <summary>테스트: 상인이 매일 온다.</summary>
         public static bool TestMerchantEveryDay { get; private set; }
+        /// <summary>테스트 패널에서 고른 일상 대화 주제 (비면 무작위). 교감 화면이 한 번 쓰고 비운다 (2026-12-09).</summary>
+        public static string TestTalkTopicId { get; set; } = string.Empty;
 
         /// <summary>던전 테스트 판을 시작한다 (저장 슬롯은 쓰지 않는다).</summary>
         public static void StartTestGame(int seed, bool merchantEveryDay)
@@ -78,6 +80,7 @@ namespace ManagerOfDungeon
                 FoodService.Add(Current, food.Id, 1);
             TestMode = true;
             TestMerchantEveryDay = merchantEveryDay;
+            TestTalkTopicId = string.Empty;
             PendingLevelUps.Clear();
             LivingPositions.Clear();
             PendingInvasion = false;

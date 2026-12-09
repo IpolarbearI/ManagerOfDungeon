@@ -12,6 +12,7 @@ namespace ManagerOfDungeon
     ///  - 상인이 매일 온다 (merchantEveryDay)
     ///  - (2026-12-09) 지금 게임의 4종족(고블린 · 원거리 고블린 · 오크 · 웨어울프)을 모두 데리고 시작할 수 있고,
     ///    시작 유대감 레벨을 정할 수 있다 (전략 해금 · 유대감 단계별 대사 확인용)
+    ///  - 플레이 중 F2(또는 오른쪽 아래 '테스트'): 몬스터 유대감 조정 · 일상/고민 대화 장면 바로 보기 (DungeonTestPanel)
     /// Living · Design · Dungeon · Monster 씬이 Build Settings에 들어 있어야 한다.
     /// </summary>
     public sealed class DungeonTestBootstrap : MonoBehaviour
@@ -30,6 +31,7 @@ namespace ManagerOfDungeon
             int s = seed != 0 ? seed : System.Environment.TickCount;
             GameSession.StartTestGame(s, merchantEveryDay);
             PrepareRoster(GameSession.Current);
+            DungeonTestPanel.Ensure();   // F2: 유대감 조정 · 대화 장면 보기 (2026-12-09)
             GameSession.PendingStatus = "던전 테스트 · 솔 무한 · 코인 무한 · 저장 안 됨";
             Time.timeScale = 1f;
             SceneManager.LoadScene(GameSession.LivingScene);

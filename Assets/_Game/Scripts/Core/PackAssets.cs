@@ -99,8 +99,11 @@ namespace ManagerOfDungeon
         public const string SpiritTrapIcon = "Assets/_Game/InternalAssets/Traps/trap_spirit_icon.png";
         public const string MineIcon = "Assets/_Game/InternalAssets/Traps/trap_mine_icon.png";
         public const string StickyIcon = "Assets/_Game/InternalAssets/Traps/trap_sticky_icon.png";
+        // 벽 (2026-12-09): 팩의 기둥 타일 → 내부 에셋 벽돌 그림. 가로 / 세로 두 장
         public const string WallArt =
-            "Assets/_Game/ExternalAssets/Fantasy_Mega_Pack/Sprites/Tiles/wall_pillar.png";
+            "Assets/_Game/InternalAssets/Traps/Wall_Horizontal_NoFringe.png";
+        public const string WallArtVertical =
+            "Assets/_Game/InternalAssets/Traps/Wall_Vertical_NoFringe.png";
 
         /// <summary>설치 메뉴 · 함정 카드 칸에 쓰는 아이콘 (바닥 없이 칸 안에 맞춘 판). 벽은 원래 그림.</summary>
         public static string TrapIconPath(string trapId)

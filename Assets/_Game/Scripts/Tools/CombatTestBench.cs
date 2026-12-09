@@ -2,12 +2,15 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ManagerOfDungeon
 {
     /// <summary>
     /// 전투 테스트 벤치 (개발용). 메뉴 "Manager of Dungeon/Combat Test Scene"으로 씬을 만들고 Play.
     /// - 왼쪽: 몬스터·용사·함정 구성 → 전투 시작 / N회 반복(배속) → 승률·평균 시간 집계
+    ///   몬스터마다 유대감 레벨(호감도)과 전략 ON/OFF를 본 게임 규칙(StrategyRules) 그대로 고를 수 있다 (2026-12-09)
+    ///   함정: 가시 바닥 · 지뢰 · 원령의 한 · 끈끈이 · 벽
     /// - 오른쪽: 종족·직업 기본 스탯, 유대 보너스, 용사 강화표를 실시간 수정(다음 전투부터 적용)
     /// - '수치 복사'로 현재 값을 클립보드에 복사 → GameDefs / BalanceConfig에 옮겨 적는다.
     /// Play를 멈추면 수정한 수치는 원래대로 돌아간다(코드 값이 기준).
@@ -24,8 +27,12 @@ namespace ManagerOfDungeon
         static readonly string[] SpeciesIds = { GameDefs.Goblin, GameDefs.GoblinRanged, GameDefs.Orc, GameDefs.Werewolf };
         static readonly string[] HeroJobIds = { GameDefs.Warrior, GameDefs.Archer, GameDefs.Mage };
         // 장비 19종 (장비_수정.xlsx): 맨손 / 무기 11종, 맨몸 / 방어구 8종
-        static readonly string[] WeaponIds = EquipIds(EquipmentSlot.Weapon);
-        static readonly string[] ArmorIds = EquipIds(EquipmentSlot.Armor);
+        // 장비 목록은 ItemDatabase(Resources.Load)에서 읽으므로 정적 필드 초기화에서 만들면 안 된다.
+        // (MonoBehaviour 생성 중 Resources.Load 금지) → 처음 쓸 때(Start · OnGUI) 만든다.
+        static string[] _weaponIds;
+        static string[] _armorIds;
+        static string[] WeaponIds => _weaponIds ?? (_weaponIds = EquipIds(EquipmentSlot.Weapon));
+        static string[] ArmorIds => _armorIds ?? (_armorIds = EquipIds(EquipmentSlot.Armor));
 
         static string[] EquipIds(EquipmentSlot slot)
         {
@@ -46,7 +53,15 @@ namespace ManagerOfDungeon
 
         readonly List<MonsterState> _defenders = new List<MonsterState>();
         readonly List<HeroState> _heroes = new List<HeroState>();
-        int _spikeCount;
+        // 함정 종류별 개수 (2026-12-09: 가시 바닥만 → 지금 게임의 함정 · 지형 전부)
+        static readonly string[] TrapKinds = { GameDefs.SpikeFloor, GameDefs.Mine, GameDefs.SpiritTrap, GameDefs.Sticky, GameDefs.Wall };
+        static readonly int[] TrapMax = { 6, 4, 1, 3, 3 };
+        // 종류별 기본 열(화면 비율 x). 용사는 왼쪽에서 들어오고 몬스터는 오른쪽(0.78~0.84)에 선다
+        static readonly float[] TrapColumn = { 0.50f, 0.43f, 0.30f, 0.65f, 0.36f };
+        readonly int[] _trapCounts = new int[5];
+        readonly HashSet<int> _openStrategies = new HashSet<int>();
+        string _setupMessage = string.Empty;
+        bool _hideUi;
         int _speedIndex;
         int _repeatTarget = 20;
         float _timeLimit = 120f;
@@ -79,8 +94,8 @@ namespace ManagerOfDungeon
             _font = PackAssets.KoreanFont();
             _defaultsText = ExportText();
 
-            // 기본 구성: A2 시작과 같은 고블린 2 (고철 검 / 고목 활) vs 전사 + 궁수
-            AddDefender(GameDefs.Goblin, GameDefs.ScrapSword);
+            // 기본 구성: 지금 게임 시작과 같은 맨손 고블린 + 상인에게서 데려오는 원거리 고블린(고목 활) vs 전사 + 궁수
+            AddDefender(GameDefs.Goblin, string.Empty);
             AddDefender(GameDefs.GoblinRanged, GameDefs.OldWoodBow);
             AddHero(GameDefs.Warrior);
             AddHero(GameDefs.Archer);
@@ -99,8 +114,45 @@ namespace ManagerOfDungeon
             var m = new MonsterState();
             m.speciesId = species;
             m.weaponId = weapon;
+            m.armorId = string.Empty;
             m.bondLevel = 1;
             _defenders.Add(m);
+            RenameDefenders();
+        }
+
+        /// <summary>전략 ON/OFF 안내 문구에 이름이 들어가므로 구성용 몬스터에도 이름을 붙인다 (BuildState와 같은 이름).</summary>
+        void RenameDefenders()
+        {
+            for (int i = 0; i < _defenders.Count; i++)
+            {
+                var m = _defenders[i];
+                var def = GameDefs.GetMonster(m.speciesId);
+                m.name = (def != null ? def.DisplayName : m.speciesId) + " " + (i + 1);
+                StrategyRules.EnsureDefaults(m);
+            }
+        }
+
+        /// <summary>종족을 바꾸면 그 종족이 못 쓰는 무기(원거리 무기 ↔ 근거리 종족)를 뺀다. 본 게임 장착 규칙과 같다.</summary>
+        static void FixWeapon(MonsterState m)
+        {
+            var weapon = GameDefs.GetEquipment(m.weaponId);
+            if (weapon != null && weapon.Ranged && !GameDefs.IsRangedSpecies(m.speciesId))
+                m.weaponId = string.Empty;
+        }
+
+        /// <summary>다음 무기로: 근거리 종족이면 원거리 무기는 건너뛴다.</summary>
+        static string NextWeapon(MonsterState m)
+        {
+            bool ranged = GameDefs.IsRangedSpecies(m.speciesId);
+            int index = System.Array.IndexOf(WeaponIds, m.weaponId ?? string.Empty);
+            for (int step = 1; step <= WeaponIds.Length; step++)
+            {
+                string id = WeaponIds[(index + step + WeaponIds.Length) % WeaponIds.Length];
+                var def = GameDefs.GetEquipment(id);
+                if (def == null || !def.Ranged || ranged)
+                    return id;
+            }
+            return string.Empty;
         }
 
         void AddHero(string job)
@@ -128,20 +180,31 @@ namespace ManagerOfDungeon
                 m.weaponId = src.weaponId;
                 m.armorId = src.armorId;
                 m.bondLevel = src.bondLevel;
+                m.bondTalkLevel = src.bondLevel;
                 m.focusFire = src.focusFire;
+                m.strategies = new List<string>(src.strategies ?? new List<string>());
                 m.posX = i % 2 == 0 ? 0.78f : 0.84f;
                 m.posY = 0.22f + 0.56f * (i + 0.5f) / Mathf.Max(1, n);
                 state.monsters.Add(m);
             }
 
-            for (int i = 0; i < _spikeCount; i++)
+            int trapNo = 0;
+            for (int k = 0; k < TrapKinds.Length; k++)
             {
-                var trap = new TrapState();
-                trap.id = "trap_" + i;
-                trap.trapId = GameDefs.SpikeFloor;
-                trap.posX = 0.50f + (i % 2) * 0.08f;
-                trap.posY = 0.35f + 0.30f * (i + 0.5f) / Mathf.Max(1, _spikeCount);
-                state.traps.Add(trap);
+                int count = _trapCounts[k];
+                bool wall = TrapKinds[k] == GameDefs.Wall;
+                for (int i = 0; i < count; i++)
+                {
+                    var trap = new TrapState();
+                    trap.id = "trap_" + trapNo++;
+                    trap.trapId = TrapKinds[k];
+                    // 가시 바닥은 예전처럼 두 줄로 엇갈리게, 벽은 사이가 뚫리도록 위아래로 넓게 벌린다
+                    trap.posX = TrapColumn[k] + (TrapKinds[k] == GameDefs.SpikeFloor ? (i % 2) * 0.08f : 0f);
+                    trap.posY = wall
+                        ? 0.20f + 0.60f * (i + 0.5f) / Mathf.Max(1, count)
+                        : 0.35f + 0.30f * (i + 0.5f) / Mathf.Max(1, count);
+                    state.traps.Add(trap);
+                }
             }
 
             return state;
@@ -201,6 +264,9 @@ namespace ManagerOfDungeon
 
         void Update()
         {
+            if (Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame)
+                _hideUi = !_hideUi;   // 설정 UI 숨기기 / 보이기
+
             if (!_running || _combat == null)
                 return;
 
@@ -279,6 +345,17 @@ namespace ManagerOfDungeon
             float width = Screen.width / scale;
             float height = Screen.height / scale;
 
+            if (_hideUi)
+            {
+                // 설정 숨김 (2026-12-09): 화면 구석에 흐린 '보기' 버튼만 남긴다. F1로도 다시 연다
+                var old = GUI.color;
+                GUI.color = new Color(1f, 1f, 1f, 0.35f);
+                if (GUI.Button(new Rect(10f, 10f, 130f, 30f), "설정 보기 (F1)"))
+                    _hideUi = false;
+                GUI.color = old;
+                return;
+            }
+
             GUILayout.BeginArea(new Rect(10f, 10f, 560f, height - 20f), _box);
             _leftScroll = GUILayout.BeginScrollView(_leftScroll);
             DrawSetup();
@@ -310,7 +387,11 @@ namespace ManagerOfDungeon
 
         void DrawSetup()
         {
+            GUILayout.BeginHorizontal();
             GUILayout.Label("전투 테스트", _title);
+            if (GUILayout.Button("설정 숨기기 (F1)", GUILayout.Width(150f)))
+                _hideUi = true;
+            GUILayout.EndHorizontal();
 
             // 실행
             GUILayout.BeginHorizontal();
@@ -358,32 +439,74 @@ namespace ManagerOfDungeon
                 var m = _defenders[i];
                 GUILayout.BeginHorizontal();
                 var def = GameDefs.GetMonster(m.speciesId);
-                if (GUILayout.Button(def != null ? def.DisplayName : m.speciesId, GUILayout.Width(80f)))
+                if (GUILayout.Button(def != null ? def.DisplayName : m.speciesId, GUILayout.Width(90f)))
+                {
                     m.speciesId = Cycle(SpeciesIds, m.speciesId);
+                    FixWeapon(m);
+                    RenameDefenders();
+                }
                 var weapon = GameDefs.GetEquipment(m.weaponId);
-                if (GUILayout.Button(weapon != null ? weapon.DisplayName : "맨손", GUILayout.Width(130f)))
-                    m.weaponId = Cycle(WeaponIds, m.weaponId ?? string.Empty);
+                if (GUILayout.Button(weapon != null ? weapon.DisplayName : "맨손", GUILayout.Width(110f)))
+                    m.weaponId = NextWeapon(m);
                 var armor = GameDefs.GetEquipment(m.armorId);
-                if (GUILayout.Button(armor != null ? armor.DisplayName : "방어구 없음", GUILayout.Width(110f)))
+                if (GUILayout.Button(armor != null ? armor.DisplayName : "방어구 없음", GUILayout.Width(96f)))
                     m.armorId = Cycle(ArmorIds, m.armorId ?? string.Empty);
-                GUILayout.Label($"유대 Lv.{m.bondLevel}", GUILayout.Width(70f));
-                if (GUILayout.Button("-", GUILayout.Width(26f)))
-                    m.bondLevel = Mathf.Max(1, m.bondLevel - 1);
-                if (GUILayout.Button("+", GUILayout.Width(26f)))
-                    m.bondLevel++;
-                m.focusFire = GUILayout.Toggle(m.focusFire, "점사", GUILayout.Width(56f));
+                GUILayout.Label($"♥Lv.{m.bondLevel}", GUILayout.Width(56f));
+                if (GUILayout.Button("-", GUILayout.Width(24f)))
+                    m.bondLevel = Mathf.Max(BondRules.MinLevel, m.bondLevel - 1);
+                if (GUILayout.Button("+", GUILayout.Width(24f)))
+                    m.bondLevel = Mathf.Min(BondRules.MaxLevel, m.bondLevel + 1);
+                bool open = _openStrategies.Contains(i);
+                if (GUILayout.Button(open ? "전략 ▲" : "전략 ▼", GUILayout.Width(66f)))
+                {
+                    if (open)
+                        _openStrategies.Remove(i);
+                    else
+                        _openStrategies.Add(i);
+                }
                 if (GUILayout.Button("X", GUILayout.Width(28f)))
                 {
                     _defenders.RemoveAt(i);
+                    _openStrategies.Clear();
+                    RenameDefenders();
                     GUILayout.EndHorizontal();
                     break;
                 }
 
                 GUILayout.EndHorizontal();
+                if (open)
+                    DrawStrategies(m);
             }
 
             if (_defenders.Count < MaxDefenders && GUILayout.Button("+ 몬스터 추가"))
                 AddDefender(GameDefs.Goblin, string.Empty);
+
+            // 유대감(호감도) 한 번에 맞추기: 유대 보너스(HP · 공격력)와 전략 해금이 함께 바뀐다
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("유대감 전체", GUILayout.Width(80f));
+            int[] presets = { 1, 2, 3, 5, 7, 10 };
+            for (int p = 0; p < presets.Length; p++)
+            {
+                if (GUILayout.Button("Lv." + presets[p], GUILayout.Width(56f)))
+                {
+                    for (int k = 0; k < _defenders.Count; k++)
+                        _defenders[k].bondLevel = Mathf.Clamp(presets[p], BondRules.MinLevel, BondRules.MaxLevel);
+                }
+            }
+            if (GUILayout.Button("해금 전략 모두 ON", GUILayout.Width(130f)))
+            {
+                for (int k = 0; k < _defenders.Count; k++)
+                    TurnOnUnlocked(_defenders[k]);
+                _setupMessage = "해금된 전략(기본 성향 제외)을 모두 켰습니다.";
+            }
+            GUILayout.EndHorizontal();
+            if (_defenders.Count > 0)
+            {
+                var sample = _defenders[0];
+                GUILayout.Label($"유대 보너스: Lv.{sample.bondLevel} → HP +{BondRules.HpBonus(sample.bondLevel) * 100f:0.#}% · 공격력 +{BondRules.AtkBonus(sample.bondLevel) * 100f:0.#}% (1번 몬스터 기준)");
+            }
+            if (!string.IsNullOrEmpty(_setupMessage))
+                GUILayout.Label(_setupMessage);
 
             GUILayout.Space(8f);
 
@@ -416,16 +539,64 @@ namespace ManagerOfDungeon
                 AddHero(GameDefs.Warrior);
 
             GUILayout.Space(8f);
-            GUILayout.BeginHorizontal();
-            GUILayout.Label($"가시 바닥 {_spikeCount}개", GUILayout.Width(110f));
-            if (GUILayout.Button("-", GUILayout.Width(26f)))
-                _spikeCount = Mathf.Max(0, _spikeCount - 1);
-            if (GUILayout.Button("+", GUILayout.Width(26f)))
-                _spikeCount = Mathf.Min(6, _spikeCount + 1);
-            GUILayout.EndHorizontal();
+            GUILayout.Label("함정 · 지형", _title);
+            for (int k = 0; k < TrapKinds.Length; k++)
+            {
+                var trapDef = GameDefs.GetTrap(TrapKinds[k]);
+                GUILayout.BeginHorizontal();
+                GUILayout.Label($"{(trapDef != null ? trapDef.DisplayName : TrapKinds[k])} {_trapCounts[k]}개", GUILayout.Width(130f));
+                if (GUILayout.Button("-", GUILayout.Width(26f)))
+                    _trapCounts[k] = Mathf.Max(0, _trapCounts[k] - 1);
+                if (GUILayout.Button("+", GUILayout.Width(26f)))
+                    _trapCounts[k] = Mathf.Min(TrapMax[k], _trapCounts[k] + 1);
+                GUILayout.EndHorizontal();
+            }
 
             GUILayout.Space(8f);
             GUILayout.Label("※ 구성·수치는 다음 전투(또는 '배치 보기')부터 적용됩니다.");
+        }
+
+        /// <summary>몬스터 한 마리의 전략 목록 (교감 화면 전략 탭과 같은 규칙: 잠김 · 준비 중 · 기본 성향 하나는 반드시 ON).</summary>
+        void DrawStrategies(MonsterState m)
+        {
+            bool ranged = StrategyRules.IsRanged(m);
+            var list = StrategyCatalog.ForType(ranged);
+            for (int s = 0; s < list.Count; s++)
+            {
+                var info = list[s];
+                bool unlocked = StrategyRules.IsUnlocked(m, info);
+                bool on = StrategyRules.IsOn(m, info.Id);
+                string status = !unlocked ? (on ? $"ON · 잠김 Lv.{info.UnlockLevel}" : $"잠김 Lv.{info.UnlockLevel}")
+                    : !info.Implemented ? "준비 중"
+                    : on ? "ON" : "OFF";
+                if (!string.IsNullOrEmpty(info.Group))
+                    status += " · 기본 성향";
+
+                GUILayout.BeginHorizontal();
+                GUILayout.Space(24f);
+                GUI.enabled = unlocked && info.Implemented;
+                if (GUILayout.Button($"{(on ? "●" : "○")} Lv.{info.UnlockLevel} {info.Name}", GUILayout.Width(230f)))
+                {
+                    StrategyRules.TryToggle(m, info.Id, out string msg);
+                    _setupMessage = msg;
+                }
+                GUI.enabled = true;
+                GUILayout.Label(status, GUILayout.Width(170f));
+                GUILayout.EndHorizontal();
+            }
+        }
+
+        static void TurnOnUnlocked(MonsterState m)
+        {
+            var list = StrategyCatalog.ForType(StrategyRules.IsRanged(m));
+            for (int s = 0; s < list.Count; s++)
+            {
+                var info = list[s];
+                if (!string.IsNullOrEmpty(info.Group) || !info.Implemented || !StrategyRules.IsUnlocked(m, info))
+                    continue;
+                if (!StrategyRules.IsOn(m, info.Id))
+                    StrategyRules.TryToggle(m, info.Id, out _);
+            }
         }
 
         int Stepper(string label, int value, int max)

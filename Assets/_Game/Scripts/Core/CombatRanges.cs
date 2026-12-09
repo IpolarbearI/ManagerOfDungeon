@@ -22,6 +22,10 @@ namespace ManagerOfDungeon
         public const float StickyRadius = 0.9f;
         public const float StickySlowPercent = 0.35f;
         public const float WallSize = 1.1f;
+        // 벽 (2026-12-09): 벽돌 그림(InternalAssets/Traps/Wall_*_NoFringe, 409×243)에 맞춘 직사각형.
+        // 가로 벽 = 길이(가로) × 두께(세로), 세로 벽은 90도 돌린 것. 두께 ≈ 길이 × 243/409
+        public const float WallLength = 1.8f;
+        public const float WallThickness = 1.07f;
 
         // 이동속도 스탯 → 실제 이동(월드 단위/초) 배율. 스탯 숫자(고블린 10 · 전사 8 …)는 그대로 두고
         // 화면에서 움직이는 빠르기만 바꾼다. 2026-11-27: 1.0 → 0.5 (절반)

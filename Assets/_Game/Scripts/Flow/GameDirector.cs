@@ -241,12 +241,20 @@ namespace ManagerOfDungeon
                     _merchantWindow.Close();
                 else if (_placingMonsters)
                     CancelMonsterPlacement();
+                else if (_placement == PlacementMode.Trap)
+                {
+                    CancelSpikePlacement();     // 함정 · 지형 설치 취소 (2026-12-09)
+                    SetStatus("설치를 취소했습니다.");
+                    Refresh();
+                }
                 else if (_merchantShop != null && _merchantShop.IsOpen)
                     _merchantShop.HandleEscape();   // 확인 상자가 떠 있으면 그것만 닫는다(아니면 수레 고르기로)
                 else if (_merchantArrival != null && _merchantArrival.IsOpen)
                     _merchantArrival.Close();       // 던전으로 돌아가기
                 else if (_mail != null && _mail.IsOpen)
                     _mail.Close();
+                else if (_designScene && !_paused && !_popupOpen && _phase == GamePhase.Daily)
+                    OnDesignExit();                 // 설계 씬: ESC = '이전' (생활 씬으로, 2026-12-09)
                 else
                     TogglePause();
             }
@@ -267,6 +275,7 @@ namespace ManagerOfDungeon
                     TickDaily(dt);
                     if (_phase == GamePhase.Daily && !_goingToBattle)
                     {
+                        UpdatePlacementGhost();
                         HandleClick();
                         if (_designScene)
                             HandleMonsterDrag();
@@ -811,6 +820,27 @@ namespace ManagerOfDungeon
             GameMusic.PlayDungeon();
             _hud.ShowResult(_lastReport);
             Refresh();
+            StartCoroutine(AutoConfirmResult(++_resultToken));
+        }
+
+        /// <summary>방어 성공 · 실패 화면을 이만큼 보여 준 뒤 자동으로 넘어간다 (2026-12-09). 버튼을 누르면 바로 넘어간다.</summary>
+        const float ResultAutoConfirmSeconds = 5f;
+        int _resultToken;
+
+        System.Collections.IEnumerator AutoConfirmResult(int token)
+        {
+            float left = ResultAutoConfirmSeconds;
+            while (left > 0f)
+            {
+                if (token != _resultToken || _phase != GamePhase.BattleResult)
+                    yield break;   // 이미 눌러서 넘어갔다
+                if (!_paused)
+                    left -= Time.unscaledDeltaTime;   // 결과 화면은 시간이 멈춰 있어도 센다 · 일시정지 중에는 멈춘다
+                yield return null;
+            }
+
+            if (token == _resultToken && _phase == GamePhase.BattleResult)
+                ConfirmResult();
         }
 
         public void ConfirmResult()
@@ -1032,8 +1062,17 @@ namespace ManagerOfDungeon
             world.z = 0f;
 
             // 몬스터 배치는 설계 씬의 '배치'에서만 (우클릭 배치는 쓰지 않는다)
+            // 함정 · 지형 설치 중 우클릭 = 설치 취소 (2026-12-09)
             if (right)
+            {
+                if (_placement == PlacementMode.Trap)
+                {
+                    CancelSpikePlacement();
+                    SetStatus("설치를 취소했습니다.");
+                    Refresh();
+                }
                 return;
+            }
 
 
             if (_placement == PlacementMode.Trap)
@@ -1103,24 +1142,93 @@ namespace ManagerOfDungeon
             ClearSelection();
         }
 
+        // 설치 미리보기: 벽은 길 검사(A*)가 있어 마우스가 조금 움직였을 때만 다시 검사한다
+        Vector3 _ghostCheckedAt = new Vector3(float.MaxValue, 0f, 0f);
+        string _ghostCheckedKind = string.Empty;
+        bool _ghostWallOk;
+        /// <summary>벽 설치 방향 (2026-12-09): R 키 · 마우스 휠로 가로 ↔ 세로. 다음 벽 설치 때도 기억한다.</summary>
+        bool _wallVertical;
+        bool _ghostCheckedVertical;
+
+        /// <summary>
+        /// 함정 · 지형 설치 모드에서 마우스 자리에 반투명 그림을 띄운다 (2026-12-09).
+        /// 클릭했을 때와 같은 검사(테두리 안으로 붙이기 · 겹침 · 벽 길 검사)로 초록 / 빨강을 정한다.
+        /// </summary>
+        void UpdatePlacementGhost()
+        {
+            if (_combat == null || _placement != PlacementMode.Trap)
+                return;
+
+            var mouse = Mouse.current;
+            var cam = Camera.main;
+            if (mouse == null || cam == null
+                || (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()))
+            {
+                _combat.HidePlacementGhost();   // 메뉴 · 버튼 위에서는 숨긴다
+                return;
+            }
+
+            Vector2 screen = mouse.position.ReadValue();
+            Vector3 world = cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 10f));
+            world.z = 0f;
+
+            bool wall = _placingTrapId == GameDefs.Wall;
+            if (wall && WallRotatePressed(mouse))
+            {
+                _wallVertical = !_wallVertical;
+                SetStatus(_wallVertical ? "세로 벽 (R · 마우스 휠: 방향 바꾸기)" : "가로 벽 (R · 마우스 휠: 방향 바꾸기)");
+            }
+
+            bool vertical = wall && _wallVertical;
+            bool ok = _combat.CanPlaceTrap(_state, _placingTrapId, vertical, world, out var placed, out _);
+            if (ok && wall)
+            {
+                if (_ghostCheckedKind != _placingTrapId || _ghostCheckedVertical != vertical
+                    || (placed - _ghostCheckedAt).sqrMagnitude > 0.05f * 0.05f)
+                {
+                    _ghostWallOk = _combat.CanPlaceWall(placed, vertical, out _);
+                    _ghostCheckedAt = placed;
+                    _ghostCheckedKind = _placingTrapId;
+                    _ghostCheckedVertical = vertical;
+                }
+                ok = _ghostWallOk;
+            }
+            else
+            {
+                _ghostCheckedKind = string.Empty;
+            }
+
+            _combat.ShowPlacementGhost(_placingTrapId, placed, ok, vertical);
+        }
+
+        /// <summary>벽 방향 바꾸기 입력: R 키 또는 마우스 휠 한 칸.</summary>
+        bool WallRotatePressed(Mouse mouse)
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.rKey.wasPressedThisFrame && !IsTypingInUi())
+                return true;
+            return mouse != null && Mathf.Abs(mouse.scroll.ReadValue().y) > 0.01f;
+        }
+
         void PlaceTrapAt(Vector3 world)
         {
             // 방 안 어디든 설치 가능: 벽(테두리) 밖으로 나가지 않게 안쪽으로 붙이고, 다른 함정과 겹치면 거절
-            if (!_combat.CanPlaceTrap(_state, _placingTrapId, world, out var placed, out var overlap))
+            bool vertical = _placingTrapId == GameDefs.Wall && _wallVertical;
+            if (!_combat.CanPlaceTrap(_state, _placingTrapId, vertical, world, out var placed, out var overlap))
             {
                 SetStatus(overlap);   // 설치 모드는 유지: 다른 자리를 고르면 된다
                 return;
             }
             world = placed;
 
-            if (_placingTrapId == GameDefs.Wall && !_combat.CanPlaceWall(world, out var blocked))
+            if (_placingTrapId == GameDefs.Wall && !_combat.CanPlaceWall(world, vertical, out var blocked))
             {
                 SetStatus(blocked);   // 설치 모드는 유지: 다른 자리를 고르면 된다
                 return;
             }
 
             var v = _combat.WorldToViewport(world);
-            bool bought = TrapService.TryBuy(_state, _placingTrapId, v.x, v.y, out var message);
+            bool bought = TrapService.TryBuy(_state, _placingTrapId, v.x, v.y, vertical, out var message);
             CancelSpikePlacement();
             RebuildRoom();
             SetStatus(message);
@@ -2067,14 +2175,20 @@ namespace ManagerOfDungeon
             _placingTrapId = trapId;
             _placement = PlacementMode.Trap;
             _combat.SetTrapZoneHighlight(true);
-            SetStatus($"방 안 원하는 곳에 {Josa.Eul(def.DisplayName)} 설치하세요. ({def.BuyPrice}솔) · {def.Summary}");
+            string rotateHint = trapId == GameDefs.Wall
+                ? (_wallVertical ? " · 지금 세로 벽 (R · 마우스 휠: 가로로)" : " · 지금 가로 벽 (R · 마우스 휠: 세로로)")
+                : string.Empty;
+            SetStatus($"방 안 원하는 곳에 {Josa.Eul(def.DisplayName)} 설치하세요. ({def.BuyPrice}솔) · {def.Summary}{rotateHint}");
         }
 
         public void CancelSpikePlacement()
         {
             _placement = PlacementMode.None;
             if (_combat != null)
+            {
                 _combat.SetTrapZoneHighlight(false);
+                _combat.HidePlacementGhost();
+            }
         }
 
         /// <summary>

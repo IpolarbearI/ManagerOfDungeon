@@ -50,7 +50,13 @@ namespace ManagerOfDungeon
             system.Append("이름: ").AppendLine(profile.Name);
             system.Append("종족: ").AppendLine(profile.Species);
             system.Append("말투·성격: ").AppendLine(PersonaFor(profile));
-            system.Append("마왕과의 사이: ").AppendLine(ClosenessFor(level));
+            // 유대감 단계 (2026-12-09): 분위기 설명이 아니라 호칭 · 말끝 · 대화 태도 규칙 + 예시 한 줄로 준다
+            // (작은 모델은 설명보다 예시를 따른다). 존댓말은 모든 단계에서 지킨다.
+            var stage = BondTone.StageFor(level);
+            system.Append("마왕과의 사이: ").AppendLine(BondTone.Relation(stage));
+            system.Append("이 단계 말투 규칙: ").AppendLine(BondTone.Rules(stage));
+            system.Append("이 단계 말투 예: ").AppendLine(BondTone.Example(stage));
+            system.AppendLine("(종족 말투를 바탕으로 하되, 위 단계 규칙이 대사에 분명히 드러나게 한다.)");
 
             var user = new StringBuilder(512);
             user.Append("대화 종류: ").AppendLine(KindLabel(request.Kind));
@@ -58,6 +64,15 @@ namespace ManagerOfDungeon
             user.Append("주제: ").AppendLine(topicTitle);
             if (!string.IsNullOrEmpty(request.PlayerChoice))
                 user.Append("마왕이 고른 대답: ").AppendLine(request.PlayerChoice);
+
+            // 지난 대화 이후 유대감이 올랐으면 이번 대화에서 한 번 표현한다 (2026-12-09)
+            if (request.Bond != null && request.Bond.LeveledUpSinceTalk)
+            {
+                user.AppendLine("[최근 변화]");
+                user.AppendLine("- 요즘 마왕님과 전보다 가까워졌다고 느낀다. 이번 대화에서 그 마음을 한 번 자연스럽게 말한다.");
+                if (request.Bond.StrategyUnlockedSinceTalk)
+                    user.AppendLine("- 마왕님을 위해 다음 전투에서 동료들과 더 잘 싸워 보고 싶은 각오가 생겼다. 한 번 짧게 말한다(전략 이름 · 숫자는 말하지 않는다).");
+            }
 
             user.AppendLine("[최근 기억]");
             if (memories != null && memories.Count > 0)
@@ -131,13 +146,132 @@ namespace ManagerOfDungeon
             return persona;
         }
 
-        static string ClosenessFor(int level)
+    }
+
+    /// <summary>
+    /// 유대감 단계별 말투 (2026-12-09). 존댓말은 끝까지 유지하고, 호칭 · 말끝 · 대화 태도로 차이를 낸다.
+    /// 경계 Lv.1 / 익숙 Lv.2~3 / 친근 Lv.4~5 / 신뢰 Lv.6~7 / 가족 Lv.8~10. 화면에는 단계를 표시하지 않는다.
+    /// LLM 프롬프트(규칙 + 예시)와 준비 대사(첫 인사 · 레벨업 후 한마디)에 함께 쓴다.
+    /// </summary>
+    public static class BondTone
+    {
+        public enum Stage { Wary, Familiar, Friendly, Trusting, Family }
+
+        public static Stage StageFor(int level)
         {
-            if (level <= 2)
-                return "아직 조금 어색하고 조심스럽다.";
-            if (level <= 5)
-                return "꽤 편해져서 속마음을 조금씩 말한다.";
-            return "아주 가깝다. 마왕님을 깊이 믿고 편하게 이야기한다.";
+            if (level <= 1) return Stage.Wary;
+            if (level <= 3) return Stage.Familiar;
+            if (level <= 5) return Stage.Friendly;
+            if (level <= 7) return Stage.Trusting;
+            return Stage.Family;
+        }
+
+        public static string Relation(Stage stage)
+        {
+            switch (stage)
+            {
+                case Stage.Wary: return "만난 지 얼마 안 돼 어색하고 긴장해 있다.";
+                case Stage.Familiar: return "조금 익숙해져서 편하게 말을 걸기 시작했다.";
+                case Stage.Friendly: return "꽤 친해져서 장난도 치는 사이다.";
+                case Stage.Trusting: return "마왕님을 깊이 믿고 속마음을 털어놓는 사이다.";
+                default: return "마왕님을 가족처럼 여긴다.";
+            }
+        }
+
+        public static string Rules(Stage stage)
+        {
+            switch (stage)
+            {
+                case Stage.Wary:
+                    return "딱딱한 '~습니다 / ~습니까' 체만 쓴다. '저…', '그…'처럼 머뭇거린다. 짧게 대답만 하고 마왕님에게 먼저 질문하지 않는다.";
+                case Stage.Familiar:
+                    return "부드러운 '~요' 존댓말. 자기 하루 이야기를 한 가지 꺼낸다. 장난은 아직 치지 않는다.";
+                case Stage.Friendly:
+                    return "밝은 '~요' 존댓말. '마왕님~'처럼 말끝을 늘이거나 '헤헤', '와!' 같은 감탄을 섞는다. 마왕님에게 먼저 질문을 하나 하고 가벼운 장난을 친다.";
+                case Stage.Trusting:
+                    return "차분하고 다정한 '~요' 존댓말. 속마음이나 약한 모습을 솔직하게 털어놓고 마왕님을 걱정해 준다. [최근 기억]이 있으면 그중 하나를 꼭 떠올린다.";
+                default:
+                    return "다정한 '~요' 존댓말(반말은 쓰지 않는다). 마왕님을 '우리 마왕님'이라고 한 번 이상 부른다. 함께 지낸 날을 돌아보고 앞으로도 곁에 있겠다고 말한다. [최근 기억]이 있으면 그중 하나를 꼭 떠올린다.";
+            }
+        }
+
+        public static string Example(Stage stage)
+        {
+            switch (stage)
+            {
+                case Stage.Wary: return "\"저… 별일 없었습니다, 마왕님.\"";
+                case Stage.Familiar: return "\"마왕님, 오늘은 함정 옆에서 낮잠을 잤어요.\"";
+                case Stage.Friendly: return "\"마왕님~ 오늘 저 좀 멋있지 않았어요? 헤헤.\"";
+                case Stage.Trusting: return "\"마왕님도 요즘 힘드시죠? 제가 더 버틸게요.\"";
+                default: return "\"우리 마왕님 옆이면 어디든 괜찮아요.\"";
+            }
+        }
+
+        enum Voice { Goblin, Orc, Werewolf }
+
+        static Voice VoiceFor(string species)
+        {
+            species = species ?? string.Empty;
+            if (species.Contains("오크")) return Voice.Orc;
+            if (species.Contains("웨어울프")) return Voice.Werewolf;
+            return Voice.Goblin;
+        }
+
+        /// <summary>준비 대사 첫 줄: 단계별 첫 인사 (LLM이 꺼져 있거나 실패해도 단계 차이가 보이게).</summary>
+        public static string Opener(Stage stage, string species)
+        {
+            switch (VoiceFor(species))
+            {
+                case Voice.Orc:
+                    switch (stage)
+                    {
+                        case Stage.Wary: return "…마왕님. 할 말이… 있습니다.";
+                        case Stage.Familiar: return "마왕님. 잠깐 얘기해도 됩니까.";
+                        case Stage.Friendly: return "마왕님! 마침 찾고 있었습니다. 하하.";
+                        case Stage.Trusting: return "마왕님. 오늘도 제 얘기, 들어 주시겠습니까.";
+                        default: return "우리 마왕님. 기다리고 있었습니다.";
+                    }
+                case Voice.Werewolf:
+                    switch (stage)
+                    {
+                        case Stage.Wary: return "어… 마왕님. 잠시 말씀드려도 되겠습니까.";
+                        case Stage.Familiar: return "마왕님, 잠깐 얘기해요!";
+                        case Stage.Friendly: return "마왕님~ 오늘도 제가 제일 먼저 왔죠? 헤헤.";
+                        case Stage.Trusting: return "마왕님, 오늘은 좀 진지한 얘기 해도 돼요?";
+                        default: return "우리 마왕님! 오늘도 같이 있어서 좋아요.";
+                    }
+                default:
+                    switch (stage)
+                    {
+                        case Stage.Wary: return "저… 마왕님, 말씀드려도 될까요…?";
+                        case Stage.Familiar: return "마왕님, 잠깐 얘기해도 돼요?";
+                        case Stage.Friendly: return "마왕님~ 저 왔어요! 헤헤.";
+                        case Stage.Trusting: return "마왕님, 오늘도 제 얘기 들어 주실 거죠?";
+                        default: return "우리 마왕님, 기다리고 있었어요.";
+                    }
+            }
+        }
+
+        /// <summary>준비 대사: 지난 대화 이후 유대감이 올랐을 때 끝에 붙이는 한마디.</summary>
+        public static string CloserLine(string species)
+        {
+            switch (VoiceFor(species))
+            {
+                case Voice.Orc: return "…요즘 마왕님 곁이 편합니다.";
+                case Voice.Werewolf: return "요즘 마왕님이랑 손발이 척척 맞는 것 같아요!";
+                default: return "요즘 마왕님이랑 더 가까워진 것 같아요.";
+            }
+        }
+
+        /// <summary>준비 대사: 새 전투 전략이 열렸을 때의 각오 (전략 이름은 말하지 않는다).</summary>
+        public static string ResolveLine(string species)
+        {
+            switch (VoiceFor(species))
+            {
+                case Voice.Orc: return "다음 싸움에선 동료들을 더 잘 지키겠습니다.";
+                case Voice.Werewolf: return "다음 사냥… 아니 전투에선 동료들이랑 더 멋지게 싸울게요!";
+                default: return "다음 전투에선 동료들이랑 더 잘 싸워 볼게요.";
+            }
         }
     }
 }

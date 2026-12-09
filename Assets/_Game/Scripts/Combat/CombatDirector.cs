@@ -198,12 +198,21 @@ namespace ManagerOfDungeon
                 && worldPoint.y <= _trapMax.y;
         }
 
-        /// <summary>함정 · 지형 판정 정사각형의 반 변 길이(월드 단위). 겹침 · 테두리 계산에 쓴다.</summary>
+        /// <summary>함정 · 지형 판정 사각형의 반 크기(가로, 세로). 벽은 방향에 따라 직사각형 (2026-12-09).</summary>
+        public static Vector2 TrapHalfExtents(string trapId, bool vertical)
+        {
+            if (trapId == GameDefs.Wall)
+                return NavGrid.WallExtents(vertical) * 0.5f;
+            float half = TrapHalfSize(trapId);
+            return new Vector2(half, half);
+        }
+
+        /// <summary>함정 · 지형 판정 정사각형의 반 변 길이(월드 단위). 벽은 긴 쪽 기준.</summary>
         public static float TrapHalfSize(string trapId)
         {
             switch (trapId)
             {
-                case GameDefs.Wall: return CombatRanges.WallSize * 0.5f;
+                case GameDefs.Wall: return CombatRanges.WallLength * 0.5f;
                 case GameDefs.Sticky: return CombatRanges.StickyRadius;
                 case GameDefs.SpiritTrap: return CombatRanges.SpiritRadius;
                 case GameDefs.Mine: return CombatRanges.MineRadius;
@@ -217,14 +226,20 @@ namespace ManagerOfDungeon
         /// </summary>
         public bool CanPlaceTrap(GameState state, string trapId, Vector3 world, out Vector3 placed, out string reason)
         {
+            return CanPlaceTrap(state, trapId, false, world, out placed, out reason);
+        }
+
+        /// <summary>vertical: 세로 벽으로 검사 (벽 말고는 무시).</summary>
+        public bool CanPlaceTrap(GameState state, string trapId, bool vertical, Vector3 world, out Vector3 placed, out string reason)
+        {
             reason = string.Empty;
             var cam = Camera.main;
             var floor = LivingScene.FloorArea(cam);
-            float half = TrapHalfSize(trapId);
+            Vector2 half = TrapHalfExtents(trapId, vertical);
 
             placed = world;
-            placed.x = floor.width > half * 2f ? Mathf.Clamp(world.x, floor.xMin + half, floor.xMax - half) : floor.center.x;
-            placed.y = floor.height > half * 2f ? Mathf.Clamp(world.y, floor.yMin + half, floor.yMax - half) : floor.center.y;
+            placed.x = floor.width > half.x * 2f ? Mathf.Clamp(world.x, floor.xMin + half.x, floor.xMax - half.x) : floor.center.x;
+            placed.y = floor.height > half.y * 2f ? Mathf.Clamp(world.y, floor.yMin + half.y, floor.yMax - half.y) : floor.center.y;
             placed.z = 0f;
 
             if (state == null)
@@ -237,8 +252,9 @@ namespace ManagerOfDungeon
                 if (other == null || state.RoomOf(other) != state.activeRoom)
                     continue;   // 다른 방의 함정은 상관없다
                 Vector3 at = Viewport(cam, other.posX, other.posY);
-                float reach = half + TrapHalfSize(other.trapId) - touch;
-                if (Mathf.Abs(at.x - placed.x) < reach && Mathf.Abs(at.y - placed.y) < reach)
+                Vector2 otherHalf = TrapHalfExtents(other.trapId, other.vertical);
+                if (Mathf.Abs(at.x - placed.x) < half.x + otherHalf.x - touch
+                    && Mathf.Abs(at.y - placed.y) < half.y + otherHalf.y - touch)
                 {
                     var def = GameDefs.GetTrap(other.trapId);
                     reason = $"{(def != null ? def.DisplayName : "다른 함정")}과(와) 겹쳐서 설치할 수 없습니다.";
@@ -249,8 +265,111 @@ namespace ManagerOfDungeon
             return true;
         }
 
+        // ───────────── 설치 미리보기 (2026-12-09) ─────────────
+        // 함정 · 지형을 고른 뒤 마우스를 따라다니는 반투명 그림 + 판정 영역 네모.
+        // 놓을 수 있으면 초록, 없으면 빨강 (판정은 GameDirector가 클릭과 같은 검사로 정한다).
+
+        GameObject _ghost;
+        string _ghostKind;
+        bool _ghostVertical;
+        SpriteRenderer[] _ghostArt;
+        SpriteRenderer _ghostArea;
+        static Sprite _whiteSquare;
+
+        const int GhostSortingOrder = 60;
+        static readonly Color GhostOk = new Color(1f, 1f, 1f, 0.62f);
+        static readonly Color GhostBad = new Color(1f, 0.42f, 0.42f, 0.62f);
+        static readonly Color GhostAreaOk = new Color(0.45f, 1f, 0.55f, 0.24f);
+        static readonly Color GhostAreaBad = new Color(1f, 0.3f, 0.3f, 0.28f);
+
+        public void ShowPlacementGhost(string trapId, Vector3 world, bool canPlace, bool vertical = false)
+        {
+            vertical = vertical && trapId == GameDefs.Wall;
+            if (_ghost == null || _ghostKind != trapId || _ghostVertical != vertical)
+                BuildPlacementGhost(trapId, vertical);
+            if (_ghost == null)
+                return;
+
+            _ghost.SetActive(true);
+            _ghost.transform.position = new Vector3(world.x, world.y, 0f);
+            var tint = canPlace ? GhostOk : GhostBad;
+            for (int i = 0; i < _ghostArt.Length; i++)
+            {
+                if (_ghostArt[i] != null)
+                    _ghostArt[i].color = tint;
+            }
+            if (_ghostArea != null)
+                _ghostArea.color = canPlace ? GhostAreaOk : GhostAreaBad;
+        }
+
+        public void HidePlacementGhost()
+        {
+            if (_ghost != null)
+                _ghost.SetActive(false);
+        }
+
+        void BuildPlacementGhost(string trapId, bool vertical)
+        {
+            if (_ghost != null)
+                Destroy(_ghost);
+            EnsureRoots();
+            _ghostKind = trapId;
+            _ghostVertical = vertical;
+            _ghost = new GameObject("PlacementGhost");
+            _ghost.transform.SetParent(_trapRoot, false);
+
+            // 판정 영역 (실제 겹침 판정과 같은 사각형, 벽은 방향에 따라 직사각형)
+            Vector2 size = TrapHalfExtents(trapId, vertical) * 2f;
+            var area = new GameObject("Area");
+            area.transform.SetParent(_ghost.transform, false);
+            area.transform.localScale = new Vector3(size.x, size.y, 1f);
+            _ghostArea = area.AddComponent<SpriteRenderer>();
+            _ghostArea.sprite = WhiteSquare();
+            _ghostArea.sortingOrder = GhostSortingOrder;
+
+            // 그림: 실제 함정과 같은 설정을 쓰고, 동작(Update · 판정)은 끈다
+            var art = new GameObject("Art");
+            art.transform.SetParent(_ghost.transform, false);
+            switch (trapId)
+            {
+                case GameDefs.Wall:
+                    var wall = art.AddComponent<WallBlock>();
+                    wall.Setup(Vector3.zero, string.Empty, vertical);
+                    wall.enabled = false;
+                    break;
+                case GameDefs.SpikeFloor:
+                    var spike = art.AddComponent<SpikeFloor>();
+                    spike.Setup(Vector3.zero);
+                    spike.enabled = false;
+                    break;
+                default:
+                    var trap = art.AddComponent<BetaTrap>();
+                    trap.Setup(trapId, Vector3.zero, string.Empty, false);
+                    trap.enabled = false;
+                    break;
+            }
+            art.transform.localPosition = Vector3.zero;   // Setup이 월드 위치를 정하므로 부모 기준으로 되돌린다
+
+            _ghostArt = art.GetComponentsInChildren<SpriteRenderer>(true);
+            for (int i = 0; i < _ghostArt.Length; i++)
+                _ghostArt[i].sortingOrder = GhostSortingOrder + 1;
+            _ghost.SetActive(false);
+        }
+
+        static Sprite WhiteSquare()
+        {
+            if (_whiteSquare == null)
+            {
+                var tex = Texture2D.whiteTexture;
+                _whiteSquare = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f), tex.width);
+            }
+            return _whiteSquare;
+        }
+
         public void SetTrapZoneHighlight(bool placing)
         {
+            if (!placing)
+                HidePlacementGhost();
             // 설치 가능 구역 = 바닥 전체라 따로 칠하지 않는다
             if (_trapZone != null)
                 _trapZone.enabled = false;
@@ -442,7 +561,7 @@ namespace ManagerOfDungeon
                         PlaceSpike(at, trap.id, trap.used);
                         break;
                     case GameDefs.Wall:
-                        PlaceWall(at, trap.id);
+                        PlaceWall(at, trap.id, trap.vertical);
                         break;
                     case GameDefs.SpiritTrap:
                     case GameDefs.Mine:
@@ -807,11 +926,16 @@ namespace ManagerOfDungeon
         /// </summary>
         public bool CanPlaceWall(Vector3 world, out string reason)
         {
+            return CanPlaceWall(world, false, out reason);
+        }
+
+        public bool CanPlaceWall(Vector3 world, bool vertical, out string reason)
+        {
             reason = string.Empty;
             if (_nav == null)
                 ResetNav(Camera.main);
 
-            var rect = NavGrid.WallRect(world, CombatRanges.WallSize);
+            var rect = NavGrid.WallRect(world, vertical);
             for (int i = 0; i < _units.Count; i++)
             {
                 var u = _units[i];
@@ -932,13 +1056,13 @@ namespace ManagerOfDungeon
             _betaTraps.Add(trap);
         }
 
-        void PlaceWall(Vector3 worldPoint, string trapId)
+        void PlaceWall(Vector3 worldPoint, string trapId, bool vertical)
         {
             EnsureRoots();
             var go = new GameObject("Trap_wall");
             go.transform.SetParent(_trapRoot, false);
             var wall = go.AddComponent<WallBlock>();
-            wall.Setup(worldPoint, trapId);
+            wall.Setup(worldPoint, trapId, vertical);
             _walls.Add(wall);
             if (_nav != null)
                 _nav.AddWall(wall.Bounds);

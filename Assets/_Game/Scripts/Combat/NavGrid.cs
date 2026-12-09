@@ -53,6 +53,21 @@ namespace ManagerOfDungeon
             return new Rect(center.x - size * 0.5f, center.y - size * 0.5f, size, size);
         }
 
+        /// <summary>가로 · 세로 벽의 판정 사각형 (2026-12-09).</summary>
+        public static Rect WallRect(Vector2 center, bool vertical)
+        {
+            Vector2 size = WallExtents(vertical);
+            return new Rect(center.x - size.x * 0.5f, center.y - size.y * 0.5f, size.x, size.y);
+        }
+
+        /// <summary>벽 크기 (가로 폭, 세로 높이).</summary>
+        public static Vector2 WallExtents(bool vertical)
+        {
+            return vertical
+                ? new Vector2(CombatRanges.WallThickness, CombatRanges.WallLength)
+                : new Vector2(CombatRanges.WallLength, CombatRanges.WallThickness);
+        }
+
         // ───────── 충돌 ─────────
 
         public bool InsideWall(Vector2 point, float radius)

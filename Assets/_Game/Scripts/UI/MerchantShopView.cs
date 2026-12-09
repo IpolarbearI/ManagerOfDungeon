@@ -84,6 +84,8 @@ namespace ManagerOfDungeon
         int _rowCount;
         // 장비 구매 쪽
         int _pickStock = -1;
+        int _foodPage;   // 음식 칸 12개 중 한 번에 10개(2줄)씩 보인다 (2026-12-09)
+        const int FoodPerPage = 10;
 
         // 확인 상자 · 알림
         GameObject _confirm;
@@ -486,8 +488,38 @@ namespace ManagerOfDungeon
         sealed class Stack
         {
             public string Id;
-            public EquipmentDef Def;
+            public string Name;
+            public string Summary;
+            public bool IsFood;
+            public int SortKey;
             public int Count;
+        }
+
+        static string StockName(MerchantSlot stock)
+        {
+            if (stock == null)
+                return string.Empty;
+            if (stock.category == MerchantService.CatFood)
+            {
+                var food = FoodCatalog.Get(stock.itemId);
+                return food != null ? food.DisplayName : stock.itemId;
+            }
+            var def = GameDefs.GetEquipment(stock.itemId);
+            return def != null ? def.DisplayName : stock.itemId;
+        }
+
+        static Sprite StockIcon(MerchantSlot stock)
+        {
+            if (stock == null)
+                return null;
+            return stock.category == MerchantService.CatFood ? FoodCatalog.Icon(stock.itemId) : ItemDatabase.Icon(stock.itemId);
+        }
+
+        int UnitBuyback(Stack stack)
+        {
+            if (stack == null)
+                return 0;
+            return stack.IsFood ? MerchantService.FoodBuyback(stack.Id) : MerchantService.ItemBuyback(stack.Id);
         }
 
         List<Stack> InventoryStacks()
@@ -501,14 +533,30 @@ namespace ManagerOfDungeon
                     continue;
                 if (!map.TryGetValue(id, out var stack))
                 {
-                    stack = new Stack { Id = id, Def = def };
+                    stack = new Stack { Id = id, Name = def.DisplayName, Summary = def.Summary, SortKey = def.SpecNo };
                     map[id] = stack;
                 }
                 stack.Count++;
             }
 
             var list = new List<Stack>(map.Values);
-            list.Sort((a, b) => a.Def.SpecNo.CompareTo(b.Def.SpecNo));
+            list.Sort((a, b) => a.SortKey.CompareTo(b.SortKey));
+
+            // 음식은 장비 다음에 (번호 순) — 2026-12-09
+            if (_state.foods != null)
+            {
+                var foods = new List<Stack>();
+                for (int i = 0; i < _state.foods.Count; i++)
+                {
+                    var held = _state.foods[i];
+                    var food = held != null && held.count > 0 ? FoodCatalog.Get(held.id) : null;
+                    if (food == null)
+                        continue;
+                    foods.Add(new Stack { Id = food.Id, Name = food.DisplayName, Summary = "음식 · " + food.TasteSummary, IsFood = true, SortKey = food.No, Count = held.count });
+                }
+                foods.Sort((a, b) => a.SortKey.CompareTo(b.SortKey));
+                list.AddRange(foods);
+            }
             return list;
         }
 
@@ -516,7 +564,7 @@ namespace ManagerOfDungeon
         {
             Piece(_pageRoot, "Background", PackAssets.ShopListBackground, 0f, 0f, FrameW, FrameH);
             var title = Label(_pageRoot, "Title", _bold, 30, Ink, TextAnchor.MiddleLeft, 270f, 330f, 1300f, 38f);
-            title.text = "장비 판매 (보관함)";
+            title.text = "장비 · 음식 판매 (보관함)";
             HitArea(_pageRoot, "Close", 1866f, 322f, 56f, 56f, () => Go(Page.EquipBuy));
             Headers("이름", "효과", "보유", "매입가");
 
@@ -544,17 +592,17 @@ namespace ManagerOfDungeon
                         _pickItem = id;
                         BuildPage();
                     },
-                    s.Def.DisplayName,
-                    s.Def.Summary,
+                    s.Name,
+                    s.Summary,
                     $"X{s.Count}",
-                    $"{MerchantService.ItemBuyback(id)} 솔");
+                    $"{UnitBuyback(s)} 솔");
                 // 이름 · 효과 칸은 길면 줄여서 칸 안에
                 Fit(cells[0], 14);
                 Fit(cells[1], 13);
             }
 
             if (stacks.Count == 0)
-                EmptyLine("보관함에 팔 장비가 없습니다. (몬스터가 착용한 장비는 먼저 벗겨야 합니다)");
+                EmptyLine("보관함에 팔 장비 · 음식이 없습니다. (몬스터가 착용한 장비는 먼저 벗겨야 합니다)");
             Scrollbar();
 
             // 수량 ◀ n ▶
@@ -571,30 +619,38 @@ namespace ManagerOfDungeon
             MakeButton(minus.gameObject, () => { if (hasPick && _quantity > 1) { _quantity--; BuildPage(); } });
             MakeButton(plus.gameObject, () => { if (hasPick && _quantity < max) { _quantity++; BuildPage(); } });
 
-            int unit = hasPick ? MerchantService.ItemBuyback(picked.Id) : 0;
+            int unit = hasPick ? UnitBuyback(picked) : 0;
             int sum = unit * _quantity;
             var total = Label(_pageRoot, "Total", _bold, 26, Ink, TextAnchor.MiddleRight, 670f, 985f, 370f, 38f);
-            total.text = hasPick ? $"매입 합계 {sum}솔" : "팔 장비를 고르세요";
+            total.text = hasPick ? $"매입 합계 {sum}솔" : "팔 물건을 고르세요";
 
             ActionButton("판매", hasPick, () =>
             {
                 if (!hasPick)
                 {
-                    ShowToast("팔 장비를 먼저 고르세요.", true);
+                    ShowToast("팔 물건을 먼저 고르세요.", true);
                     return;
                 }
                 string id = picked.Id;
-                string name = picked.Def.DisplayName;
+                string name = picked.Name;
+                bool sellFood = picked.IsFood;
                 int count = _quantity;
                 AskConfirm("판매 확인", $"{name} {count}개를 {sum}솔에 판매할까요?", $"개당 {unit}솔", () =>
                 {
                     int sold = 0;
-                    for (int i = 0; i < count; i++)
+                    if (sellFood)
                     {
-                        int index = _state.inventory.IndexOf(id);
-                        if (index < 0 || !MerchantService.SellItem(_state, index, out _))
-                            break;
-                        sold++;
+                        sold = MerchantService.SellFood(_state, id, count, out _);
+                    }
+                    else
+                    {
+                        for (int i = 0; i < count; i++)
+                        {
+                            int index = _state.inventory.IndexOf(id);
+                            if (index < 0 || !MerchantService.SellItem(_state, index, out _))
+                                break;
+                            sold++;
+                        }
                     }
 
                     if (sold > 0)
@@ -626,16 +682,41 @@ namespace ManagerOfDungeon
 
             BuildShelf(0, weapons);
             BuildShelf(1, armors);
-            // 음식 칸(3 · 4줄). 음식 정의가 없어 지금은 비어 있다.
-            var food1 = foods.GetRange(0, Mathf.Min(5, foods.Count));
-            var food2 = foods.Count > 5 ? foods.GetRange(5, Mathf.Min(5, foods.Count - 5)) : new List<int>();
+            // 음식 칸(3 · 4줄, 한 번에 10개). 12종이면 ◀ 1/2 ▶ 로 넘긴다 (2026-12-09, 음식시스템 v1.2)
+            int foodPages = Mathf.Max(1, (foods.Count + FoodPerPage - 1) / FoodPerPage);
+            _foodPage = Mathf.Clamp(_foodPage, 0, foodPages - 1);
+            int foodStart = _foodPage * FoodPerPage;
+            int pageCount = Mathf.Clamp(foods.Count - foodStart, 0, FoodPerPage);
+            var food1 = foods.GetRange(foodStart, Mathf.Min(5, pageCount));
+            var food2 = pageCount > 5 ? foods.GetRange(foodStart + 5, pageCount - 5) : new List<int>();
             BuildShelf(2, food1);
             BuildShelf(3, food2);
             if (foods.Count == 0)
             {
                 var note = Label(_pageRoot, "FoodNote", _bold, 22, Muted, TextAnchor.MiddleLeft, 526f, 1000f, 700f, 32f);
-                note.text = "음식은 아직 들여오지 않았습니다.";
+                note.text = "오늘은 음식을 들여오지 않았습니다.";
                 AddShadow(note);
+            }
+            else
+            {
+                var held = Label(_pageRoot, "FoodHeld", _bold, 22, FoodService.FreeSpace(_state) > 0 ? Muted : Warn, TextAnchor.MiddleLeft, 526f, 816f, 360f, 36f);
+                held.text = $"음식 보관 {FoodService.TotalCount(_state)}/{FoodService.MaxFoodHeld}";
+                AddShadow(held);
+            }
+
+            if (foodPages > 1)
+            {
+                var prev = Label(_pageRoot, "FoodPrev", _bold, 26, _foodPage > 0 ? Ink : Muted, TextAnchor.MiddleCenter, 1047f, 814f, 44f, 40f);
+                prev.text = "◀";
+                AddShadow(prev);
+                var page = Label(_pageRoot, "FoodPage", _bold, 22, Ink, TextAnchor.MiddleCenter, 1091f, 816f, 140f, 36f);
+                page.text = $"음식 {_foodPage + 1}/{foodPages}";
+                AddShadow(page);
+                var next = Label(_pageRoot, "FoodNext", _bold, 26, _foodPage < foodPages - 1 ? Ink : Muted, TextAnchor.MiddleCenter, 1231f, 814f, 44f, 40f);
+                next.text = "▶";
+                AddShadow(next);
+                MakeButton(prev.gameObject, () => { if (_foodPage > 0) { _foodPage--; BuildPage(); } });
+                MakeButton(next.gameObject, () => { if (_foodPage < foodPages - 1) { _foodPage++; BuildPage(); } });
             }
 
             BuildDetail();
@@ -658,12 +739,11 @@ namespace ManagerOfDungeon
 
                 int stockIndex = stockIndices[col];
                 var stock = _state.merchant.stock[stockIndex];
-                var def = GameDefs.GetEquipment(stock.itemId);
-                string name = def != null ? def.DisplayName : stock.itemId;
+                string name = StockName(stock);
                 bool sold = stock.sold;
                 bool afford = _state.sol >= stock.price;
 
-                var icon = SpriteImage(_pageRoot, $"Icon{row}_{col}", ItemDatabase.Icon(stock.itemId), left + 14f, top + 14f, SlotSize - 28f, SlotSize - 28f);
+                var icon = SpriteImage(_pageRoot, $"Icon{row}_{col}", StockIcon(stock), left + 14f, top + 14f, SlotSize - 28f, SlotSize - 28f);
                 icon.preserveAspect = true;
                 if (sold)
                     icon.color = new Color(1f, 1f, 1f, 0.3f);
@@ -692,9 +772,11 @@ namespace ManagerOfDungeon
         void BuildDetail()
         {
             MerchantSlot stock = _pickStock >= 0 && _pickStock < _state.merchant.stock.Count ? _state.merchant.stock[_pickStock] : null;
-            var def = stock != null ? GameDefs.GetEquipment(stock.itemId) : null;
+            bool isFood = stock != null && stock.category == MerchantService.CatFood;
+            var def = stock != null && !isFood ? GameDefs.GetEquipment(stock.itemId) : null;
+            var food = isFood ? FoodCatalog.Get(stock.itemId) : null;
 
-            if (stock == null || def == null)
+            if (stock == null || (def == null && food == null))
             {
                 // 아무것도 안 골랐을 때: 배경 그림에 박힌 솔 동전(가격 줄 자리)을 가리고, 안내를 패널 가운데에 (2026-12-02)
                 var cover = SpriteImage(_pageRoot, "DetailCoinCover", null, 1472f, 505f, 26f, 24f);
@@ -707,7 +789,7 @@ namespace ManagerOfDungeon
                 var sub = Label(_pageRoot, "DetailHintSub", _regular, 19, Muted, TextAnchor.UpperCenter, 1365f, 516f, 330f, 64f);
                 sub.horizontalOverflow = HorizontalWrapMode.Wrap;
                 sub.lineSpacing = 1.15f;
-                sub.text = "왼쪽 칸에서 장비를 누르면\n이름 · 효과 · 가격이 여기에 나옵니다";
+                sub.text = "왼쪽 칸에서 장비 · 음식을 누르면\n이름 · 효과 · 가격이 여기에 나옵니다";
 
                 // 구매 버튼: 아직 누를 수 없음 (버튼 틀째로 어둡게)
                 var shade = SpriteImage(_pageRoot, "DetailButtonShade", null, 1414f, 662f, 230f, 46f);
@@ -717,16 +799,16 @@ namespace ManagerOfDungeon
                 return;
             }
 
-            var icon = SpriteImage(_pageRoot, "DetailIcon", ItemDatabase.Icon(stock.itemId), 1490f, 355f, 76f, 76f);
+            var icon = SpriteImage(_pageRoot, "DetailIcon", StockIcon(stock), 1490f, 355f, 76f, 76f);
             icon.preserveAspect = true;
             if (stock.sold)
                 icon.color = new Color(1f, 1f, 1f, 0.35f);
 
             var title = Label(_pageRoot, "DetailName", _bold, 28, Ink, TextAnchor.MiddleCenter, 1380f, 458f, 300f, 36f);
-            title.text = def.DisplayName;
+            title.text = StockName(stock);
             Fit(title, 16);
             var value = Label(_pageRoot, "DetailValue", _regular, 22, Soft, TextAnchor.MiddleLeft, 1502f, 504f, 180f, 30f);
-            value.text = $"자산가치 {def.FixedValue}";
+            value.text = $"자산가치 {(isFood ? food.AssetValue : def.FixedValue)}";
 
             var effect = Label(_pageRoot, "DetailEffect", _regular, 20, Soft, TextAnchor.UpperCenter, 1385f, 545f, 300f, 100f);
             effect.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -735,14 +817,17 @@ namespace ManagerOfDungeon
             effect.resizeTextMinSize = 13;
             effect.resizeTextMaxSize = 20;
             effect.lineSpacing = 1.1f;
-            effect.text = $"{(def.Slot == EquipmentSlot.Weapon ? "무기" : "방어구")} · {def.Summary}\n구매가 {stock.price}솔";
+            effect.text = isFood
+                ? $"음식 · {food.TasteSummary}\n구매가 {stock.price}솔 · 보관 {FoodService.TotalCount(_state)}/{FoodService.MaxFoodHeld}"
+                : $"{(def.Slot == EquipmentSlot.Weapon ? "무기" : "방어구")} · {def.Summary}\n구매가 {stock.price}솔";
 
             bool afford = _state.sol >= stock.price;
-            string buttonText = stock.sold ? "품절" : (afford ? "구매" : $"솔 {stock.price - _state.sol} 부족");
-            var button = Label(_pageRoot, "DetailButton", _bold, 24, stock.sold || !afford ? Warn : Ink, TextAnchor.MiddleCenter, 1415f, 663f, 230f, 42f);
+            bool full = isFood && FoodService.FreeSpace(_state) <= 0;
+            string buttonText = stock.sold ? "품절" : full ? "보관함 가득" : (afford ? "구매" : $"솔 {stock.price - _state.sol} 부족");
+            var button = Label(_pageRoot, "DetailButton", _bold, 24, stock.sold || !afford || full ? Warn : Ink, TextAnchor.MiddleCenter, 1415f, 663f, 230f, 42f);
             button.text = buttonText;
             int stockIndex = _pickStock;
-            string itemName = def.DisplayName;
+            string itemName = StockName(stock);
             MakeButton(button.gameObject, () =>
             {
                 if (stock.sold)
@@ -750,12 +835,20 @@ namespace ManagerOfDungeon
                     ShowToast($"{itemName}은(는) 품절입니다.", true);
                     return;
                 }
+                if (full)
+                {
+                    ShowToast($"음식 보관함이 가득 찼습니다. ({FoodService.MaxFoodHeld}개)", true);
+                    return;
+                }
                 if (_state.sol < stock.price)
                 {
                     ShowToast($"솔이 {stock.price - _state.sol}솔 부족합니다.", true);
                     return;
                 }
-                AskConfirm("구매 확인", $"{Josa.Eul(itemName)} {stock.price}솔에 구매할까요?", "산 장비는 보관함에 들어갑니다.", () =>
+                string where = isFood
+                    ? $"산 음식은 보관함(음식)에 들어갑니다. ({FoodService.TotalCount(_state)}/{FoodService.MaxFoodHeld})"
+                    : "산 장비는 보관함에 들어갑니다.";
+                AskConfirm("구매 확인", $"{Josa.Eul(itemName)} {stock.price}솔에 구매할까요?", where, () =>
                 {
                     bool ok = MerchantService.Buy(_state, stockIndex, out var message);
                     if (ok)

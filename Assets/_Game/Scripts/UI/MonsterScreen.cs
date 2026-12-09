@@ -1036,6 +1036,8 @@ namespace ManagerOfDungeon
                 if (applied)
                 {
                     _gameMonster.StoreBond(pending.Bond);
+                    // 이번 대화를 시작할 때의 레벨을 남긴다: 이 대화로 레벨이 올랐으면 다음 대화에서 "가까워졌다"를 말한다
+                    _gameMonster.bondTalkLevel = levelBefore;
                     if (wasWorry)
                     {
                         _gameMonster.hasWorry = false;

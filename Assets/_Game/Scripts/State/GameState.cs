@@ -171,6 +171,8 @@ namespace ManagerOfDungeon
         // 유대감 (04-5)
         public int bondLevel = BondRules.MinLevel;
         public int bondExp;
+        /// <summary>지난 교감 대화를 시작할 때의 유대감 레벨 (0 = 기록 없음). 레벨업 후 첫 대화 표현용 (2026-12-09)</summary>
+        public int bondTalkLevel;
 
         // 전략 (04-6). A2: 기본 공격 전략 / 근거리 점사
         /// <summary>[예전 저장 호환] 점사 ON. 지금은 strategies에 m_focus가 있으면 true (StrategyRules가 맞춰 둔다).</summary>
@@ -209,7 +211,14 @@ namespace ManagerOfDungeon
 
         public BondProgress CreateBond()
         {
-            return new BondProgress(bondLevel, bondExp);
+            var bond = new BondProgress(bondLevel, bondExp) { LastTalkLevel = bondTalkLevel };
+            if (bond.LeveledUpSinceTalk)
+            {
+                var def = GameDefs.GetMonster(speciesId);
+                bool ranged = def != null && def.Ranged;
+                bond.StrategyUnlockedSinceTalk = StrategyCatalog.UnlockedBetween(bondTalkLevel, bondLevel, ranged).Count > 0;
+            }
+            return bond;
         }
 
         public void StoreBond(BondProgress bond)
@@ -241,6 +250,8 @@ namespace ManagerOfDungeon
         public int room;
         public bool used;
         public bool autoReinstall;
+        /// <summary>벽 방향: true = 세로 벽 (2026-12-09). 예전 저장은 false = 가로.</summary>
+        public bool vertical;
 
         // 철거 환불 (Beta 결정 2026-11-27)
         // 최초 설치: lastPaidAmount = originalPrice / 재설치: lastPaidAmount = originalPrice × 10%

@@ -54,6 +54,12 @@ namespace ManagerOfDungeon
 
         public static bool TryBuy(GameState state, string trapId, float viewportX, float viewportY, out string message)
         {
+            return TryBuy(state, trapId, viewportX, viewportY, false, out message);
+        }
+
+        /// <summary>vertical: 벽을 세로로 세운다 (벽 말고는 무시).</summary>
+        public static bool TryBuy(GameState state, string trapId, float viewportX, float viewportY, bool vertical, out string message)
+        {
             if (!CanBuy(state, trapId, out message))
                 return false;
 
@@ -64,6 +70,7 @@ namespace ManagerOfDungeon
             trap.trapId = trapId;
             trap.posX = viewportX;
             trap.posY = viewportY;
+            trap.vertical = vertical && trapId == GameDefs.Wall;
             trap.room = state.activeRoom;   // 지금 보고 있는 방에 설치
             trap.used = false;
             trap.autoReinstall = false;

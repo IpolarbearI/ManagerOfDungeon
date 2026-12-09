@@ -8,6 +8,8 @@ namespace ManagerOfDungeon
     /// - 도착하면 3게임시간 머문다. 용사가 침입하면 서둘러 떠난다(전투와 동시 체류 없음). 22:00에도 떠난다.
     /// - 몬스터 수레: 구매 철창 4칸, 순서 고정(고블린 · 고블린 · 오크 · 웨어울프) · 판매는 방문당 1마리.
     /// - 장비·음식 수레: 무기 5 / 방어구 5 / 음식 12. 현재 효과가 구현된 장비(고철 검·고목 활)만 들여온다.
+    ///   음식(2026-12-09, 음식시스템 v1.2): 20종 중 서로 다른 12종을 한 칸에 1개씩. 보유 50개면 살 수 없다.
+    ///   음식 되팔기 = 구매가 50% 버림 (상인 취급품 규칙과 같음).
     /// - 되팔기: 상인이 파는 장비 = 장비의 상인 매입가(SellPrice, 판매가 × 50%) · 상인이 팔지 않는 장비 = 자산가치 100%.
     /// - 몬스터 추방: 언제나 가능, 보상 없음, 장착 장비도 함께 사라진다(기존안). 마지막 1마리는 팔거나 추방할 수 없다.
     /// </summary>
@@ -132,7 +134,38 @@ namespace ManagerOfDungeon
 
             AddItems(state, CatWeapon, GameDefs.MerchantWeapons, BalanceConfig.MerchantWeaponSlots);
             AddItems(state, CatArmor, GameDefs.MerchantArmors, BalanceConfig.MerchantArmorSlots);
-            AddItems(state, CatFood, GameDefs.MerchantFoods, BalanceConfig.MerchantFoodSlots);
+            AddFoods(state, BalanceConfig.MerchantFoodSlots);
+        }
+
+        /// <summary>음식 칸: 가격이 있는 음식 중 서로 다른 종류를 count개 (한 칸 = 1개).</summary>
+        static void AddFoods(GameState state, int count)
+        {
+            var pool = new List<FoodDef>();
+            var all = FoodCatalog.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i].BuyPrice > 0)
+                    pool.Add(all[i]);
+            }
+
+            for (int i = 0; i < count && pool.Count > 0; i++)
+            {
+                int pick = state.rng.Range(0, pool.Count);
+                var food = pool[pick];
+                pool.RemoveAt(pick);
+                M(state).stock.Add(new MerchantSlot { category = CatFood, itemId = food.Id, price = food.BuyPrice });
+            }
+
+            // 진열은 음식 번호 순
+            var stock = M(state).stock;
+            int first = stock.FindIndex(x => x.category == CatFood);
+            if (first >= 0)
+            {
+                int n = 0;
+                for (int i = first; i < stock.Count && stock[i].category == CatFood; i++)
+                    n++;
+                stock.Sort(first, n, Comparer<MerchantSlot>.Create((a, b) => string.CompareOrdinal(a.itemId, b.itemId)));
+            }
         }
 
         static void AddItems(GameState state, string category, string[] pool, int count)
@@ -182,6 +215,12 @@ namespace ManagerOfDungeon
                 }
             }
 
+            if (slot.category == CatFood && FoodService.FreeSpace(state) <= 0)
+            {
+                message = $"음식 보관함이 가득 찼습니다. ({FoodService.TotalCount(state)}/{FoodService.MaxFoodHeld}개)";
+                return false;
+            }
+
             if (state.sol < slot.price)
             {
                 message = $"솔이 부족합니다. ({slot.price}솔 · 부족 {slot.price - state.sol}솔)";
@@ -197,6 +236,12 @@ namespace ManagerOfDungeon
                 message = room == state.activeRoom
                     ? $"{Josa.Ga(monster.name)} 던전에 들어왔습니다 (-{slot.price}솔)"
                     : $"{Josa.Ga(monster.name)} 방 {room + 1}에 들어왔습니다 · 방 {state.activeRoom + 1}이 가득 참 (-{slot.price}솔)";
+            }
+            else if (slot.category == CatFood)
+            {
+                FoodService.Add(state, slot.itemId, 1);
+                var food = FoodCatalog.Get(slot.itemId);
+                message = $"{(food != null ? food.DisplayName : slot.itemId)} 구매 (-{slot.price}솔) · 음식 {FoodService.TotalCount(state)}/{FoodService.MaxFoodHeld}";
             }
             else
             {
@@ -376,6 +421,39 @@ namespace ManagerOfDungeon
             message = $"{(def != null ? def.DisplayName : id)} 판매 (+{price}솔)";
             state.AddLog(message);
             return true;
+        }
+
+        /// <summary>음식을 상인에게 팔 때 받는 값: 구매가 50% 버림 (상인 취급품 = 판매가 50% 규칙과 같음).</summary>
+        public static int FoodBuyback(string foodId)
+        {
+            var food = FoodCatalog.Get(foodId);
+            return food != null ? food.BuyPrice / 2 : 0;
+        }
+
+        /// <summary>보유 음식 count개를 판다. 실제로 판 개수를 돌려준다.</summary>
+        public static int SellFood(GameState state, string foodId, int count, out string message)
+        {
+            if (!IsPresent(state))
+            {
+                message = "상인이 없습니다.";
+                return 0;
+            }
+
+            int have = FoodService.CountOf(state, foodId);
+            int sold = System.Math.Min(System.Math.Max(0, count), have);
+            if (sold <= 0 || !FoodService.Remove(state, foodId, sold))
+            {
+                message = "보관함에 없는 음식입니다.";
+                return 0;
+            }
+
+            int price = FoodBuyback(foodId) * sold;
+            state.sol += price;
+            OpsLog.Merchant(state, price, 0);
+            var food = FoodCatalog.Get(foodId);
+            message = $"{(food != null ? food.DisplayName : foodId)} {sold}개 판매 (+{price}솔)";
+            state.AddLog(message);
+            return sold;
         }
 
         /// <summary>추방 (기존안): 보상 없음, 장착 장비도 함께 사라진다. 상인 유무와 관계없이 가능.</summary>

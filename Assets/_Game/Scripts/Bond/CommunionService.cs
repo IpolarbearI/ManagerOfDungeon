@@ -268,7 +268,9 @@ namespace ManagerOfDungeon
                 CommunionResult result;
                 if (failReason == null)
                 {
-                    result = new CommunionResult(true, string.Empty, parsed.Lines, parsed.MemorySummary, exp, false);
+                    // LLM을 끈 상태(정해진 대사)도 유대감 단계가 보이게 첫 인사 · 레벨업 한마디를 붙인다
+                    var lines = response.Scripted ? WithBondTone(parsed.Lines, request, monsterName) : parsed.Lines;
+                    result = new CommunionResult(true, string.Empty, lines, parsed.MemorySummary, exp, false);
                 }
                 else
                 {
@@ -277,7 +279,7 @@ namespace ManagerOfDungeon
                     result = new CommunionResult(
                         true,
                         string.Empty,
-                        FallbackLines(request.TopicId, monsterName, request.Profile.Species),
+                        WithBondTone(FallbackLines(request.TopicId, monsterName, request.Profile.Species), request, monsterName),
                         FakeLlmClient.SummaryFor(request.TopicId),
                         exp,
                         true,
@@ -298,6 +300,29 @@ namespace ManagerOfDungeon
                 lines[i] = new DialogueLine(player ? CommunionPromptBuilder.PlayerSpeaker : monsterName, source[i].Text);
             }
             return lines;
+        }
+
+        /// <summary>
+        /// 준비 대사에 유대감 단계를 입힌다 (2026-12-09): 맨 앞에 단계별 첫 인사,
+        /// 지난 대화 이후 레벨이 올랐으면 끝에 "가까워진 것 같아요", 새 전략이 열렸으면 각오 한마디.
+        /// </summary>
+        static IReadOnlyList<DialogueLine> WithBondTone(IReadOnlyList<DialogueLine> lines, CommunionRequest request, string monsterName)
+        {
+            if (lines == null || request == null || request.Bond == null || request.Profile == null)
+                return lines;
+
+            string species = request.Profile.Species;
+            var list = new List<DialogueLine>(lines.Count + 3);
+            list.Add(new DialogueLine(monsterName, BondTone.Opener(BondTone.StageFor(request.Bond.Level), species)));
+            for (int i = 0; i < lines.Count; i++)
+                list.Add(lines[i]);
+            if (request.Bond.LeveledUpSinceTalk)
+            {
+                list.Add(new DialogueLine(monsterName, BondTone.CloserLine(species)));
+                if (request.Bond.StrategyUnlockedSinceTalk)
+                    list.Add(new DialogueLine(monsterName, BondTone.ResolveLine(species)));
+            }
+            return list;
         }
 
         static Task<CommunionResult> Done(CommunionResult result)

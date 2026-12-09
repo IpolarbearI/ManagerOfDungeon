@@ -18,6 +18,17 @@ namespace ManagerOfDungeon
 
         public int ExpToNext => BondRules.ExpToNextLevel(Level);
 
+        /// <summary>
+        /// 지난 대화를 시작할 때의 레벨 (MonsterState.bondTalkLevel, 0 = 기록 없음). 2026-12-09
+        /// 지금 레벨이 이보다 높으면 "그 사이에 가까워졌다" → 이번 대화에서 한 번 표현한다.
+        /// </summary>
+        public int LastTalkLevel { get; set; }
+
+        /// <summary>지난 대화 이후 새 전투 전략이 열렸는가 (대사에는 전략 이름 대신 각오로만).</summary>
+        public bool StrategyUnlockedSinceTalk { get; set; }
+
+        public bool LeveledUpSinceTalk => LastTalkLevel > 0 && Level > LastTalkLevel;
+
         public bool CanUnlockMeleeFocusFire => Level >= BondRules.MeleeFocusFireLevel;
 
         public int AddExp(int amount)

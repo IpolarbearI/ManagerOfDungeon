@@ -185,9 +185,7 @@ namespace ManagerOfDungeon
                 }
             }
 
-            // 상인이 설계 씬에 있을 때 도착했으면 생활 화면으로 돌아온 지금 수레 고르기를 띄운다
-            if (IsLivingScene && _phase == GamePhase.Daily && MerchantPresent && !_state.merchant.greeted)
-                StartCoroutine(OpenMerchantAfter(0.8f));
+            // (2026-12-18) 상인이 와 있어도 자동으로 상인 씬을 띄우지 않는다: 편지함 '만나기'로 원할 때 들어간다
         }
 
         void GoToLiving()
@@ -365,18 +363,13 @@ namespace ManagerOfDungeon
                     _state.merchant.greeted = false;
                     GameEventLog.Add(_state, GameEventLog.KindMerchant,
                         $"떠돌이 상인이 찾아왔습니다 · {GameClock.Format(_state.merchant.leaveMinute)}까지");
-                    if (_designScene)
-                    {
-                        // 설계 씬: 도착 알림만. 생활 화면으로 돌아가면 수레 고르기 화면이 뜬다(편지함에서도 열 수 있음)
-                        _hud.Banner($"떠돌이 상인이 도착했습니다 · {GameClock.Format(_state.merchant.leaveMinute)}까지 (생활 화면에서 거래)");
-                        Refresh();
-                        break;
-                    }
-                    _hud.Banner($"떠돌이 상인이 도착했습니다 · {GameClock.Format(_state.merchant.leaveMinute)}까지");
-                    EnsureMerchantNpc();
+                    // (2026-12-18) 도착 알림만 준다. 상인 씬은 유저가 원할 때 편지함의 상인 편지 '만나기'로 연다
+                    _hud.Banner(_designScene
+                        ? $"떠돌이 상인이 도착했습니다 · {GameClock.Format(_state.merchant.leaveMinute)}까지 (생활 화면 편지함에서 만나기)"
+                        : $"떠돌이 상인이 도착했습니다 · {GameClock.Format(_state.merchant.leaveMinute)}까지 (편지함에서 만나기)");
+                    if (!_designScene)
+                        EnsureMerchantNpc();
                     Refresh();
-                    // 용사 침입처럼 위에 도착 문구를 잠깐 보여 준 뒤 상인 씬(수레 고르기)을 띄운다
-                    StartCoroutine(OpenMerchantAfter(1.2f));
                     break;
                 case MerchantService.TickEvent.Left:
                     CloseMerchant();
@@ -419,20 +412,12 @@ namespace ManagerOfDungeon
             EnsureMerchantNpc();
         }
 
-        System.Collections.IEnumerator OpenMerchantAfter(float realSeconds)
-        {
-            yield return new WaitForSecondsRealtime(realSeconds);
-            // 그사이 침입 · 일시정지 · 다른 창이 열렸으면 띄우지 않는다(편지함에서 열 수 있음)
-            if (!_leavingToLiving && !_goingToBattle)
-                OpenMerchantScene();
-        }
-
         bool MerchantSceneOpen =>
             (_merchantArrival != null && _merchantArrival.IsOpen) || (_merchantShop != null && _merchantShop.IsOpen);
 
         /// <summary>
         /// 상인 씬: 수레 고르기(MerchantArrivalView) → 수레를 고르면 상인 창(MerchantShopView).
-        /// 생활 화면에서 들어가는 길은 둘뿐이다: 상인이 처음 왔을 때 자동으로, 그리고 편지함의 상인 편지.
+        /// 생활 화면에서 들어가는 길: 편지함의 상인 편지 '만나기' (2026-12-18부터 도착 때 자동으로 열지 않는다).
         /// 열린 동안 시계는 멈춘다.
         /// </summary>
         void OpenMerchantScene()
@@ -2305,7 +2290,6 @@ namespace ManagerOfDungeon
             SetStatus(message);
         }
 
-        /// <summary>기존 교감 화면(Monster 씬)으로 이동. 그동안 게임 시간은 멈춰 있다.</summary>
         /// <summary>던전 테스트 패널: 고른 몬스터와 바로 교감 화면으로 (생활 씬 · 평소 상태에서만).</summary>
         public void OpenCommunionForTest(string monsterId)
         {
@@ -2313,6 +2297,51 @@ namespace ManagerOfDungeon
                 return;
             OpenMonsterScreen(monsterId);
         }
+
+        /// <summary>
+        /// 던전 테스트 패널: 지금 바로 용사 침입 (2026-12-18). 파티는 지금 구성(몬스터 · 장비 · 유대감 · 함정)의
+        /// 방어 전투력으로 게임과 같은 규칙(PartyGenerator)으로 만든다. keepParty면 패널에서 미리 뽑아 둔 파티를 쓴다.
+        /// </summary>
+        public bool ForceInvasionForTest(bool keepParty, out string message)
+        {
+            message = string.Empty;
+            if (!GameSession.TestMode || _battleScene)
+                return false;
+            if (!CanEdit)
+            {
+                message = "팝업 · 일시정지 · 배치 중에는 침입시킬 수 없습니다.";
+                return false;
+            }
+
+            var inv = _state.invasion;
+            if (!keepParty || inv.party == null || inv.party.heroes.Count == 0)
+                RollInvasionPartyForTest();
+            inv.todayHasInvasion = true;
+            inv.todayTriggered = false;
+            inv.todayMinute = _state.clockMinutes;
+            StartInvasion();
+            return true;
+        }
+
+        /// <summary>테스트: 지금 방어 전투력으로 용사 파티를 새로 뽑는다 (아침 06:00 생성과 같은 규칙).</summary>
+        public HeroPartyState RollInvasionPartyForTest()
+        {
+            _state.assetSnapshot = AssetCalculator.Total(_state);
+            _state.defenseSnapshot = AssetCalculator.DefensePower(_state);
+            _state.invasion.party = PartyGenerator.Generate(_state.defenseSnapshot, _state.rng);
+            return _state.invasion.party;
+        }
+
+        /// <summary>던전 테스트 패널에서 장비 · 유대감을 바꾼 뒤 방(몬스터 손의 무기 · 이름표 · 정보)을 다시 그린다 (2026-12-18).</summary>
+        public void RefreshForTest()
+        {
+            if (!GameSession.TestMode || !_bound || _phase != GamePhase.Daily)
+                return;
+            RebuildRoom();
+            Refresh();
+        }
+
+        /// <summary>기존 교감 화면(Monster 씬)으로 이동. 그동안 게임 시간은 멈춰 있다.</summary>
 
         void OpenMonsterScreen(string monsterId)
         {

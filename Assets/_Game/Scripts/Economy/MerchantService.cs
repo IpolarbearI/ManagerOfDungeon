@@ -261,7 +261,8 @@ namespace ManagerOfDungeon
             new[] { 0.62f, 0.56f }, new[] { 0.62f, 0.38f }, new[] { 0.78f, 0.78f }, new[] { 0.78f, 0.20f }
         };
 
-        static MonsterState AddMonster(GameState state, string speciesId, int room)
+        /// <summary>몬스터를 그 방에 들인다 (이름 · 빈 자리 · 원거리 고블린 고목 활). 던전 테스트 패널도 쓴다.</summary>
+        public static MonsterState AddMonster(GameState state, string speciesId, int room)
         {
             var def = GameDefs.GetMonster(speciesId);
             var m = new MonsterState();
